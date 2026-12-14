@@ -14,11 +14,14 @@
  * limitations under the License.
  */
 
+# tfdoc:file:description Cloud Monitoring dashboard.
+
 # ------------------------------------------------------------------------------
 # Cloud Monitoring Dashboards
 # ------------------------------------------------------------------------------
 
 resource "google_monitoring_dashboard" "secops_dashboard" {
+  count          = var.monitoring_config.deploy_dashboard ? 1 : 0
   project        = var.project_id
   dashboard_json = <<EOF
 {
@@ -105,7 +108,7 @@ resource "google_monitoring_dashboard" "secops_dashboard" {
                 "sliceNameTemplate": "",
                 "timeSeriesQuery": {
                   "outputFullDuration": true,
-                  "prometheusQuery": "sum by (\"log_type\")(increase({\"__name__\"=\"chronicle.googleapis.com/ingestion/log/record_count\",\"monitored_resource\"=\"chronicle.googleapis.com/Collector\"}[$${__interval}]))\n#This promql query was automatically converted from a builder query, and it may not be fully equivalent to the builder query. Manually verify the promql query before using it and edit as needed.",
+                  "prometheusQuery": "sum by (\"log_type\")(increase({\"__name__\"=\"chronicle.googleapis.com/ingestion/log/record_count\",\"monitored_resource\"=\"chronicle.googleapis.com/Collector\"}[$${__interval}]))",
                   "unitOverride": ""
                 }
               }
@@ -426,7 +429,7 @@ resource "google_monitoring_dashboard" "secops_dashboard" {
                       "crossSeriesReducer": "REDUCE_SUM",
                       "groupByFields": [
                         "resource.label.\"namespace\"",
-                        "metric.label.\"collector_id\"",
+                        "resource.label.\"collector_id\"",
                         "resource.label.\"log_type\""
                       ],
                       "perSeriesAligner": "ALIGN_RATE"
@@ -611,7 +614,7 @@ resource "google_monitoring_dashboard" "secops_dashboard" {
         "height": 16,
         "width": 24,
         "widget": {
-          "title": "API Latency (Avg vs Max)",
+          "title": "API Latency (p95 vs p99)",
           "id": "",
           "xyChart": {
             "chartOptions": {
@@ -623,7 +626,7 @@ resource "google_monitoring_dashboard" "secops_dashboard" {
               {
                 "breakdowns": [],
                 "dimensions": [],
-                "legendTemplate": "Average Latency",
+                "legendTemplate": "p95 Latency",
                 "measures": [],
                 "minAlignmentPeriod": "60s",
                 "plotType": "LINE",
@@ -636,7 +639,7 @@ resource "google_monitoring_dashboard" "secops_dashboard" {
                       "alignmentPeriod": "60s",
                       "crossSeriesReducer": "REDUCE_MEAN",
                       "groupByFields": [],
-                      "perSeriesAligner": "ALIGN_DELTA"
+                      "perSeriesAligner": "ALIGN_PERCENTILE_95"
                     },
                     "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_latencies\" resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""
                   },
@@ -646,7 +649,7 @@ resource "google_monitoring_dashboard" "secops_dashboard" {
               {
                 "breakdowns": [],
                 "dimensions": [],
-                "legendTemplate": "Max Latency",
+                "legendTemplate": "p99 Latency",
                 "measures": [],
                 "minAlignmentPeriod": "60s",
                 "plotType": "LINE",
@@ -657,9 +660,9 @@ resource "google_monitoring_dashboard" "secops_dashboard" {
                   "timeSeriesFilter": {
                     "aggregation": {
                       "alignmentPeriod": "60s",
-                      "crossSeriesReducer": "REDUCE_MAX",
+                      "crossSeriesReducer": "REDUCE_MEAN",
                       "groupByFields": [],
-                      "perSeriesAligner": "ALIGN_DELTA"
+                      "perSeriesAligner": "ALIGN_PERCENTILE_99"
                     },
                     "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_latencies\" resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""
                   },
@@ -669,7 +672,7 @@ resource "google_monitoring_dashboard" "secops_dashboard" {
             ],
             "thresholds": [],
             "yAxis": {
-              "label": "Latency (ms)",
+              "label": "Latency (s)",
               "scale": "LINEAR"
             }
           }

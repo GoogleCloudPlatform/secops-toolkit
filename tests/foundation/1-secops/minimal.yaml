@@ -1,0 +1,1595 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+values:
+  module.ingestion_api_sa["default"].google_project_iam_member.project_roles["ingestion-api"]:
+    condition: []
+    project: test-project
+    role: projects/test-project/roles/SecOpsIngestionAPI
+  module.ingestion_api_sa["default"].google_service_account.service_account[0]:
+    account_id: secops-ingestion-api
+    create_ignore_already_exists: null
+    deletion_policy: DELETE
+    description: Google SecOps Ingestion API service account.
+    disabled: false
+    display_name: SecOps Ingestion API
+    email: secops-ingestion-api@test-project.iam.gserviceaccount.com
+    member: serviceAccount:secops-ingestion-api@test-project.iam.gserviceaccount.com
+    project: test-project
+    timeouts: null
+  module.project.google_project.project[0]:
+    auto_create_network: false
+    billing_account: null
+    deletion_policy: DELETE
+    effective_labels:
+      goog-terraform-provisioned: 'true'
+    folder_id: null
+    labels: null
+    name: test-project
+    org_id: null
+    project_id: test-project
+    tags: null
+    terraform_labels:
+      goog-terraform-provisioned: 'true'
+    timeouts: null
+  module.project.google_project_iam_audit_config.default["chronicle.googleapis.com"]:
+    audit_log_config:
+    - exempted_members: []
+      log_type: ADMIN_READ
+    - exempted_members: []
+      log_type: DATA_READ
+    - exempted_members: []
+      log_type: DATA_WRITE
+    project: test-project
+    service: chronicle.googleapis.com
+  module.project.google_project_iam_custom_role.roles["SecOpsDetectionEngineer"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.ais.createFeedback
+    - chronicle.ais.translateUdmQuery
+    - chronicle.ais.translateYlRule
+    - chronicle.conversations.get
+    - chronicle.conversations.list
+    - chronicle.conversations.update
+    - chronicle.curatedRuleSetCategories.countAllCuratedRuleSetDetections
+    - chronicle.curatedRuleSetCategories.get
+    - chronicle.curatedRuleSetCategories.list
+    - chronicle.curatedRuleSetDeployments.batchUpdate
+    - chronicle.curatedRuleSetDeployments.get
+    - chronicle.curatedRuleSetDeployments.list
+    - chronicle.curatedRuleSetDeployments.update
+    - chronicle.curatedRuleSets.countCuratedRuleSetDetections
+    - chronicle.curatedRuleSets.get
+    - chronicle.curatedRuleSets.list
+    - chronicle.curatedRules.get
+    - chronicle.curatedRules.list
+    - chronicle.dashboardCharts.get
+    - chronicle.dashboardCharts.list
+    - chronicle.dashboardQueries.execute
+    - chronicle.dashboardQueries.get
+    - chronicle.dashboardQueries.list
+    - chronicle.dashboards.copy
+    - chronicle.dashboards.create
+    - chronicle.dashboards.delete
+    - chronicle.dashboards.edit
+    - chronicle.dashboards.get
+    - chronicle.dashboards.list
+    - chronicle.dashboards.schedule
+    - chronicle.dataAccessLabels.get
+    - chronicle.dataAccessLabels.list
+    - chronicle.dataAccessScopes.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.dataAccessScopes.permit
+    - chronicle.dataTableOperationErrors.get
+    - chronicle.dataTableRows.asyncBulkCreate
+    - chronicle.dataTableRows.asyncBulkReplace
+    - chronicle.dataTableRows.asyncBulkUpdate
+    - chronicle.dataTableRows.bulkCreate
+    - chronicle.dataTableRows.bulkReplace
+    - chronicle.dataTableRows.bulkUpdate
+    - chronicle.dataTableRows.create
+    - chronicle.dataTableRows.delete
+    - chronicle.dataTableRows.get
+    - chronicle.dataTableRows.list
+    - chronicle.dataTableRows.update
+    - chronicle.dataTables.bulkCreateDataTableAsync
+    - chronicle.dataTables.create
+    - chronicle.dataTables.delete
+    - chronicle.dataTables.get
+    - chronicle.dataTables.list
+    - chronicle.dataTables.update
+    - chronicle.enrichmentControls.create
+    - chronicle.enrichmentControls.delete
+    - chronicle.enrichmentControls.get
+    - chronicle.enrichmentControls.list
+    - chronicle.entities.find
+    - chronicle.entities.findRelatedEntities
+    - chronicle.entities.get
+    - chronicle.entities.list
+    - chronicle.entities.modifyEntityRiskScore
+    - chronicle.entities.queryEntityRiskScoreModifications
+    - chronicle.entities.searchEntities
+    - chronicle.entities.summarize
+    - chronicle.entities.summarizeFromQuery
+    - chronicle.events.batchGet
+    - chronicle.events.findUdmFieldValues
+    - chronicle.events.get
+    - chronicle.events.queryProductSourceStats
+    - chronicle.events.searchRawLogs
+    - chronicle.events.udmSearch
+    - chronicle.events.validateQuery
+    - chronicle.featuredContentRules.list
+    - chronicle.findingsGraphs.exploreNode
+    - chronicle.findingsGraphs.initializeGraph
+    - chronicle.findingsRefinementDeployments.get
+    - chronicle.findingsRefinementDeployments.list
+    - chronicle.findingsRefinementDeployments.update
+    - chronicle.findingsRefinements.computeActivity
+    - chronicle.findingsRefinements.computeAllActivities
+    - chronicle.findingsRefinements.create
+    - chronicle.findingsRefinements.get
+    - chronicle.findingsRefinements.list
+    - chronicle.findingsRefinements.test
+    - chronicle.findingsRefinements.update
+    - chronicle.globalDataAccessScopes.permit
+    - chronicle.instances.generateSoarAuthJwt
+    - chronicle.instances.get
+    - chronicle.instances.logTypeClassifier
+    - chronicle.instances.report
+    - chronicle.instances.verifyNonce
+    - chronicle.iocMatches.get
+    - chronicle.iocMatches.list
+    - chronicle.iocState.get
+    - chronicle.iocState.update
+    - chronicle.iocs.batchGet
+    - chronicle.iocs.findFirstAndLastSeen
+    - chronicle.iocs.get
+    - chronicle.iocs.searchCuratedDetectionsForIoc
+    - chronicle.legacies.legacyBatchGetCollections
+    - chronicle.legacies.legacyFetchAlertsView
+    - chronicle.legacies.legacyFetchUdmSearchCsv
+    - chronicle.legacies.legacyFetchUdmSearchView
+    - chronicle.legacies.legacyFindAssetEvents
+    - chronicle.legacies.legacyFindRawLogs
+    - chronicle.legacies.legacyFindUdmEvents
+    - chronicle.legacies.legacyGetAlert
+    - chronicle.legacies.legacyGetCuratedRulesTrends
+    - chronicle.legacies.legacyGetDetection
+    - chronicle.legacies.legacyGetEventForDetection
+    - chronicle.legacies.legacyGetRuleCounts
+    - chronicle.legacies.legacyGetRulesTrends
+    - chronicle.legacies.legacyRunTestRule
+    - chronicle.legacies.legacySearchArtifactEvents
+    - chronicle.legacies.legacySearchArtifactIoCDetails
+    - chronicle.legacies.legacySearchAssetEvents
+    - chronicle.legacies.legacySearchCuratedDetections
+    - chronicle.legacies.legacySearchCustomerStats
+    - chronicle.legacies.legacySearchDetections
+    - chronicle.legacies.legacySearchDomainsRecentlyRegistered
+    - chronicle.legacies.legacySearchDomainsTimingStats
+    - chronicle.legacies.legacySearchEnterpriseWideAlerts
+    - chronicle.legacies.legacySearchEnterpriseWideIoCs
+    - chronicle.legacies.legacySearchFindings
+    - chronicle.legacies.legacySearchIngestionStats
+    - chronicle.legacies.legacySearchIoCInsights
+    - chronicle.legacies.legacySearchRawLogs
+    - chronicle.legacies.legacySearchRuleDetectionCountBuckets
+    - chronicle.legacies.legacySearchRuleDetectionEvents
+    - chronicle.legacies.legacySearchRuleResults
+    - chronicle.legacies.legacySearchRulesAlerts
+    - chronicle.legacies.legacySearchUserEvents
+    - chronicle.legacies.legacyStreamDetectionAlerts
+    - chronicle.legacies.legacyTestRuleStreaming
+    - chronicle.messages.get
+    - chronicle.messages.list
+    - chronicle.messages.update
+    - chronicle.nativeDashboards.create
+    - chronicle.nativeDashboards.delete
+    - chronicle.nativeDashboards.duplicate
+    - chronicle.nativeDashboards.get
+    - chronicle.nativeDashboards.list
+    - chronicle.nativeDashboards.update
+    - chronicle.operations.cancel
+    - chronicle.operations.delete
+    - chronicle.operations.get
+    - chronicle.operations.list
+    - chronicle.operations.streamSearch
+    - chronicle.operations.wait
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.referenceLists.create
+    - chronicle.referenceLists.get
+    - chronicle.referenceLists.list
+    - chronicle.referenceLists.update
+    - chronicle.referenceLists.verifyReferenceList
+    - chronicle.retrohunts.create
+    - chronicle.retrohunts.get
+    - chronicle.retrohunts.list
+    - chronicle.riskConfigs.get
+    - chronicle.riskConfigs.update
+    - chronicle.ruleDeployments.get
+    - chronicle.ruleDeployments.list
+    - chronicle.ruleDeployments.update
+    - chronicle.ruleExecutionErrors.list
+    - chronicle.rules.create
+    - chronicle.rules.delete
+    - chronicle.rules.get
+    - chronicle.rules.list
+    - chronicle.rules.listRevisions
+    - chronicle.rules.update
+    - chronicle.rules.verifyRuleText
+    - chronicle.searchQueries.get
+    - chronicle.searchQueries.list
+    - chronicle.searchQueries.update
+    - chronicle.threatCollections.fetchIocMatchMetadata
+    - chronicle.threatCollections.fetchRuleMetadata
+    - chronicle.threatCollections.get
+    - chronicle.threatCollections.list
+    - chronicle.watchlists.create
+    - chronicle.watchlists.delete
+    - chronicle.watchlists.get
+    - chronicle.watchlists.list
+    - chronicle.watchlists.update
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsDetectionEngineer
+    stage: GA
+    title: Custom role SecOpsDetectionEngineer
+  module.project.google_project_iam_custom_role.roles["SecOpsIngestionAPI"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.entities.import
+    - chronicle.events.import
+    - chronicle.logs.import
+    project: test-project
+    role_id: SecOpsIngestionAPI
+    stage: GA
+    title: Custom role SecOpsIngestionAPI
+  module.project.google_project_iam_custom_role.roles["SecOpsOnboardingEngineer"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.ais.createFeedback
+    - chronicle.ais.translateUdmQuery
+    - chronicle.ais.translateYlRule
+    - chronicle.collectors.create
+    - chronicle.collectors.delete
+    - chronicle.collectors.get
+    - chronicle.collectors.list
+    - chronicle.collectors.update
+    - chronicle.conversations.get
+    - chronicle.conversations.list
+    - chronicle.conversations.update
+    - chronicle.dashboardCharts.get
+    - chronicle.dashboardCharts.list
+    - chronicle.dashboardQueries.execute
+    - chronicle.dashboardQueries.get
+    - chronicle.dashboardQueries.list
+    - chronicle.dashboards.copy
+    - chronicle.dashboards.create
+    - chronicle.dashboards.delete
+    - chronicle.dashboards.edit
+    - chronicle.dashboards.get
+    - chronicle.dashboards.list
+    - chronicle.dashboards.schedule
+    - chronicle.dataAccessLabels.get
+    - chronicle.dataAccessLabels.list
+    - chronicle.dataAccessScopes.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.dataAccessScopes.permit
+    - chronicle.enrichmentControls.get
+    - chronicle.enrichmentControls.list
+    - chronicle.entities.find
+    - chronicle.entities.findRelatedEntities
+    - chronicle.entities.get
+    - chronicle.entities.list
+    - chronicle.entities.queryEntityRiskScoreModifications
+    - chronicle.entities.searchEntities
+    - chronicle.entities.summarize
+    - chronicle.entities.summarizeFromQuery
+    - chronicle.events.batchGet
+    - chronicle.events.findUdmFieldValues
+    - chronicle.events.get
+    - chronicle.events.queryProductSourceStats
+    - chronicle.events.searchRawLogs
+    - chronicle.events.udmSearch
+    - chronicle.events.validateQuery
+    - chronicle.extensionValidationReports.get
+    - chronicle.extensionValidationReports.list
+    - chronicle.feedPacks.get
+    - chronicle.feedPacks.list
+    - chronicle.feedServiceAccounts.fetch
+    - chronicle.feedSourceTypeSchemas.list
+    - chronicle.feeds.create
+    - chronicle.feeds.delete
+    - chronicle.feeds.disable
+    - chronicle.feeds.enable
+    - chronicle.feeds.generateSecret
+    - chronicle.feeds.get
+    - chronicle.feeds.list
+    - chronicle.feeds.update
+    - chronicle.findingsGraphs.exploreNode
+    - chronicle.findingsGraphs.initializeGraph
+    - chronicle.forwarders.create
+    - chronicle.forwarders.delete
+    - chronicle.forwarders.generate
+    - chronicle.forwarders.get
+    - chronicle.forwarders.list
+    - chronicle.forwarders.update
+    - chronicle.globalDataAccessScopes.permit
+    - chronicle.ingestionLogLabels.get
+    - chronicle.ingestionLogLabels.list
+    - chronicle.ingestionLogNamespaces.get
+    - chronicle.ingestionLogNamespaces.list
+    - chronicle.instances.generateCollectionAgentAuth
+    - chronicle.instances.generateSoarAuthJwt
+    - chronicle.instances.get
+    - chronicle.instances.logTypeClassifier
+    - chronicle.instances.report
+    - chronicle.instances.verifyNonce
+    - chronicle.legacies.legacyFetchUdmSearchCsv
+    - chronicle.legacies.legacyFetchUdmSearchView
+    - chronicle.legacies.legacyFindAssetEvents
+    - chronicle.legacies.legacyFindRawLogs
+    - chronicle.legacies.legacyFindUdmEvents
+    - chronicle.legacies.legacySearchArtifactEvents
+    - chronicle.legacies.legacySearchArtifactIoCDetails
+    - chronicle.legacies.legacySearchAssetEvents
+    - chronicle.legacies.legacySearchCustomerStats
+    - chronicle.legacies.legacySearchEnterpriseWideIoCs
+    - chronicle.legacies.legacySearchIngestionStats
+    - chronicle.legacies.legacySearchIoCInsights
+    - chronicle.legacies.legacySearchRawLogs
+    - chronicle.legacies.legacySearchUserEvents
+    - chronicle.logTypeSchemas.list
+    - chronicle.logTypeSettings.get
+    - chronicle.logTypeSettings.list
+    - chronicle.logTypeSettings.update
+    - chronicle.logTypes.create
+    - chronicle.logTypes.get
+    - chronicle.logTypes.list
+    - chronicle.logTypes.update
+    - chronicle.logs.get
+    - chronicle.logs.list
+    - chronicle.messages.get
+    - chronicle.messages.list
+    - chronicle.messages.update
+    - chronicle.nativeDashboards.create
+    - chronicle.nativeDashboards.delete
+    - chronicle.nativeDashboards.duplicate
+    - chronicle.nativeDashboards.get
+    - chronicle.nativeDashboards.list
+    - chronicle.nativeDashboards.update
+    - chronicle.operations.cancel
+    - chronicle.operations.delete
+    - chronicle.operations.get
+    - chronicle.operations.list
+    - chronicle.operations.streamSearch
+    - chronicle.operations.wait
+    - chronicle.parserExtensions.activate
+    - chronicle.parserExtensions.create
+    - chronicle.parserExtensions.delete
+    - chronicle.parserExtensions.generateKeyValueMappings
+    - chronicle.parserExtensions.get
+    - chronicle.parserExtensions.legacySubmitParserExtension
+    - chronicle.parserExtensions.list
+    - chronicle.parserExtensions.removeSyslog
+    - chronicle.parsers.activate
+    - chronicle.parsers.activateReleaseCandidate
+    - chronicle.parsers.copyPrebuiltParser
+    - chronicle.parsers.create
+    - chronicle.parsers.deactivate
+    - chronicle.parsers.delete
+    - chronicle.parsers.generateEventTypesSuggestions
+    - chronicle.parsers.get
+    - chronicle.parsers.list
+    - chronicle.parsers.runParser
+    - chronicle.parsingErrors.list
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.riskConfigs.get
+    - chronicle.searchQueries.get
+    - chronicle.searchQueries.list
+    - chronicle.searchQueries.update
+    - chronicle.validationErrors.list
+    - chronicle.validationReports.get
+    - chronicle.watchlists.get
+    - chronicle.watchlists.list
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsOnboardingEngineer
+    stage: GA
+    title: Custom role SecOpsOnboardingEngineer
+  module.project.google_project_iam_custom_role.roles["SecOpsSOCAnalyst"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.ais.createFeedback
+    - chronicle.ais.translateUdmQuery
+    - chronicle.ais.translateYlRule
+    - chronicle.conversations.get
+    - chronicle.conversations.list
+    - chronicle.conversations.update
+    - chronicle.curatedRuleSetCategories.countAllCuratedRuleSetDetections
+    - chronicle.curatedRuleSetCategories.get
+    - chronicle.curatedRuleSetCategories.list
+    - chronicle.curatedRuleSetDeployments.get
+    - chronicle.curatedRuleSetDeployments.list
+    - chronicle.curatedRuleSets.countCuratedRuleSetDetections
+    - chronicle.curatedRuleSets.get
+    - chronicle.curatedRuleSets.list
+    - chronicle.curatedRules.get
+    - chronicle.curatedRules.list
+    - chronicle.dashboardCharts.get
+    - chronicle.dashboardCharts.list
+    - chronicle.dashboardQueries.execute
+    - chronicle.dashboardQueries.get
+    - chronicle.dashboardQueries.list
+    - chronicle.dashboards.copy
+    - chronicle.dashboards.get
+    - chronicle.dashboards.list
+    - chronicle.dataAccessLabels.get
+    - chronicle.dataAccessLabels.list
+    - chronicle.dataAccessScopes.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.dataAccessScopes.permit
+    - chronicle.dataTableOperationErrors.get
+    - chronicle.dataTableRows.get
+    - chronicle.dataTableRows.list
+    - chronicle.dataTables.get
+    - chronicle.dataTables.list
+    - chronicle.enrichmentControls.get
+    - chronicle.enrichmentControls.list
+    - chronicle.entities.find
+    - chronicle.entities.findRelatedEntities
+    - chronicle.entities.get
+    - chronicle.entities.list
+    - chronicle.entities.queryEntityRiskScoreModifications
+    - chronicle.entities.searchEntities
+    - chronicle.entities.summarize
+    - chronicle.entities.summarizeFromQuery
+    - chronicle.events.batchGet
+    - chronicle.events.findUdmFieldValues
+    - chronicle.events.get
+    - chronicle.events.queryProductSourceStats
+    - chronicle.events.searchRawLogs
+    - chronicle.events.udmSearch
+    - chronicle.events.validateQuery
+    - chronicle.featuredContentRules.list
+    - chronicle.findingsGraphs.exploreNode
+    - chronicle.findingsGraphs.initializeGraph
+    - chronicle.findingsRefinementDeployments.get
+    - chronicle.findingsRefinementDeployments.list
+    - chronicle.findingsRefinements.computeActivity
+    - chronicle.findingsRefinements.computeAllActivities
+    - chronicle.findingsRefinements.get
+    - chronicle.findingsRefinements.list
+    - chronicle.globalDataAccessScopes.permit
+    - chronicle.instances.generateSoarAuthJwt
+    - chronicle.instances.get
+    - chronicle.instances.logTypeClassifier
+    - chronicle.instances.report
+    - chronicle.instances.verifyNonce
+    - chronicle.iocMatches.get
+    - chronicle.iocMatches.list
+    - chronicle.iocState.get
+    - chronicle.iocs.batchGet
+    - chronicle.iocs.findFirstAndLastSeen
+    - chronicle.iocs.get
+    - chronicle.iocs.searchCuratedDetectionsForIoc
+    - chronicle.legacies.legacyBatchGetCollections
+    - chronicle.legacies.legacyFetchAlertsView
+    - chronicle.legacies.legacyFetchUdmSearchCsv
+    - chronicle.legacies.legacyFetchUdmSearchView
+    - chronicle.legacies.legacyFindAssetEvents
+    - chronicle.legacies.legacyFindRawLogs
+    - chronicle.legacies.legacyFindUdmEvents
+    - chronicle.legacies.legacyGetAlert
+    - chronicle.legacies.legacyGetCuratedRulesTrends
+    - chronicle.legacies.legacyGetDetection
+    - chronicle.legacies.legacyGetEventForDetection
+    - chronicle.legacies.legacyGetRuleCounts
+    - chronicle.legacies.legacyGetRulesTrends
+    - chronicle.legacies.legacySearchArtifactEvents
+    - chronicle.legacies.legacySearchArtifactIoCDetails
+    - chronicle.legacies.legacySearchAssetEvents
+    - chronicle.legacies.legacySearchCuratedDetections
+    - chronicle.legacies.legacySearchCustomerStats
+    - chronicle.legacies.legacySearchDetections
+    - chronicle.legacies.legacySearchDomainsRecentlyRegistered
+    - chronicle.legacies.legacySearchDomainsTimingStats
+    - chronicle.legacies.legacySearchEnterpriseWideAlerts
+    - chronicle.legacies.legacySearchEnterpriseWideIoCs
+    - chronicle.legacies.legacySearchFindings
+    - chronicle.legacies.legacySearchIngestionStats
+    - chronicle.legacies.legacySearchIoCInsights
+    - chronicle.legacies.legacySearchRawLogs
+    - chronicle.legacies.legacySearchRuleDetectionCountBuckets
+    - chronicle.legacies.legacySearchRuleDetectionEvents
+    - chronicle.legacies.legacySearchRuleResults
+    - chronicle.legacies.legacySearchRulesAlerts
+    - chronicle.legacies.legacySearchUserEvents
+    - chronicle.legacies.legacyStreamDetectionAlerts
+    - chronicle.messages.get
+    - chronicle.messages.list
+    - chronicle.messages.update
+    - chronicle.nativeDashboards.duplicate
+    - chronicle.nativeDashboards.get
+    - chronicle.nativeDashboards.list
+    - chronicle.operations.cancel
+    - chronicle.operations.get
+    - chronicle.operations.list
+    - chronicle.operations.streamSearch
+    - chronicle.operations.wait
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.referenceLists.get
+    - chronicle.referenceLists.list
+    - chronicle.retrohunts.get
+    - chronicle.retrohunts.list
+    - chronicle.riskConfigs.get
+    - chronicle.ruleDeployments.get
+    - chronicle.ruleDeployments.list
+    - chronicle.ruleExecutionErrors.list
+    - chronicle.rules.get
+    - chronicle.rules.list
+    - chronicle.rules.listRevisions
+    - chronicle.searchQueries.get
+    - chronicle.searchQueries.list
+    - chronicle.searchQueries.update
+    - chronicle.threatCollections.fetchIocMatchMetadata
+    - chronicle.threatCollections.fetchRuleMetadata
+    - chronicle.threatCollections.get
+    - chronicle.threatCollections.list
+    - chronicle.watchlists.get
+    - chronicle.watchlists.list
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsSOCAnalyst
+    stage: GA
+    title: Custom role SecOpsSOCAnalyst
+  module.project.google_project_iam_custom_role.roles["SecOpsScopedDetectionEngineer"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.ais.createFeedback
+    - chronicle.ais.translateUdmQuery
+    - chronicle.ais.translateYlRule
+    - chronicle.conversations.get
+    - chronicle.conversations.list
+    - chronicle.conversations.update
+    - chronicle.curatedRuleSetCategories.countAllCuratedRuleSetDetections
+    - chronicle.curatedRuleSetCategories.get
+    - chronicle.curatedRuleSetCategories.list
+    - chronicle.curatedRuleSetDeployments.batchUpdate
+    - chronicle.curatedRuleSetDeployments.get
+    - chronicle.curatedRuleSetDeployments.list
+    - chronicle.curatedRuleSetDeployments.update
+    - chronicle.curatedRuleSets.countCuratedRuleSetDetections
+    - chronicle.curatedRuleSets.get
+    - chronicle.curatedRuleSets.list
+    - chronicle.curatedRules.get
+    - chronicle.curatedRules.list
+    - chronicle.dashboardCharts.get
+    - chronicle.dashboardCharts.list
+    - chronicle.dashboardQueries.execute
+    - chronicle.dashboardQueries.get
+    - chronicle.dashboardQueries.list
+    - chronicle.dashboards.copy
+    - chronicle.dashboards.create
+    - chronicle.dashboards.delete
+    - chronicle.dashboards.edit
+    - chronicle.dashboards.get
+    - chronicle.dashboards.list
+    - chronicle.dashboards.schedule
+    - chronicle.dataAccessLabels.get
+    - chronicle.dataAccessLabels.list
+    - chronicle.dataAccessScopes.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.dataAccessScopes.permit
+    - chronicle.dataTableOperationErrors.get
+    - chronicle.dataTableRows.asyncBulkCreate
+    - chronicle.dataTableRows.asyncBulkReplace
+    - chronicle.dataTableRows.asyncBulkUpdate
+    - chronicle.dataTableRows.bulkCreate
+    - chronicle.dataTableRows.bulkReplace
+    - chronicle.dataTableRows.bulkUpdate
+    - chronicle.dataTableRows.create
+    - chronicle.dataTableRows.delete
+    - chronicle.dataTableRows.get
+    - chronicle.dataTableRows.list
+    - chronicle.dataTableRows.update
+    - chronicle.dataTables.bulkCreateDataTableAsync
+    - chronicle.dataTables.create
+    - chronicle.dataTables.delete
+    - chronicle.dataTables.get
+    - chronicle.dataTables.list
+    - chronicle.dataTables.update
+    - chronicle.enrichmentControls.create
+    - chronicle.enrichmentControls.delete
+    - chronicle.enrichmentControls.get
+    - chronicle.enrichmentControls.list
+    - chronicle.entities.find
+    - chronicle.entities.findRelatedEntities
+    - chronicle.entities.get
+    - chronicle.entities.list
+    - chronicle.entities.modifyEntityRiskScore
+    - chronicle.entities.queryEntityRiskScoreModifications
+    - chronicle.entities.searchEntities
+    - chronicle.entities.summarize
+    - chronicle.entities.summarizeFromQuery
+    - chronicle.events.batchGet
+    - chronicle.events.findUdmFieldValues
+    - chronicle.events.get
+    - chronicle.events.queryProductSourceStats
+    - chronicle.events.searchRawLogs
+    - chronicle.events.udmSearch
+    - chronicle.events.validateQuery
+    - chronicle.featuredContentRules.list
+    - chronicle.findingsGraphs.exploreNode
+    - chronicle.findingsGraphs.initializeGraph
+    - chronicle.findingsRefinementDeployments.get
+    - chronicle.findingsRefinementDeployments.list
+    - chronicle.findingsRefinementDeployments.update
+    - chronicle.findingsRefinements.computeActivity
+    - chronicle.findingsRefinements.computeAllActivities
+    - chronicle.findingsRefinements.create
+    - chronicle.findingsRefinements.get
+    - chronicle.findingsRefinements.list
+    - chronicle.findingsRefinements.test
+    - chronicle.findingsRefinements.update
+    - chronicle.instances.generateSoarAuthJwt
+    - chronicle.instances.get
+    - chronicle.instances.logTypeClassifier
+    - chronicle.instances.report
+    - chronicle.instances.verifyNonce
+    - chronicle.iocMatches.get
+    - chronicle.iocMatches.list
+    - chronicle.iocState.get
+    - chronicle.iocState.update
+    - chronicle.iocs.batchGet
+    - chronicle.iocs.findFirstAndLastSeen
+    - chronicle.iocs.get
+    - chronicle.iocs.searchCuratedDetectionsForIoc
+    - chronicle.legacies.legacyBatchGetCollections
+    - chronicle.legacies.legacyFetchAlertsView
+    - chronicle.legacies.legacyFetchUdmSearchCsv
+    - chronicle.legacies.legacyFetchUdmSearchView
+    - chronicle.legacies.legacyFindAssetEvents
+    - chronicle.legacies.legacyFindRawLogs
+    - chronicle.legacies.legacyFindUdmEvents
+    - chronicle.legacies.legacyGetAlert
+    - chronicle.legacies.legacyGetCuratedRulesTrends
+    - chronicle.legacies.legacyGetDetection
+    - chronicle.legacies.legacyGetEventForDetection
+    - chronicle.legacies.legacyGetRuleCounts
+    - chronicle.legacies.legacyGetRulesTrends
+    - chronicle.legacies.legacyRunTestRule
+    - chronicle.legacies.legacySearchArtifactEvents
+    - chronicle.legacies.legacySearchArtifactIoCDetails
+    - chronicle.legacies.legacySearchAssetEvents
+    - chronicle.legacies.legacySearchCuratedDetections
+    - chronicle.legacies.legacySearchCustomerStats
+    - chronicle.legacies.legacySearchDetections
+    - chronicle.legacies.legacySearchDomainsRecentlyRegistered
+    - chronicle.legacies.legacySearchDomainsTimingStats
+    - chronicle.legacies.legacySearchEnterpriseWideAlerts
+    - chronicle.legacies.legacySearchEnterpriseWideIoCs
+    - chronicle.legacies.legacySearchFindings
+    - chronicle.legacies.legacySearchIngestionStats
+    - chronicle.legacies.legacySearchIoCInsights
+    - chronicle.legacies.legacySearchRawLogs
+    - chronicle.legacies.legacySearchRuleDetectionCountBuckets
+    - chronicle.legacies.legacySearchRuleDetectionEvents
+    - chronicle.legacies.legacySearchRuleResults
+    - chronicle.legacies.legacySearchRulesAlerts
+    - chronicle.legacies.legacySearchUserEvents
+    - chronicle.legacies.legacyStreamDetectionAlerts
+    - chronicle.legacies.legacyTestRuleStreaming
+    - chronicle.messages.get
+    - chronicle.messages.list
+    - chronicle.messages.update
+    - chronicle.nativeDashboards.create
+    - chronicle.nativeDashboards.delete
+    - chronicle.nativeDashboards.duplicate
+    - chronicle.nativeDashboards.get
+    - chronicle.nativeDashboards.list
+    - chronicle.nativeDashboards.update
+    - chronicle.operations.cancel
+    - chronicle.operations.delete
+    - chronicle.operations.get
+    - chronicle.operations.list
+    - chronicle.operations.streamSearch
+    - chronicle.operations.wait
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.referenceLists.create
+    - chronicle.referenceLists.get
+    - chronicle.referenceLists.list
+    - chronicle.referenceLists.update
+    - chronicle.referenceLists.verifyReferenceList
+    - chronicle.retrohunts.create
+    - chronicle.retrohunts.get
+    - chronicle.retrohunts.list
+    - chronicle.riskConfigs.get
+    - chronicle.riskConfigs.update
+    - chronicle.ruleDeployments.get
+    - chronicle.ruleDeployments.list
+    - chronicle.ruleDeployments.update
+    - chronicle.ruleExecutionErrors.list
+    - chronicle.rules.create
+    - chronicle.rules.delete
+    - chronicle.rules.get
+    - chronicle.rules.list
+    - chronicle.rules.listRevisions
+    - chronicle.rules.update
+    - chronicle.rules.verifyRuleText
+    - chronicle.searchQueries.get
+    - chronicle.searchQueries.list
+    - chronicle.searchQueries.update
+    - chronicle.threatCollections.fetchIocMatchMetadata
+    - chronicle.threatCollections.fetchRuleMetadata
+    - chronicle.threatCollections.get
+    - chronicle.threatCollections.list
+    - chronicle.watchlists.create
+    - chronicle.watchlists.delete
+    - chronicle.watchlists.get
+    - chronicle.watchlists.list
+    - chronicle.watchlists.update
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsScopedDetectionEngineer
+    stage: GA
+    title: Custom role SecOpsScopedDetectionEngineer
+  module.project.google_project_iam_custom_role.roles["SecOpsScopedOnboardingEngineer"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.ais.createFeedback
+    - chronicle.ais.translateUdmQuery
+    - chronicle.ais.translateYlRule
+    - chronicle.collectors.create
+    - chronicle.collectors.delete
+    - chronicle.collectors.get
+    - chronicle.collectors.list
+    - chronicle.collectors.update
+    - chronicle.conversations.get
+    - chronicle.conversations.list
+    - chronicle.conversations.update
+    - chronicle.dashboardCharts.get
+    - chronicle.dashboardCharts.list
+    - chronicle.dashboardQueries.execute
+    - chronicle.dashboardQueries.get
+    - chronicle.dashboardQueries.list
+    - chronicle.dashboards.copy
+    - chronicle.dashboards.create
+    - chronicle.dashboards.delete
+    - chronicle.dashboards.edit
+    - chronicle.dashboards.get
+    - chronicle.dashboards.list
+    - chronicle.dashboards.schedule
+    - chronicle.dataAccessLabels.get
+    - chronicle.dataAccessLabels.list
+    - chronicle.dataAccessScopes.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.dataAccessScopes.permit
+    - chronicle.enrichmentControls.get
+    - chronicle.enrichmentControls.list
+    - chronicle.entities.find
+    - chronicle.entities.findRelatedEntities
+    - chronicle.entities.get
+    - chronicle.entities.list
+    - chronicle.entities.queryEntityRiskScoreModifications
+    - chronicle.entities.searchEntities
+    - chronicle.entities.summarize
+    - chronicle.entities.summarizeFromQuery
+    - chronicle.events.batchGet
+    - chronicle.events.findUdmFieldValues
+    - chronicle.events.get
+    - chronicle.events.queryProductSourceStats
+    - chronicle.events.searchRawLogs
+    - chronicle.events.udmSearch
+    - chronicle.events.validateQuery
+    - chronicle.extensionValidationReports.get
+    - chronicle.extensionValidationReports.list
+    - chronicle.feedPacks.get
+    - chronicle.feedPacks.list
+    - chronicle.feedServiceAccounts.fetch
+    - chronicle.feedSourceTypeSchemas.list
+    - chronicle.feeds.create
+    - chronicle.feeds.delete
+    - chronicle.feeds.disable
+    - chronicle.feeds.enable
+    - chronicle.feeds.generateSecret
+    - chronicle.feeds.get
+    - chronicle.feeds.list
+    - chronicle.feeds.update
+    - chronicle.findingsGraphs.exploreNode
+    - chronicle.findingsGraphs.initializeGraph
+    - chronicle.forwarders.create
+    - chronicle.forwarders.delete
+    - chronicle.forwarders.generate
+    - chronicle.forwarders.get
+    - chronicle.forwarders.list
+    - chronicle.forwarders.update
+    - chronicle.ingestionLogLabels.get
+    - chronicle.ingestionLogLabels.list
+    - chronicle.ingestionLogNamespaces.get
+    - chronicle.ingestionLogNamespaces.list
+    - chronicle.instances.generateCollectionAgentAuth
+    - chronicle.instances.generateSoarAuthJwt
+    - chronicle.instances.get
+    - chronicle.instances.logTypeClassifier
+    - chronicle.instances.report
+    - chronicle.instances.verifyNonce
+    - chronicle.legacies.legacyFetchUdmSearchCsv
+    - chronicle.legacies.legacyFetchUdmSearchView
+    - chronicle.legacies.legacyFindAssetEvents
+    - chronicle.legacies.legacyFindRawLogs
+    - chronicle.legacies.legacyFindUdmEvents
+    - chronicle.legacies.legacySearchArtifactEvents
+    - chronicle.legacies.legacySearchArtifactIoCDetails
+    - chronicle.legacies.legacySearchAssetEvents
+    - chronicle.legacies.legacySearchCustomerStats
+    - chronicle.legacies.legacySearchEnterpriseWideIoCs
+    - chronicle.legacies.legacySearchIngestionStats
+    - chronicle.legacies.legacySearchIoCInsights
+    - chronicle.legacies.legacySearchRawLogs
+    - chronicle.legacies.legacySearchUserEvents
+    - chronicle.logTypeSchemas.list
+    - chronicle.logTypeSettings.get
+    - chronicle.logTypeSettings.list
+    - chronicle.logTypeSettings.update
+    - chronicle.logTypes.create
+    - chronicle.logTypes.get
+    - chronicle.logTypes.list
+    - chronicle.logTypes.update
+    - chronicle.logs.get
+    - chronicle.logs.list
+    - chronicle.messages.get
+    - chronicle.messages.list
+    - chronicle.messages.update
+    - chronicle.nativeDashboards.create
+    - chronicle.nativeDashboards.delete
+    - chronicle.nativeDashboards.duplicate
+    - chronicle.nativeDashboards.get
+    - chronicle.nativeDashboards.list
+    - chronicle.nativeDashboards.update
+    - chronicle.operations.cancel
+    - chronicle.operations.delete
+    - chronicle.operations.get
+    - chronicle.operations.list
+    - chronicle.operations.streamSearch
+    - chronicle.operations.wait
+    - chronicle.parserExtensions.activate
+    - chronicle.parserExtensions.create
+    - chronicle.parserExtensions.delete
+    - chronicle.parserExtensions.generateKeyValueMappings
+    - chronicle.parserExtensions.get
+    - chronicle.parserExtensions.legacySubmitParserExtension
+    - chronicle.parserExtensions.list
+    - chronicle.parserExtensions.removeSyslog
+    - chronicle.parsers.activate
+    - chronicle.parsers.activateReleaseCandidate
+    - chronicle.parsers.copyPrebuiltParser
+    - chronicle.parsers.create
+    - chronicle.parsers.deactivate
+    - chronicle.parsers.delete
+    - chronicle.parsers.generateEventTypesSuggestions
+    - chronicle.parsers.get
+    - chronicle.parsers.list
+    - chronicle.parsers.runParser
+    - chronicle.parsingErrors.list
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.riskConfigs.get
+    - chronicle.searchQueries.get
+    - chronicle.searchQueries.list
+    - chronicle.searchQueries.update
+    - chronicle.validationErrors.list
+    - chronicle.validationReports.get
+    - chronicle.watchlists.get
+    - chronicle.watchlists.list
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsScopedOnboardingEngineer
+    stage: GA
+    title: Custom role SecOpsScopedOnboardingEngineer
+  module.project.google_project_iam_custom_role.roles["SecOpsScopedSOCAnalyst"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.ais.createFeedback
+    - chronicle.ais.translateUdmQuery
+    - chronicle.ais.translateYlRule
+    - chronicle.conversations.get
+    - chronicle.conversations.list
+    - chronicle.conversations.update
+    - chronicle.curatedRuleSetCategories.countAllCuratedRuleSetDetections
+    - chronicle.curatedRuleSetCategories.get
+    - chronicle.curatedRuleSetCategories.list
+    - chronicle.curatedRuleSetDeployments.get
+    - chronicle.curatedRuleSetDeployments.list
+    - chronicle.curatedRuleSets.countCuratedRuleSetDetections
+    - chronicle.curatedRuleSets.get
+    - chronicle.curatedRuleSets.list
+    - chronicle.curatedRules.get
+    - chronicle.curatedRules.list
+    - chronicle.dashboardCharts.get
+    - chronicle.dashboardCharts.list
+    - chronicle.dashboardQueries.execute
+    - chronicle.dashboardQueries.get
+    - chronicle.dashboardQueries.list
+    - chronicle.dashboards.copy
+    - chronicle.dashboards.get
+    - chronicle.dashboards.list
+    - chronicle.dataAccessLabels.get
+    - chronicle.dataAccessLabels.list
+    - chronicle.dataAccessScopes.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.dataAccessScopes.permit
+    - chronicle.dataTableOperationErrors.get
+    - chronicle.dataTableRows.get
+    - chronicle.dataTableRows.list
+    - chronicle.dataTables.get
+    - chronicle.dataTables.list
+    - chronicle.enrichmentControls.get
+    - chronicle.enrichmentControls.list
+    - chronicle.entities.find
+    - chronicle.entities.findRelatedEntities
+    - chronicle.entities.get
+    - chronicle.entities.list
+    - chronicle.entities.queryEntityRiskScoreModifications
+    - chronicle.entities.searchEntities
+    - chronicle.entities.summarize
+    - chronicle.entities.summarizeFromQuery
+    - chronicle.events.batchGet
+    - chronicle.events.findUdmFieldValues
+    - chronicle.events.get
+    - chronicle.events.queryProductSourceStats
+    - chronicle.events.searchRawLogs
+    - chronicle.events.udmSearch
+    - chronicle.events.validateQuery
+    - chronicle.featuredContentRules.list
+    - chronicle.findingsGraphs.exploreNode
+    - chronicle.findingsGraphs.initializeGraph
+    - chronicle.findingsRefinementDeployments.get
+    - chronicle.findingsRefinementDeployments.list
+    - chronicle.findingsRefinements.computeActivity
+    - chronicle.findingsRefinements.computeAllActivities
+    - chronicle.findingsRefinements.get
+    - chronicle.findingsRefinements.list
+    - chronicle.instances.generateSoarAuthJwt
+    - chronicle.instances.get
+    - chronicle.instances.logTypeClassifier
+    - chronicle.instances.report
+    - chronicle.instances.verifyNonce
+    - chronicle.iocMatches.get
+    - chronicle.iocMatches.list
+    - chronicle.iocState.get
+    - chronicle.iocs.batchGet
+    - chronicle.iocs.findFirstAndLastSeen
+    - chronicle.iocs.get
+    - chronicle.iocs.searchCuratedDetectionsForIoc
+    - chronicle.legacies.legacyBatchGetCollections
+    - chronicle.legacies.legacyFetchAlertsView
+    - chronicle.legacies.legacyFetchUdmSearchCsv
+    - chronicle.legacies.legacyFetchUdmSearchView
+    - chronicle.legacies.legacyFindAssetEvents
+    - chronicle.legacies.legacyFindRawLogs
+    - chronicle.legacies.legacyFindUdmEvents
+    - chronicle.legacies.legacyGetAlert
+    - chronicle.legacies.legacyGetCuratedRulesTrends
+    - chronicle.legacies.legacyGetDetection
+    - chronicle.legacies.legacyGetEventForDetection
+    - chronicle.legacies.legacyGetRuleCounts
+    - chronicle.legacies.legacyGetRulesTrends
+    - chronicle.legacies.legacySearchArtifactEvents
+    - chronicle.legacies.legacySearchArtifactIoCDetails
+    - chronicle.legacies.legacySearchAssetEvents
+    - chronicle.legacies.legacySearchCuratedDetections
+    - chronicle.legacies.legacySearchCustomerStats
+    - chronicle.legacies.legacySearchDetections
+    - chronicle.legacies.legacySearchDomainsRecentlyRegistered
+    - chronicle.legacies.legacySearchDomainsTimingStats
+    - chronicle.legacies.legacySearchEnterpriseWideAlerts
+    - chronicle.legacies.legacySearchEnterpriseWideIoCs
+    - chronicle.legacies.legacySearchFindings
+    - chronicle.legacies.legacySearchIngestionStats
+    - chronicle.legacies.legacySearchIoCInsights
+    - chronicle.legacies.legacySearchRawLogs
+    - chronicle.legacies.legacySearchRuleDetectionCountBuckets
+    - chronicle.legacies.legacySearchRuleDetectionEvents
+    - chronicle.legacies.legacySearchRuleResults
+    - chronicle.legacies.legacySearchRulesAlerts
+    - chronicle.legacies.legacySearchUserEvents
+    - chronicle.legacies.legacyStreamDetectionAlerts
+    - chronicle.messages.get
+    - chronicle.messages.list
+    - chronicle.messages.update
+    - chronicle.nativeDashboards.duplicate
+    - chronicle.nativeDashboards.get
+    - chronicle.nativeDashboards.list
+    - chronicle.operations.cancel
+    - chronicle.operations.get
+    - chronicle.operations.list
+    - chronicle.operations.streamSearch
+    - chronicle.operations.wait
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.referenceLists.get
+    - chronicle.referenceLists.list
+    - chronicle.retrohunts.get
+    - chronicle.retrohunts.list
+    - chronicle.riskConfigs.get
+    - chronicle.ruleDeployments.get
+    - chronicle.ruleDeployments.list
+    - chronicle.ruleExecutionErrors.list
+    - chronicle.rules.get
+    - chronicle.rules.list
+    - chronicle.rules.listRevisions
+    - chronicle.searchQueries.get
+    - chronicle.searchQueries.list
+    - chronicle.searchQueries.update
+    - chronicle.threatCollections.fetchIocMatchMetadata
+    - chronicle.threatCollections.fetchRuleMetadata
+    - chronicle.threatCollections.get
+    - chronicle.threatCollections.list
+    - chronicle.watchlists.get
+    - chronicle.watchlists.list
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsScopedSOCAnalyst
+    stage: GA
+    title: Custom role SecOpsScopedSOCAnalyst
+  module.project.google_project_iam_member.service_agents["monitoring-notification"]:
+    condition: []
+    project: test-project
+    role: roles/monitoring.notificationServiceAgent
+  module.project.google_project_service.project_services["monitoring.googleapis.com"]:
+    deletion_policy: DELETE
+    disable_dependent_services: false
+    disable_on_destroy: false
+    project: test-project
+    service: monitoring.googleapis.com
+    timeouts: null
+  module.project.google_project_service_identity.default["monitoring.googleapis.com"]:
+    project: test-project
+    service: monitoring.googleapis.com
+    timeouts: null
+  module.secops_monitoring[0].google_monitoring_alert_policy.auth_failure_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields: null
+          per_series_aligner: ALIGN_RATE
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 60s
+        evaluation_missing_data: null
+        filter: metric.type="serviceruntime.googleapis.com/api/request_count" resource.type="consumed_api"
+          resource.label.service="chronicle.googleapis.com" (metric.label.response_code="401"
+          OR metric.label.response_code="403")
+        forecast_options: []
+        threshold_value: 5
+        trigger: []
+      display_name: Chronicle API 401/403 rate exceeds 5 req/s
+    deletion_policy: DELETE
+    display_name: Chronicle API - High Auth Failures
+    documentation:
+    - content: Authentication/authorization failures (HTTP 401/403) on `chronicle.googleapis.com`
+        exceeded 5 req/s. Investigate misconfigured collectors, expired credentials,
+        VPC-SC denials, or unauthorized API access attempts.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.forwarder_buffer_usage[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 3600s
+          cross_series_reducer: REDUCE_MEAN
+          group_by_fields:
+          - resource.label.collector_id
+          - metric.label.input_type
+          - metric.label.buffer_type
+          per_series_aligner: ALIGN_MEAN
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 0s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/forwarder/buffer_used"
+        forecast_options: []
+        threshold_value: 80
+        trigger: []
+      display_name: Forwarder mean buffer used is more than 80% over 1 hour window
+    deletion_policy: DELETE
+    display_name: Forwarder Buffer Usage High
+    documentation:
+    - content: 'Google SecOps forwarder (collector_id: ${resource.label.collector_id},
+        input_type: ${metric.label.input_type}, buffer_type: ${metric.label.buffer_type})
+        exceeded 80% mean buffer usage over 1 hour. Check forwarder connectivity,
+        throughput, and host resources.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.forwarder_log_type_silence[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.collector_id
+          - resource.label.log_type
+          per_series_aligner: ALIGN_SUM
+        duration: 3600s
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/ingestion/log/record_count"
+        trigger:
+        - count: 1
+          percent: null
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: Chronicle forwarder and log types silent for 3600s
+    deletion_policy: DELETE
+    display_name: Silent Chronicle Forwarder and LogType
+    documentation:
+    - content: No logs have been received for collector_id ${resource.label.collector_id}
+        and log_type ${resource.label.log_type} for 3600s. Check the upstream log
+        source and collector pipeline.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.high_error_rate_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields: null
+          per_series_aligner: ALIGN_RATE
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 300s
+        evaluation_missing_data: null
+        filter: metric.type="serviceruntime.googleapis.com/api/request_count" resource.type="consumed_api"
+          resource.label.service="chronicle.googleapis.com" metric.label.response_code_class="5xx"
+        forecast_options: []
+        threshold_value: 0.1
+        trigger: []
+      display_name: Chronicle API 5xx rate exceeds 0.1 req/s
+    deletion_policy: DELETE
+    display_name: Chronicle API - High 5xx Error Rate
+    documentation:
+    - content: Server-side 5xx errors on `chronicle.googleapis.com` exceeded 0.1 req/s
+        for 5 minutes. Check Cloud Logging for failing API methods and Google Cloud
+        Service Health.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.high_latency_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_MEAN
+          group_by_fields: null
+          per_series_aligner: ALIGN_PERCENTILE_95
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 300s
+        evaluation_missing_data: null
+        filter: metric.type="serviceruntime.googleapis.com/api/request_latencies"
+          resource.type="consumed_api" resource.label.service="chronicle.googleapis.com"
+        forecast_options: []
+        threshold_value: 2
+        trigger: []
+      display_name: Chronicle API p95 latency exceeds 2s
+    deletion_policy: DELETE
+    display_name: Chronicle API - High p95 Latency (>2s)
+    documentation:
+    - content: The 95th-percentile request latency for `chronicle.googleapis.com`
+        exceeded 2s for 5 minutes. Check SecOps API health, query complexity, and
+        Google Cloud Service Health.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.ingestion_quota_rejection[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 300s
+        evaluation_interval: 60s
+        labels: null
+        query: sum(rate(chronicle_googleapis_com:ingestion_log_quota_rejected_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[5m]))
+          > 0
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Ingestion Quota Rejection
+    deletion_policy: DELETE
+    display_name: Ingestion Quota Rejection Alert Policy
+    documentation:
+    - content: Google SecOps is actively rejecting incoming log bytes because the
+        ingestion quota limit has been exceeded. Inspect top-volume log types and
+        collectors immediately to prevent data loss.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: critical
+  module.secops_monitoring[0].google_monitoring_alert_policy.secops_forwarder_silence[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.collector_id
+          per_series_aligner: ALIGN_SUM
+        duration: 3600s
+        filter: metric.type="chronicle.googleapis.com/ingestion/log/record_count"
+          resource.type="chronicle.googleapis.com/Collector"
+        trigger:
+        - count: 1
+          percent: null
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: No logs received from a SecOps forwarder for 3600s
+    deletion_policy: DELETE
+    display_name: Detect Silent Google SecOps Forwarders
+    documentation:
+    - content: 'Google SecOps collector (collector_id: ${resource.label.collector_id})
+        has not sent any logs for 3600s. Verify collector health, credentials, and
+        network reachability.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.secops_ingestion_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 600s
+        evaluation_interval: 60s
+        labels: null
+        query: 100 * sum(rate(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[10m]))
+          / min(min_over_time(chronicle_googleapis_com:ingestion_quota_limit{monitored_resource="chronicle.googleapis.com/Collector"}[10m]))
+          > 80
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: SecOps ingestion is over 80% of the quota
+    deletion_policy: DELETE
+    display_name: SecOps Ingestion Rate close to ingestion limit.
+    documentation:
+    - content: The SecOps data ingestion rate has exceeded 80% of the provisioned
+        burst quota for 10 minutes. Investigate noisy log sources or request a quota
+        increase to prevent ingestion throttling.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.secops_ingestion_quota_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 0s
+        evaluation_interval: 3600s
+        labels: null
+        query: sum(increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[24h]))
+          > 3012360624
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Daily Ingestion > Calculated Daily Quota
+    deletion_policy: DELETE
+    display_name: SecOps Daily Ingestion Quota Exceeded
+    documentation:
+    - content: The rolling 24-hour ingestion volume has exceeded the calculated daily
+        budget of 2.81 GiB (1 TiB / 365 days). Review top log types in the SecOps
+        API & Ingestion Health dashboard.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.secops_normalized_events_drop[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 3600s
+        evaluation_interval: 3600s
+        labels: null
+        query: (100 * (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          - sum by (log_type) (increase(chronicle_googleapis_com:normalizer_event_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h])))
+          / sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          > 50) and (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          > 100)
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Decrease in ratio between ingested raw logs and normalized events
+        per log type for 3600s
+    deletion_policy: DELETE
+    display_name: Detect drop in normalized events per raw logs ingested in Google
+      SecOps
+    documentation:
+    - content: Normalized UDM events dropped by more than 50% relative to ingested
+        raw logs for log_type ${metric.label.log_type} over 3600s. Inspect parser
+        errors and recent parser/source schema changes.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    notification_channels: []
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_dashboard.secops_dashboard[0]:
+    dashboard_json: '{"dashboardFilters":[],"description":"","displayName":"SecOps
+      API \u0026 Ingestion Health","labels":{},"mosaicLayout":{"columns":48,"tiles":[{"height":6,"widget":{"id":"","text":{"content":"","format":"MARKDOWN","style":{"backgroundColor":"#FFFFFF","fontSize":"FS_LARGE","horizontalAlignment":"H_CENTER","padding":"P_EXTRA_SMALL","pointerLocation":"POINTER_LOCATION_UNSPECIFIED","textColor":"#212121","verticalAlignment":"V_TOP"}},"title":"Data
+      Ingestion Health "},"width":48},{"height":16,"widget":{"id":"","title":"Daily
+      Total Ingested Log Count","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"plotType":"STACKED_BAR","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"prometheusQuery":"sum
+      by (\"log_type\")(increase({\"__name__\"=\"chronicle.googleapis.com/ingestion/log/record_count\",\"monitored_resource\"=\"chronicle.googleapis.com/Collector\"}[1d]))","unitOverride":""}}],"thresholds":[],"yAxis":{"label":"","scale":"LINEAR"}}},"width":24,"yPos":6},{"height":16,"widget":{"id":"","pieChart":{"chartType":"DONUT","dataSets":[{"breakdowns":[],"dimensions":[],"measures":[],"sliceNameTemplate":"","timeSeriesQuery":{"outputFullDuration":true,"prometheusQuery":"sum
+      by (\"log_type\")(increase({\"__name__\"=\"chronicle.googleapis.com/ingestion/log/record_count\",\"monitored_resource\"=\"chronicle.googleapis.com/Collector\"}[${__interval}]))","unitOverride":""}}],"showLabels":false,"showTotal":false,"sliceAggregatedThreshold":0},"title":"Total
+      Ingested Logs over selected period "},"width":12,"xPos":24,"yPos":6},{"height":16,"widget":{"id":"","timeSeriesTable":{"columnSettings":[],"dataSets":[{"minAlignmentPeriod":"60s","tableTemplate":"","timeSeriesQuery":{"outputFullDuration":true,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"collector_id\""],"perSeriesAligner":"ALIGN_MEAN"},"filter":"metric.type=\"chronicle.googleapis.com/forwarder/last_heartbeat\"
+      resource.type=\"chronicle.googleapis.com/Collector\""},"unitOverride":""}}],"displayColumnType":false,"metricVisualization":"NUMBER"},"title":"SecOps
+      Forwarders"},"width":12,"xPos":36,"yPos":6},{"height":16,"widget":{"id":"","title":"Events
+      per Second by Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Events
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":22},{"height":16,"widget":{"id":"","title":"Log
+      Count by Forwarder ID","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"forwarder_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":22},{"height":16,"widget":{"id":"","title":"Log
+      Count by GC Region","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"location\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":38},{"height":16,"widget":{"id":"","title":"Log
+      Count by Project ID","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"project_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":38},{"height":16,"widget":{"id":"","title":"Log
+      Count by Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":54},{"height":16,"widget":{"id":"","title":"Forwarder
+      by Namespace, Collector ID, and Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"STACKED_AREA","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"namespace\"","resource.label.\"collector_id\"","resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":54},{"height":13,"widget":{"id":"","incidentList":{"groupBy":"ALERT","monitoredResources":[],"policyNames":[],"userLabels":{}},"title":"SecOps
+      Alerts"},"width":48,"yPos":70},{"height":20,"widget":{"title":"SecOps Ingestion
+      License consumption in GB","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"86400s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"prometheusQuery":"sum(increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1d]))
+      / 1073741824"}}],"thresholds":[],"yAxis":{"scale":"LINEAR"}}},"width":48,"yPos":83},{"height":6,"widget":{"id":"","text":{"content":"","format":"MARKDOWN","style":{"backgroundColor":"#FFFFFF","fontSize":"FS_LARGE","horizontalAlignment":"H_CENTER","padding":"P_EXTRA_SMALL","pointerLocation":"POINTER_LOCATION_UNSPECIFIED","textColor":"#212121","verticalAlignment":"V_TOP"}},"title":"SecOps
+      API"},"width":48,"yPos":103},{"height":16,"widget":{"id":"","title":"API Request
+      Rate (RPS)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":[],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}}],"thresholds":[],"timeshiftDuration":"0s","yAxis":{"label":"y1Axis","scale":"LINEAR"}}},"width":24,"yPos":109},{"height":16,"widget":{"id":"","title":"API
+      Error Rate (4xx vs 5xx)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"STACKED_BAR","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"response_code_class\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\"
+      metric.label.\"response_code_class\"=one_of(\"4xx\",\"5xx\")"},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Errors
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":109},{"height":16,"widget":{"id":"","title":"API
+      Latency (p95 vs p99)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"p95
+      Latency","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":[],"perSeriesAligner":"ALIGN_PERCENTILE_95"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_latencies\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}},{"breakdowns":[],"dimensions":[],"legendTemplate":"p99
+      Latency","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":[],"perSeriesAligner":"ALIGN_PERCENTILE_99"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_latencies\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Latency
+      (s)","scale":"LINEAR"}}},"width":24,"yPos":125},{"height":16,"widget":{"id":"","title":"Authentication
+      Failures (401/403)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"response_code\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\"
+      metric.label.\"response_code\"=one_of(\"401\",\"403\")"},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":125}]}}'
+    deletion_policy: DELETE
+    project: test-project
+    timeouts: null
+
+counts:
+  google_monitoring_alert_policy: 10
+  google_monitoring_dashboard: 1
+  google_project: 1
+  google_project_iam_audit_config: 1
+  google_project_iam_custom_role: 7
+  google_project_iam_member: 2
+  google_project_service: 1
+  google_project_service_identity: 1
+  google_service_account: 1
+  modules: 3
+  resources: 25
+
+outputs:
+  automation_service_accounts: {}
+  bigquery_export_id: null
+  case_tags: {}
+  custom_lists: {}
+  custom_roles:
+    SecOpsDetectionEngineer: projects/test-project/roles/SecOpsDetectionEngineer
+    SecOpsIngestionAPI: projects/test-project/roles/SecOpsIngestionAPI
+    SecOpsOnboardingEngineer: projects/test-project/roles/SecOpsOnboardingEngineer
+    SecOpsSOCAnalyst: projects/test-project/roles/SecOpsSOCAnalyst
+    SecOpsScopedDetectionEngineer: projects/test-project/roles/SecOpsScopedDetectionEngineer
+    SecOpsScopedOnboardingEngineer: projects/test-project/roles/SecOpsScopedOnboardingEngineer
+    SecOpsScopedSOCAnalyst: projects/test-project/roles/SecOpsScopedSOCAnalyst
+  environments: {}
+  gcs_ingestion_bucket: null
+  ingestion_api_secret_ids: {}
+  ingestion_api_service_accounts:
+    default: secops-ingestion-api@test-project.iam.gserviceaccount.com
+  monitoring_dashboard_id: __missing__
+  project_id: test-project
+  soar_networks: {}
+  watchlists: {}
+  webhook_feeds: {}
+  workload_identity_pool_id: null
+  workload_identity_provider_id: null
+  workspace_service_account_client_id: null
+

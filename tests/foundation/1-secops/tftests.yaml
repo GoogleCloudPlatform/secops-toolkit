@@ -16,3 +16,4 @@ module: foundation/1-secops
 
 tests:
   basic:
+  minimal:

@@ -1,0 +1,242 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+values:
+  module.project.google_org_policy_policy.default["iam.disableServiceAccountKeyCreation"]:
+    dry_run_spec: []
+    name: projects/xxx-prod-secops-1/policies/iam.disableServiceAccountKeyCreation
+    parent: projects/xxx-prod-secops-1
+    spec:
+    - inherit_from_parent: null
+      reset: null
+      rules:
+      - allow_all: null
+        condition: []
+        deny_all: null
+        enforce: 'FALSE'
+        parameters: null
+        values: []
+    timeouts: null
+  module.project.google_project.project[0]:
+    auto_create_network: false
+    billing_account: xxxxxxxxxxxxxx
+    deletion_policy: DELETE
+    effective_labels:
+      goog-terraform-provisioned: 'true'
+    folder_id: '9876543210'
+    labels: null
+    name: xxx-prod-secops-1
+    org_id: null
+    project_id: xxx-prod-secops-1
+    tags: null
+    terraform_labels:
+      goog-terraform-provisioned: 'true'
+    timeouts: null
+  module.project.google_project_iam_member.service_agents["chronicle"]:
+    condition: []
+    project: xxx-prod-secops-1
+    role: roles/chronicle.serviceAgent
+  module.project.google_project_service.project_services["chronicle.googleapis.com"]:
+    deletion_policy: DELETE
+    disable_dependent_services: false
+    disable_on_destroy: false
+    project: xxx-prod-secops-1
+    service: chronicle.googleapis.com
+    timeouts: null
+  module.project.google_project_service.project_services["essentialcontacts.googleapis.com"]:
+    deletion_policy: DELETE
+    disable_dependent_services: false
+    disable_on_destroy: false
+    project: xxx-prod-secops-1
+    service: essentialcontacts.googleapis.com
+    timeouts: null
+  module.project.google_project_service_identity.default["chronicle.googleapis.com"]:
+    project: xxx-prod-secops-1
+    service: chronicle.googleapis.com
+    timeouts: null
+  module.vpc-sc["secops"].google_access_context_manager_access_level.basic["geo"]:
+    basic:
+    - combining_function: AND
+      conditions:
+      - device_policy: []
+        ip_subnetworks: []
+        members: []
+        negate: null
+        regions:
+        - IT
+        required_access_levels: []
+        vpc_network_sources: []
+    custom: []
+    description: null
+    name: accessPolicies/1234567890/accessLevels/geo
+    parent: accessPolicies/1234567890
+    timeouts: null
+    title: geo
+  module.vpc-sc["secops"].google_access_context_manager_access_level.basic["ips"]:
+    basic:
+    - combining_function: AND
+      conditions:
+      - device_policy: []
+        ip_subnetworks:
+        - 203.0.113.0/24
+        members: []
+        negate: null
+        regions: []
+        required_access_levels: []
+        vpc_network_sources: []
+    custom: []
+    description: null
+    name: accessPolicies/1234567890/accessLevels/ips
+    parent: accessPolicies/1234567890
+    timeouts: null
+    title: ips
+  module.vpc-sc["secops"].google_access_context_manager_service_perimeter.regular["secops"]:
+    description: null
+    name: accessPolicies/1234567890/servicePerimeters/secops
+    parent: accessPolicies/1234567890
+    perimeter_type: PERIMETER_TYPE_REGULAR
+    spec: []
+    status:
+    - egress_policies: []
+      ingress_policies:
+      - ingress_from:
+        - identities:
+          - user:malachite-data-plane-api@prod.google.com
+          identity_type: null
+          sources:
+          - access_level: '*'
+            psc_endpoint: []
+            resource: null
+        ingress_to:
+        - operations:
+          - method_selectors:
+            - method: '*'
+              permission: null
+            service_name: storage.googleapis.com
+          roles: []
+        title: siem
+      restricted_services:
+      - accessapproval.googleapis.com
+      - adsdatahub.googleapis.com
+      - aiplatform.googleapis.com
+      - apigee.googleapis.com
+      - apigeeconnect.googleapis.com
+      - artifactregistry.googleapis.com
+      - assuredworkloads.googleapis.com
+      - automl.googleapis.com
+      - bigquery.googleapis.com
+      - bigquerydatatransfer.googleapis.com
+      - bigtable.googleapis.com
+      - binaryauthorization.googleapis.com
+      - chronicle.googleapis.com
+      - chronicleservicemanager.googleapis.com
+      - cloudasset.googleapis.com
+      - cloudbuild.googleapis.com
+      - cloudfunctions.googleapis.com
+      - cloudkms.googleapis.com
+      - cloudprofiler.googleapis.com
+      - cloudresourcemanager.googleapis.com
+      - cloudsearch.googleapis.com
+      - cloudtrace.googleapis.com
+      - composer.googleapis.com
+      - compute.googleapis.com
+      - connectgateway.googleapis.com
+      - contactcenterinsights.googleapis.com
+      - container.googleapis.com
+      - containeranalysis.googleapis.com
+      - containerregistry.googleapis.com
+      - containerthreatdetection.googleapis.com
+      - datacatalog.googleapis.com
+      - dataflow.googleapis.com
+      - datafusion.googleapis.com
+      - dataproc.googleapis.com
+      - datastream.googleapis.com
+      - dialogflow.googleapis.com
+      - dlp.googleapis.com
+      - dns.googleapis.com
+      - documentai.googleapis.com
+      - eventarc.googleapis.com
+      - file.googleapis.com
+      - gameservices.googleapis.com
+      - gkeconnect.googleapis.com
+      - gkehub.googleapis.com
+      - healthcare.googleapis.com
+      - iam.googleapis.com
+      - iaptunnel.googleapis.com
+      - language.googleapis.com
+      - lifesciences.googleapis.com
+      - logging.googleapis.com
+      - managedidentities.googleapis.com
+      - memcache.googleapis.com
+      - meshca.googleapis.com
+      - metastore.googleapis.com
+      - ml.googleapis.com
+      - monitoring.googleapis.com
+      - networkconnectivity.googleapis.com
+      - networkmanagement.googleapis.com
+      - networksecurity.googleapis.com
+      - networkservices.googleapis.com
+      - notebooks.googleapis.com
+      - opsconfigmonitoring.googleapis.com
+      - osconfig.googleapis.com
+      - oslogin.googleapis.com
+      - privateca.googleapis.com
+      - pubsub.googleapis.com
+      - pubsublite.googleapis.com
+      - recaptchaenterprise.googleapis.com
+      - recommender.googleapis.com
+      - redis.googleapis.com
+      - run.googleapis.com
+      - secretmanager.googleapis.com
+      - servicecontrol.googleapis.com
+      - servicedirectory.googleapis.com
+      - spanner.googleapis.com
+      - speakerid.googleapis.com
+      - speech.googleapis.com
+      - sqladmin.googleapis.com
+      - storage.googleapis.com
+      - storagetransfer.googleapis.com
+      - texttospeech.googleapis.com
+      - tpu.googleapis.com
+      - trafficdirector.googleapis.com
+      - transcoder.googleapis.com
+      - translate.googleapis.com
+      - videointelligence.googleapis.com
+      - vision.googleapis.com
+      - vpcaccess.googleapis.com
+      vpc_accessible_services: []
+    timeouts: null
+    title: secops
+    use_explicit_dry_run_spec: false
+
+counts:
+  google_access_context_manager_access_level: 2
+  google_access_context_manager_service_perimeter: 1
+  google_org_policy_policy: 1
+  google_project: 1
+  google_project_iam_member: 1
+  google_project_service: 2
+  google_project_service_identity: 1
+  modules: 2
+  resources: 9
+
+outputs:
+  access_policy_id: '1234567890'
+  chronicle_service_agent: __missing__
+  folder_id: null
+  kms_key_id: null
+  project_id: xxx-prod-secops-1
+  project_number: __missing__
+  vpc_sc_perimeter: __missing__
+

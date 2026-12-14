@@ -16,3 +16,4 @@ module: foundation/0-project
 
 tests:
   basic:
+  enforced:

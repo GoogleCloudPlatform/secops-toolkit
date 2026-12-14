@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+# tfdoc:file:description Terraform providers.
+
 provider "google" {
   billing_project       = var.billing_project
   user_project_override = true

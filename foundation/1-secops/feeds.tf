@@ -14,18 +14,22 @@
  * limitations under the License.
  */
 
+# tfdoc:file:description Webhook, Microsoft Entra ID (Azure AD), and Okta SecOps feeds.
+
 module "webhook_feeds" {
   source = "../../modules/secops-feeds"
   secops_config = merge(var.secops_instance_config, {
     project = module.project.project_id
   })
-  feeds = { for key, value in var.webhook_feeds_config : key => {
-    display_name = value.display_name
-    log_type     = value.log_type
-    https_push_webhook_settings = {
-      split_delimiter = value.split_delimiter
+  feeds = {
+    for key, value in var.webhook_feeds_config : key => {
+      display_name = coalesce(value.display_name, key)
+      log_type     = value.log_type
+      https_push_webhook_settings = {
+        split_delimiter = value.split_delimiter
+      }
     }
-  } }
+  }
 }
 
 resource "restful_operation" "webhook_feeds_secret" {
@@ -34,7 +38,7 @@ resource "restful_operation" "webhook_feeds_secret" {
   method   = "POST"
 }
 
-# Azure AD feeds
+# Microsoft Entra ID (Azure AD) feeds
 module "azure_ad_feeds" {
   count  = var.third_party_integration_config.azure_ad == null ? 0 : 1
   source = "../../modules/secops-feeds"
@@ -43,12 +47,12 @@ module "azure_ad_feeds" {
   })
   feeds = {
     azure-ad = {
-      display_name          = "Azure AD",
-      secret_manager_config = var.third_party_integration_config.azure_ad.secret_manager_config,
+      display_name          = "Azure AD"
+      secret_manager_config = var.third_party_integration_config.azure_ad.secret_manager_config
       azure_ad_settings = {
-        auth_endpoint = "login.microsoftonline.com",
-        hostname      = "graph.microsoft.com/v1.0/auditLogs/signIns",
-        tenant_id     = var.third_party_integration_config.azure_ad.tenant_id,
+        auth_endpoint = "login.microsoftonline.com"
+        hostname      = "graph.microsoft.com/v1.0/auditLogs/signIns"
+        tenant_id     = var.third_party_integration_config.azure_ad.tenant_id
         authentication = {
           client_id     = var.third_party_integration_config.azure_ad.oauth_credentials.client_id
           client_secret = var.third_party_integration_config.azure_ad.oauth_credentials.client_secret
@@ -57,12 +61,12 @@ module "azure_ad_feeds" {
       log_type = "AZURE_AD"
     }
     azure-ad-audit = {
-      display_name          = "Azure AD Audit",
-      secret_manager_config = var.third_party_integration_config.azure_ad.secret_manager_config,
+      display_name          = "Azure AD Audit"
+      secret_manager_config = var.third_party_integration_config.azure_ad.secret_manager_config
       azure_ad_audit_settings = {
-        auth_endpoint = "login.microsoftonline.com",
-        hostname      = "graph.microsoft.com/v1.0/auditLogs/directoryAudits",
-        tenant_id     = var.third_party_integration_config.azure_ad.tenant_id,
+        auth_endpoint = "login.microsoftonline.com"
+        hostname      = "graph.microsoft.com/v1.0/auditLogs/directoryAudits"
+        tenant_id     = var.third_party_integration_config.azure_ad.tenant_id
         authentication = {
           client_id     = var.third_party_integration_config.azure_ad.oauth_credentials.client_id
           client_secret = var.third_party_integration_config.azure_ad.oauth_credentials.client_secret
@@ -71,12 +75,14 @@ module "azure_ad_feeds" {
       log_type = "AZURE_AD_AUDIT"
     }
     azure-ad-context = {
-      display_name          = "Azure AD Context",
-      secret_manager_config = var.third_party_integration_config.azure_ad.secret_manager_config,
+      display_name          = "Azure AD Context"
+      secret_manager_config = var.third_party_integration_config.azure_ad.secret_manager_config
       azure_ad_context_settings = {
-        auth_endpoint = "login.microsoftonline.com",
-        hostname      = "graph.microsoft.com/beta",
-        tenant_id     = var.third_party_integration_config.azure_ad.tenant_id,
+        auth_endpoint    = "login.microsoftonline.com"
+        hostname         = "graph.microsoft.com/beta"
+        tenant_id        = var.third_party_integration_config.azure_ad.tenant_id
+        retrieve_devices = var.third_party_integration_config.azure_ad.retrieve_devices
+        retrieve_groups  = var.third_party_integration_config.azure_ad.retrieve_groups
         authentication = {
           client_id     = var.third_party_integration_config.azure_ad.oauth_credentials.client_id
           client_secret = var.third_party_integration_config.azure_ad.oauth_credentials.client_secret
@@ -87,7 +93,7 @@ module "azure_ad_feeds" {
   }
 }
 
-# Okta Feeds
+# Okta feeds
 module "okta_feeds" {
   count  = var.third_party_integration_config.okta == null ? 0 : 1
   source = "../../modules/secops-feeds"
@@ -96,8 +102,8 @@ module "okta_feeds" {
   })
   feeds = {
     okta = {
-      display_name          = "Okta",
-      secret_manager_config = var.third_party_integration_config.okta.secret_manager_config,
+      display_name          = "Okta"
+      secret_manager_config = var.third_party_integration_config.okta.secret_manager_config
       okta_settings = {
         authentication = {
           header_key_values = [
@@ -106,14 +112,14 @@ module "okta_feeds" {
               value = var.third_party_integration_config.okta.api_key
             }
           ]
-        },
+        }
         hostname = var.third_party_integration_config.okta.hostname
       }
       log_type = "OKTA"
     }
     okta-user-context = {
-      display_name          = "Okta User Context",
-      secret_manager_config = var.third_party_integration_config.okta.secret_manager_config,
+      display_name          = "Okta User Context"
+      secret_manager_config = var.third_party_integration_config.okta.secret_manager_config
       okta_user_context_settings = {
         authentication = {
           header_key_values = [
@@ -122,8 +128,8 @@ module "okta_feeds" {
               value = var.third_party_integration_config.okta.api_key
             }
           ]
-        },
-        hostname                   = var.third_party_integration_config.okta.hostname,
+        }
+        hostname                   = var.third_party_integration_config.okta.hostname
         manager_id_reference_field = var.third_party_integration_config.okta.manager_id_reference_field
       }
       log_type = "OKTA_USER_CONTEXT"

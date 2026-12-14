@@ -72,6 +72,9 @@ jobs:
         run: |
           terraform fmt -recursive -check -diff $GITHUB_WORKSPACE
 
+      - name: TFLint Foundation
+        run: cd foundation && tflint --recursive -f compact
+
       - name: TFLint Modules
         run: cd modules && tflint --recursive -f compact
 

@@ -14,17 +14,40 @@
  * limitations under the License.
  */
 
-locals {
-  tfvars = {
-    perimeters = {
-      for k, v in try(module.vpc-sc.perimeters, {}) :
-      k => v.id
-    }
-  }
+# tfdoc:file:description Module outputs.
+
+output "access_policy_id" {
+  description = "Access Context Manager policy ID when VPC-SC is enabled."
+  value       = try(module.vpc-sc["secops"].id, null)
 }
 
-output "vpc_sc_perimeter_default" {
-  description = "Raw default perimeter resource."
+output "chronicle_service_agent" {
+  description = "Chronicle service agent email provisioned on the SecOps project."
+  value       = try(module.project.service_agents["chronicle"].email, null)
+}
+
+output "folder_id" {
+  description = "SecOps folder ID if created by bootstrap_folder."
+  value       = try(module.secops_folder[0].id, null)
+}
+
+output "kms_key_id" {
+  description = "Cloud KMS CryptoKey resource ID for Google SecOps CMEK onboarding, if enabled."
+  value       = try(module.kms[0].key_ids[var.cmek_config.key_name], null)
+}
+
+output "project_id" {
+  description = "Google SecOps GCP project ID (pass to Stage 1)."
+  value       = module.project.project_id
+}
+
+output "project_number" {
+  description = "Google SecOps GCP project number."
+  value       = module.project.number
+}
+
+output "vpc_sc_perimeter" {
+  description = "VPC Service Controls perimeter resource for the SecOps project, if enabled."
   sensitive   = true
-  value       = try(module.vpc-sc.perimeters["default"], null)
+  value       = try(module.vpc-sc["secops"].perimeters[var.vpc_sc_config.perimeter_name], null)
 }

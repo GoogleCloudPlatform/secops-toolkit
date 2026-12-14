@@ -1,4 +1,4 @@
- # Copyright 2026 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,16 +16,13 @@
 
 from:
   identities:
-  - $identity_sets:secops_cmek_identities
+    - $identity_sets:secops_cmek_identities
   access_levels:
-  - "*"
+    - "*"
 to:
   operations:
-  - service_name: secretmanager.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: cloudkms.googleapis.com
-    method_selectors:
-    - "*"
+    - service_name: cloudkms.googleapis.com
+      method_selectors:
+        - "*"
   resources:
-  - $resource_sets:secops_project # TODO this needs to be the cmek project
+    - $resource_sets:secops_cmek_project

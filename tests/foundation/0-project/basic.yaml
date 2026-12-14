@@ -20,30 +20,28 @@ values:
     labels: null
     name: secops-key
     purpose: ENCRYPT_DECRYPT
-    rotation_period: null
+    rotation_period: 7776000s
     skip_initial_version_creation: false
     terraform_labels:
       goog-terraform-provisioned: 'true'
     timeouts: null
+    version_template:
+    - algorithm: GOOGLE_SYMMETRIC_ENCRYPTION
+      protection_level: SOFTWARE
+  module.kms[0].google_kms_crypto_key_iam_member.members["secops-key:chronicle_service_agent"]:
+    condition: []
+    role: roles/cloudkms.cryptoKeyEncrypterDecrypter
   module.kms[0].google_kms_key_ring.default[0]:
     location: europe-west1
     name: secops-keyring
     project: xxx-prod-secops-0
     timeouts: null
-  module.project.google_org_policy_policy.default["iam.disableServiceAccountKeyCreation"]:
-    dry_run_spec: []
-    name: projects/xxx-prod-secops-0/policies/iam.disableServiceAccountKeyCreation
+  module.project.google_essential_contacts_contact.contact["secops-alerts@example.com"]:
+    email: secops-alerts@example.com
+    language_tag: en
+    notification_category_subscriptions:
+    - ALL
     parent: projects/xxx-prod-secops-0
-    spec:
-    - inherit_from_parent: null
-      reset: null
-      rules:
-      - allow_all: null
-        condition: []
-        deny_all: null
-        enforce: 'FALSE'
-        parameters: null
-        values: []
     timeouts: null
   module.project.google_project.project[0]:
     auto_create_network: false
@@ -58,6 +56,21 @@ values:
     terraform_labels:
       goog-terraform-provisioned: 'true'
     timeouts: null
+  module.project.google_project_iam_member.bindings["iam-bpa:group:secops-onboarding@example.com-roles/chronicle.admin"]:
+    condition: []
+    member: group:secops-onboarding@example.com
+    project: xxx-prod-secops-0
+    role: roles/chronicle.admin
+  module.project.google_project_iam_member.bindings["iam-bpa:group:secops-onboarding@example.com-roles/iam.roleViewer"]:
+    condition: []
+    member: group:secops-onboarding@example.com
+    project: xxx-prod-secops-0
+    role: roles/iam.roleViewer
+  ? module.project.google_project_iam_member.bindings["iam-bpa:group:secops-onboarding@example.com-roles/resourcemanager.projectIamAdmin"]
+  : condition: []
+    member: group:secops-onboarding@example.com
+    project: xxx-prod-secops-0
+    role: roles/resourcemanager.projectIamAdmin
   module.project.google_project_iam_member.service_agents["chronicle"]:
     condition: []
     project: xxx-prod-secops-0
@@ -124,7 +137,7 @@ values:
       conditions:
       - device_policy: []
         ip_subnetworks:
-        - 93.45.67.54/32
+        - 203.0.113.0/24
         members: []
         negate: null
         regions: []
@@ -144,10 +157,11 @@ values:
     spec:
     - egress_policies:
       - egress_from:
-        - identities: null
+        - identities:
+          - serviceAccount:service-org-0231203213321@gcp-sa-chronicle-soar.iam.gserviceaccount.com
+          - serviceAccount:service-org-0231203213321@security-center-api.iam.gserviceaccount.com
           identity_type: null
-          source_restriction: SOURCE_RESTRICTION_DISABLED
-          sources: []
+          source_restriction: SOURCE_RESTRICTION_ENABLED
         egress_to:
         - external_resources: null
           operations:
@@ -177,29 +191,12 @@ values:
         title: secops
       ingress_policies:
       - ingress_from:
-        - identities: null
-          identity_type: null
-          sources:
-          - access_level: '*'
-            resource: null
-        ingress_to:
-        - operations:
-          - method_selectors:
-            - method: '*'
-              permission: null
-            service_name: cloudkms.googleapis.com
-          - method_selectors:
-            - method: '*'
-              permission: null
-            service_name: secretmanager.googleapis.com
-          roles: []
-        title: cmek
-      - ingress_from:
         - identities:
           - user:malachite-data-plane-api@prod.google.com
           identity_type: null
           sources:
           - access_level: '*'
+            psc_endpoint: []
             resource: null
         ingress_to:
         - operations:
@@ -210,24 +207,15 @@ values:
           roles: []
         title: siem
       - ingress_from:
-        - identities: null
-          identity_type: ANY_SERVICE_ACCOUNT
-          sources:
-          - access_level: '*'
-            resource: null
-        ingress_to:
-        - operations:
-          - method_selectors:
-            - method: '*'
-              permission: null
-            service_name: secretmanager.googleapis.com
-          roles: []
-        title: soar
-      - ingress_from:
-        - identities: null
+        - identities:
+          - serviceAccount:service-org-0231203213321@gcp-sa-asm-hpsa.iam.gserviceaccount.com
+          - serviceAccount:service-org-0231203213321@gcp-sa-chronicle-soar.iam.gserviceaccount.com
+          - serviceAccount:service-org-0231203213321@gcp-sa-csc-hpsa.iam.gserviceaccount.com
+          - serviceAccount:service-org-0231203213321@security-center-api.iam.gserviceaccount.com
           identity_type: null
           sources:
           - access_level: '*'
+            psc_endpoint: []
             resource: null
         ingress_to:
         - operations:
@@ -269,6 +257,36 @@ values:
             service_name: serviceusage.googleapis.com
           roles: []
         title: scc
+      - ingress_from:
+        - identity_type: null
+          sources:
+          - access_level: '*'
+            psc_endpoint: []
+            resource: null
+        ingress_to:
+        - operations:
+          - method_selectors:
+            - method: '*'
+              permission: null
+            service_name: cloudkms.googleapis.com
+          roles: []
+        title: cmek
+      - ingress_from:
+        - identities:
+          - serviceAccount:soar-sa@xxx-prod-secops-0.iam.gserviceaccount.com
+          identity_type: null
+          sources:
+          - access_level: '*'
+            psc_endpoint: []
+            resource: null
+        ingress_to:
+        - operations:
+          - method_selectors:
+            - method: '*'
+              permission: null
+            service_name: secretmanager.googleapis.com
+          roles: []
+        title: soar
       restricted_services:
       - accessapproval.googleapis.com
       - adsdatahub.googleapis.com
@@ -368,16 +386,24 @@ counts:
   google_access_context_manager_access_level: 2
   google_access_context_manager_access_policy: 1
   google_access_context_manager_service_perimeter: 1
+  google_essential_contacts_contact: 1
   google_folder: 1
   google_kms_crypto_key: 1
+  google_kms_crypto_key_iam_member: 1
   google_kms_key_ring: 1
-  google_org_policy_policy: 1
   google_project: 1
-  google_project_iam_member: 2
+  google_project_iam_member: 5
   google_project_service: 3
   google_project_service_identity: 2
   modules: 4
-  resources: 16
+  resources: 20
 
 outputs:
-  vpc_sc_perimeter_default: null
+  access_policy_id: __missing__
+  chronicle_service_agent: __missing__
+  folder_id: __missing__
+  kms_key_id: __missing__
+  project_id: xxx-prod-secops-0
+  project_number: __missing__
+  vpc_sc_perimeter: __missing__
+

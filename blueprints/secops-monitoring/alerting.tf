@@ -14,12 +14,23 @@
  * limitations under the License.
  */
 
+# tfdoc:file:description Cloud Monitoring alert policies.
+
 # ------------------------------------------------------------------------------
 # Alerting Policies - Ingestion
 # ------------------------------------------------------------------------------
 
 locals {
-  daily_threshold_bytes = (var.alerting_config.secops_ingestion_quota.yearly_quota_tb * 1024 * 1024 * 1024 * 1024) / 365
+  daily_threshold_bytes = floor((var.alerting_config.secops_ingestion_quota.yearly_quota_tb * 1024 * 1024 * 1024 * 1024) / 365)
+  daily_threshold_gb    = format("%.2f", local.daily_threshold_bytes / 1073741824)
+
+  forwarder_buffer_filter_parts = compact([
+    "resource.type = \"chronicle.googleapis.com/Collector\"",
+    "metric.type = \"chronicle.googleapis.com/forwarder/buffer_used\"",
+    length(var.alerting_config.forwarder_buffer_usage.input_types) > 0 ? "metric.labels.input_type = one_of(${join(", ", [for t in var.alerting_config.forwarder_buffer_usage.input_types : "\"${t}\""])})" : "",
+    length(var.alerting_config.forwarder_buffer_usage.buffer_types) > 0 ? "metric.labels.buffer_type = one_of(${join(", ", [for t in var.alerting_config.forwarder_buffer_usage.buffer_types : "\"${t}\""])})" : "",
+  ])
+  forwarder_buffer_filter = join(" AND ", local.forwarder_buffer_filter_parts)
 }
 
 resource "google_monitoring_alert_policy" "secops_ingestion_alert" {
@@ -42,8 +53,12 @@ resource "google_monitoring_alert_policy" "secops_ingestion_alert" {
     }
   }
 
+  alert_strategy {
+    auto_close = "604800s" # 7 days
+  }
+
   documentation {
-    content   = "The SecOps data ingestion rate has exceeded ${var.alerting_config.secops_ingestion.threshold}% of the provisioned quota. Please investigate the data sources to prevent potential data loss."
+    content   = "The SecOps data ingestion rate has exceeded ${var.alerting_config.secops_ingestion.threshold}% of the provisioned burst quota for 10 minutes. Investigate noisy log sources or request a quota increase to prevent ingestion throttling."
     mime_type = "text/markdown"
   }
 }
@@ -56,7 +71,7 @@ resource "google_monitoring_alert_policy" "ingestion_quota_rejection" {
   combiner              = "OR"
   notification_channels = [for _, channel in google_monitoring_notification_channel.channels : channel.name]
   user_labels = {
-    severity = "warning"
+    severity = "critical"
   }
 
   conditions {
@@ -69,7 +84,12 @@ resource "google_monitoring_alert_policy" "ingestion_quota_rejection" {
   }
 
   alert_strategy {
-    auto_close = "604800s"
+    auto_close = "604800s" # 7 days
+  }
+
+  documentation {
+    content   = "Google SecOps is actively rejecting incoming log bytes because the ingestion quota limit has been exceeded. Inspect top-volume log types and collectors immediately to prevent data loss."
+    mime_type = "text/markdown"
   }
 }
 
@@ -80,20 +100,27 @@ resource "google_monitoring_alert_policy" "secops_ingestion_quota_alert" {
   display_name          = "SecOps Daily Ingestion Quota Exceeded"
   combiner              = "OR"
   notification_channels = [for _, channel in google_monitoring_notification_channel.channels : channel.name]
+  user_labels = {
+    severity = "warning"
+  }
 
   conditions {
     display_name = "Daily Ingestion > Calculated Daily Quota"
 
     condition_prometheus_query_language {
-      # This query sums the increase of ingested bytes over the last 24 hours
-      query = "sum(increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource='chronicle.googleapis.com/Collector'}[24h])) > ${local.daily_threshold_bytes}"
-
-      duration            = "0s"    # Trigger as soon as the 24h rolling sum exceeds the limit
-      evaluation_interval = "3600s" # How often the rule is evaluated
+      # Sums the increase of ingested bytes over the last 24 hours.
+      query               = "sum(increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[24h])) > ${local.daily_threshold_bytes}"
+      duration            = "0s"
+      evaluation_interval = "3600s"
     }
   }
+
+  alert_strategy {
+    auto_close = "604800s" # 7 days
+  }
+
   documentation {
-    content   = "The daily ingestion volume has exceeded the calculated daily quota of ${var.alerting_config.secops_ingestion_quota.yearly_quota_tb} TB / 365 days. Current threshold: ${local.daily_threshold_bytes} bytes."
+    content   = "The rolling 24-hour ingestion volume has exceeded the calculated daily budget of ${local.daily_threshold_gb} GiB (${var.alerting_config.secops_ingestion_quota.yearly_quota_tb} TiB / 365 days). Review top log types in the SecOps API & Ingestion Health dashboard."
     mime_type = "text/markdown"
   }
 }
@@ -114,9 +141,9 @@ resource "google_monitoring_alert_policy" "forwarder_buffer_usage" {
   }
 
   conditions {
-    display_name = "Forwarder mean buffer used is more than ${var.alerting_config.forwarder_buffer_usage.threshold * 100}% over 1 hour window"
+    display_name = "Forwarder mean buffer used is more than ${var.alerting_config.forwarder_buffer_usage.threshold}% over 1 hour window"
     condition_threshold {
-      filter          = "resource.type = \"chronicle.googleapis.com/Collector\" AND metric.type = \"chronicle.googleapis.com/forwarder/buffer_used\" AND (metric.labels.input_type = \"pcap\" AND metric.labels.buffer_type = \"memory\")"
+      filter          = local.forwarder_buffer_filter
       duration        = "0s"
       comparison      = "COMPARISON_GT"
       threshold_value = var.alerting_config.forwarder_buffer_usage.threshold
@@ -124,9 +151,22 @@ resource "google_monitoring_alert_policy" "forwarder_buffer_usage" {
         alignment_period     = "3600s"
         per_series_aligner   = "ALIGN_MEAN"
         cross_series_reducer = "REDUCE_MEAN"
-        group_by_fields      = ["resource.label.project_id"]
+        group_by_fields = [
+          "resource.label.collector_id",
+          "metric.label.input_type",
+          "metric.label.buffer_type",
+        ]
       }
     }
+  }
+
+  alert_strategy {
+    auto_close = "604800s" # 7 days
+  }
+
+  documentation {
+    content   = "Google SecOps forwarder (collector_id: $${resource.label.collector_id}, input_type: $${metric.label.input_type}, buffer_type: $${metric.label.buffer_type}) exceeded ${var.alerting_config.forwarder_buffer_usage.threshold}% mean buffer usage over 1 hour. Check forwarder connectivity, throughput, and host resources."
+    mime_type = "text/markdown"
   }
 }
 
@@ -147,9 +187,9 @@ resource "google_monitoring_alert_policy" "secops_forwarder_silence" {
       duration = var.alerting_config.secops_forwarder_silence.duration
       filter   = "metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\" resource.type=\"chronicle.googleapis.com/Collector\""
       aggregations {
-        alignment_period     = "3600s"
-        per_series_aligner   = "ALIGN_MEAN"
-        cross_series_reducer = "REDUCE_MEAN"
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_SUM"
+        cross_series_reducer = "REDUCE_SUM"
         group_by_fields = [
           "resource.label.collector_id",
         ]
@@ -159,11 +199,13 @@ resource "google_monitoring_alert_policy" "secops_forwarder_silence" {
       }
     }
   }
+
   alert_strategy {
     auto_close = "604800s" # 7 days
   }
+
   documentation {
-    content   = "This policy triggers an alert when a Google SecOps forwarder (collector_id: $${resource.label.collector_id}) has not sent any logs for 60 minutes."
+    content   = "Google SecOps collector (collector_id: $${resource.label.collector_id}) has not sent any logs for ${var.alerting_config.secops_forwarder_silence.duration}. Verify collector health, credentials, and network reachability."
     mime_type = "text/markdown"
   }
 }
@@ -180,20 +222,29 @@ resource "google_monitoring_alert_policy" "forwarder_log_type_silence" {
   }
 
   conditions {
-    display_name = "Chronicle forwarder and logtypes silent for ${var.alerting_config.forwarder_log_type_silence.duration}"
+    display_name = "Chronicle forwarder and log types silent for ${var.alerting_config.forwarder_log_type_silence.duration}"
     condition_absent {
       filter   = "resource.type = \"chronicle.googleapis.com/Collector\" AND metric.type = \"chronicle.googleapis.com/ingestion/log/record_count\""
       duration = var.alerting_config.forwarder_log_type_silence.duration
       aggregations {
-        alignment_period     = "3600s"
-        per_series_aligner   = "ALIGN_DELTA"
-        cross_series_reducer = "REDUCE_MEAN"
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_SUM"
+        cross_series_reducer = "REDUCE_SUM"
         group_by_fields      = ["resource.label.collector_id", "resource.label.log_type"]
       }
       trigger {
         count = 1
       }
     }
+  }
+
+  alert_strategy {
+    auto_close = "604800s" # 7 days
+  }
+
+  documentation {
+    content   = "No logs have been received for collector_id $${resource.label.collector_id} and log_type $${resource.label.log_type} for ${var.alerting_config.forwarder_log_type_silence.duration}. Check the upstream log source and collector pipeline."
+    mime_type = "text/markdown"
   }
 }
 
@@ -205,7 +256,7 @@ resource "google_monitoring_alert_policy" "secops_normalized_events_drop" {
   count                 = var.alerting_config.secops_normalized_events_drop.enabled ? 1 : 0
   enabled               = var.alerting_config.secops_normalized_events_drop.notifications_enabled
   project               = var.project_id
-  display_name          = "Detect drop in events normalized per raw loogs ingested in Google SecOps"
+  display_name          = "Detect drop in normalized events per raw logs ingested in Google SecOps"
   combiner              = "OR"
   notification_channels = [for _, channel in google_monitoring_notification_channel.channels : channel.name]
   user_labels = {
@@ -213,18 +264,20 @@ resource "google_monitoring_alert_policy" "secops_normalized_events_drop" {
   }
 
   conditions {
-    display_name = "Decrease in ration between ingested raw logs and events normalized per log type for ${var.alerting_config.secops_normalized_events_drop.duration}"
+    display_name = "Decrease in ratio between ingested raw logs and normalized events per log type for ${var.alerting_config.secops_normalized_events_drop.duration}"
     condition_prometheus_query_language {
-      query               = "100 * abs(sum by (log_type) (chronicle_googleapis_com:ingestion_log_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}) - sum by (log_type) (chronicle_googleapis_com:normalizer_event_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"})) / sum by (log_type) (chronicle_googleapis_com:ingestion_log_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}) > ${var.alerting_config.secops_normalized_events_drop.threshold}"
+      query               = "(100 * (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1h])) - sum by (log_type) (increase(chronicle_googleapis_com:normalizer_event_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1h]))) / sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1h])) > ${var.alerting_config.secops_normalized_events_drop.threshold}) and (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1h])) > ${var.alerting_config.secops_normalized_events_drop.min_raw_logs})"
       duration            = var.alerting_config.secops_normalized_events_drop.duration
       evaluation_interval = "3600s" # 1 hour
     }
   }
+
   alert_strategy {
     auto_close = "604800s" # 7 days
   }
+
   documentation {
-    content   = "This policy triggers an alert when a Google SecOps forwarder (log_type: $${resource.label.log_type}) has not sent any logs for 60 minutes."
+    content   = "Normalized UDM events dropped by more than ${var.alerting_config.secops_normalized_events_drop.threshold}% relative to ingested raw logs for log_type $${metric.label.log_type} over ${var.alerting_config.secops_normalized_events_drop.duration}. Inspect parser errors and recent parser/source schema changes."
     mime_type = "text/markdown"
   }
 }
@@ -233,12 +286,12 @@ resource "google_monitoring_alert_policy" "secops_normalized_events_drop" {
 # Alerting Policies - Chronicle APIs
 # ------------------------------------------------------------------------------
 
-# Alert: High API Latency (Average > 2s for 5 minutes)
+# Alert: High API Latency (p95 > threshold seconds for 5 minutes)
 resource "google_monitoring_alert_policy" "high_latency_alert" {
   count                 = var.alerting_config.high_latency.enabled ? 1 : 0
   enabled               = var.alerting_config.high_latency.notifications_enabled
   project               = var.project_id
-  display_name          = "Chronicle API - High Latency (>2s)"
+  display_name          = "Chronicle API - High p95 Latency (>${var.alerting_config.high_latency.threshold}s)"
   combiner              = "OR"
   notification_channels = [for _, channel in google_monitoring_notification_channel.channels : channel.name]
   user_labels = {
@@ -246,24 +299,31 @@ resource "google_monitoring_alert_policy" "high_latency_alert" {
   }
 
   conditions {
-    display_name = "Latency is high"
+    display_name = "Chronicle API p95 latency exceeds ${var.alerting_config.high_latency.threshold}s"
     condition_threshold {
       filter     = "metric.type=\"serviceruntime.googleapis.com/api/request_latencies\" resource.type=\"consumed_api\" resource.label.service=\"chronicle.googleapis.com\""
       duration   = "300s" # 5 minutes
       comparison = "COMPARISON_GT"
       aggregations {
         alignment_period     = "60s"
-        per_series_aligner   = "ALIGN_DELTA"
+        per_series_aligner   = "ALIGN_PERCENTILE_95"
         cross_series_reducer = "REDUCE_MEAN"
       }
       threshold_value = var.alerting_config.high_latency.threshold
     }
   }
+
+  alert_strategy {
+    auto_close = "604800s" # 7 days
+  }
+
+  documentation {
+    content   = "The 95th-percentile request latency for `chronicle.googleapis.com` exceeded ${var.alerting_config.high_latency.threshold}s for 5 minutes. Check SecOps API health, query complexity, and Google Cloud Service Health."
+    mime_type = "text/markdown"
+  }
 }
 
-# Alert: High Error Rate (5xx errors > 5% of traffic)
-# Note: For simplicity, this example alerts if absolute 5xx count > 10 per second.
-# Creating a true ratio alert (errors / total) requires Monitoring Query Language (MQL).
+# Alert: High 5xx Error Rate (sustained 5xx requests/sec for 5 minutes)
 resource "google_monitoring_alert_policy" "high_error_rate_alert" {
   count                 = var.alerting_config.high_error_rate.enabled ? 1 : 0
   enabled               = var.alerting_config.high_error_rate.notifications_enabled
@@ -274,8 +334,9 @@ resource "google_monitoring_alert_policy" "high_error_rate_alert" {
   user_labels = {
     severity = "warning"
   }
+
   conditions {
-    display_name = "High number of 5xx errors"
+    display_name = "Chronicle API 5xx rate exceeds ${var.alerting_config.high_error_rate.threshold} req/s"
     condition_threshold {
       filter     = "metric.type=\"serviceruntime.googleapis.com/api/request_count\" resource.type=\"consumed_api\" resource.label.service=\"chronicle.googleapis.com\" metric.label.response_code_class=\"5xx\""
       duration   = "300s"
@@ -288,9 +349,18 @@ resource "google_monitoring_alert_policy" "high_error_rate_alert" {
       threshold_value = var.alerting_config.high_error_rate.threshold
     }
   }
+
+  alert_strategy {
+    auto_close = "604800s" # 7 days
+  }
+
+  documentation {
+    content   = "Server-side 5xx errors on `chronicle.googleapis.com` exceeded ${var.alerting_config.high_error_rate.threshold} req/s for 5 minutes. Check Cloud Logging for failing API methods and Google Cloud Service Health."
+    mime_type = "text/markdown"
+  }
 }
 
-# Alert: Authentication Failures Spike
+# Alert: Authentication Failures Spike (sustained 401/403 requests/sec)
 resource "google_monitoring_alert_policy" "auth_failure_alert" {
   count                 = var.alerting_config.auth_failure.enabled ? 1 : 0
   enabled               = var.alerting_config.auth_failure.notifications_enabled
@@ -301,8 +371,9 @@ resource "google_monitoring_alert_policy" "auth_failure_alert" {
   user_labels = {
     severity = "warning"
   }
+
   conditions {
-    display_name = "High 401/403 Rate"
+    display_name = "Chronicle API 401/403 rate exceeds ${var.alerting_config.auth_failure.threshold} req/s"
     condition_threshold {
       filter     = "metric.type=\"serviceruntime.googleapis.com/api/request_count\" resource.type=\"consumed_api\" resource.label.service=\"chronicle.googleapis.com\" (metric.label.response_code=\"401\" OR metric.label.response_code=\"403\")"
       duration   = "60s"
@@ -314,5 +385,14 @@ resource "google_monitoring_alert_policy" "auth_failure_alert" {
       }
       threshold_value = var.alerting_config.auth_failure.threshold
     }
+  }
+
+  alert_strategy {
+    auto_close = "604800s" # 7 days
+  }
+
+  documentation {
+    content   = "Authentication/authorization failures (HTTP 401/403) on `chronicle.googleapis.com` exceeded ${var.alerting_config.auth_failure.threshold} req/s. Investigate misconfigured collectors, expired credentials, VPC-SC denials, or unauthorized API access attempts."
+    mime_type = "text/markdown"
   }
 }

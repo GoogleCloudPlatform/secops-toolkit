@@ -14,34 +14,53 @@
  * limitations under the License.
  */
 
-# tfdoc:file:description Project and APIs.
+# tfdoc:file:description Project, folder, APIs, and onboarding IAM.
+
+locals {
+  project_parent = (
+    var.project_create_config == null
+    ? null
+    : (
+      var.project_create_config.bootstrap_folder
+      ? module.secops_folder[0].id
+      : coalesce(var.project_create_config.parent, "organizations/${var.organization_id}")
+    )
+  )
+}
 
 module "secops_folder" {
   count  = try(var.project_create_config.bootstrap_folder, false) ? 1 : 0
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/folder"
-  parent = "organizations/${var.organization_id}"
-  name   = "SecOps"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/folder?ref=v60.0.0"
+  parent = coalesce(var.project_create_config.folder_parent, "organizations/${var.organization_id}")
+  name   = var.project_create_config.folder_name
 }
 
 module "project" {
-  source          = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project"
+  source          = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v60.0.0"
   name            = var.project_id
   billing_account = try(var.project_create_config.billing_account, null)
-  parent          = try(var.project_create_config.bootstrap_folder, false) ? module.secops_folder[0].id : try(var.project_create_config.parent, null)
+  parent          = local.project_parent
   project_reuse   = var.project_create_config != null ? null : {}
-  org_policies = {
+  org_policies = var.allow_service_account_key_creation ? {
     "iam.disableServiceAccountKeyCreation" = {
       rules = [{ enforce = false }]
     }
-  }
+  } : {}
   services = concat(
     [
       "chronicle.googleapis.com",
-      "essentialcontacts.googleapis.com"
+      "essentialcontacts.googleapis.com",
     ],
     var.cmek_config.enabled ? ["cloudkms.googleapis.com"] : []
   )
   contacts = {
     for email in var.essential_contacts : email => ["ALL"]
+  }
+  iam_by_principals_additive = {
+    for principal in var.onboarding_principals : principal => [
+      "roles/chronicle.admin",
+      "roles/iam.roleViewer",
+      "roles/resourcemanager.projectIamAdmin",
+    ]
   }
 }

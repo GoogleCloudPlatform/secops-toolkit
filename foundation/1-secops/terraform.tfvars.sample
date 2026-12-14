@@ -12,8 +12,224 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-project_id = "test-project"
+# Copy from Stage 0 output (`terraform output -raw project_id`)
+project_id = "example-prod-secops-0"
+
+# Obtained after completing Step 2 manual Google SecOps tenant provisioning
 secops_instance_config = {
-  customer_id = "xxxxxxx-xxxxx-xxxxxx-xxxxxxx"
+  customer_id = "00000000-0000-0000-0000-000000000000"
   region      = "europe"
 }
+
+regions = {
+  primary   = "europe-west1"
+  secondary = "europe-west4"
+}
+
+# Predefined SecOps roles assigned to Cloud Identity groups
+secops_group_principals = {
+  admins  = ["secops-admins@example.com"]
+  editors = ["secops-engineers@example.com"]
+  viewers = ["secops-viewers@example.com"]
+}
+
+# Data RBAC labels and scopes
+secops_data_rbac_config = {
+  labels = {
+    corp = {
+      description = "Corporate domain telemetry"
+      label_id    = "corp"
+      udm_query   = "principal.hostname=\"corp.example.com\""
+    }
+  }
+  scopes = {
+    corp_scope = {
+      description = "Restricted scope for corporate SOC team"
+      scope_id    = "corp_scope"
+      allowed_data_access_labels = [{
+        data_access_label = "corp"
+      }]
+    }
+  }
+}
+
+# Granular IAM bindings using least-privilege custom roles (with optional Data RBAC scopes)
+iam = {
+  "group:secops-detection-engineers@example.com" = {
+    roles = ["SecOpsDetectionEngineer"]
+  }
+  "group:secops-corp-analysts@example.com" = {
+    roles  = ["SecOpsScopedSOCAnalyst"]
+    scopes = ["corp_scope"]
+  }
+}
+
+# Dedicated Ingestion API service account (enabled and keyless by default).
+# Set create_key = true only when external collectors require a static JSON key
+# stored in regional Secret Manager (requires allow_service_account_key_creation = true in Stage 0).
+ingestion_api_config = {
+  enabled = true
+  service_accounts = {
+    default = {
+      name         = "secops-ingestion-api"
+      display_name = "SecOps Ingestion API"
+      create_key   = false
+      # secret_accessors = ["group:secops-onboarding@example.com"]
+    }
+  }
+}
+
+# Chronicle API Data Access audit logs on the SecOps project (enabled by default)
+audit_logs_config = {
+  enabled    = true
+  admin_read = true
+  data_read  = true
+  data_write = true
+}
+
+# Cloud Monitoring dashboard and alerting (delegated to blueprints/secops-monitoring).
+# Enabled by default in silent mode (dashboard active, alerts disabled until channels are configured).
+monitoring_config = {
+  enabled             = true
+  deploy_dashboard    = true
+  notification_emails = ["soc-ops@example.com"]
+  alerting_config = {
+    secops_ingestion_quota = {
+      yearly_quota_tb = 10
+    }
+  }
+}
+
+# Optional: Day-2 CI/CD pipeline service accounts and Workload Identity Federation (disabled by default)
+# automation_config = {
+#   enabled = true
+#   pipelines = {
+#     detection_as_code = {
+#       enabled          = true
+#       name             = "secops-dac"
+#       roles            = ["SecOpsDetectionEngineer"]
+#       wif_repositories = ["example-org/secops-detections"]
+#     }
+#     parsers_as_code = {
+#       enabled          = true
+#       name             = "secops-pac"
+#       roles            = ["SecOpsOnboardingEngineer"]
+#       wif_repositories = ["example-org/secops-parsers"]
+#     }
+#     response_as_code = {
+#       enabled          = true
+#       name             = "secops-rac"
+#       roles            = ["roles/chronicle.editor"]
+#       wif_repositories = ["example-org/secops-response"]
+#     }
+#     dashboards_as_code = {
+#       enabled          = true
+#       name             = "secops-dashboards"
+#       roles            = ["SecOpsDetectionEngineer"]
+#       wif_repositories = ["example-org/secops-dashboards"]
+#     }
+#   }
+#   wif_config = {
+#     enabled             = true
+#     pool_id             = "secops-cicd"
+#     provider_id         = "github"
+#     provider_template   = "github"
+#     attribute_condition = "assertion.repository_owner == 'example-org'"
+#   }
+# }
+
+# Optional: GCS staging bucket for batch/SaaS ingestion feeds (CMEK is optional per stage)
+# gcs_ingestion_bucket_config = {
+#   enabled            = true
+#   lifecycle_age_days = 30
+#   # kms_key_id       = "projects/example-prod-secops-0/locations/europe-west1/keyRings/secops-keyring/cryptoKeys/secops-key"
+#   readers            = ["serviceAccount:chronicle-gcs-feed@example-prod-secops-0.iam.gserviceaccount.com"]
+# }
+
+# Optional: per-stage CMEK key for Stage 1 Secret Manager secrets (Google-managed if null)
+# secrets_config = {
+#   kms_key_id = "projects/example-prod-secops-0/locations/europe-west1/keyRings/secops-keyring/cryptoKeys/secops-key"
+# }
+
+# Optional: opt-in starter SOAR taxonomy (case stages, close reasons, case tags, and RFC 1918 networks)
+# soar_baseline_config = {
+#   enabled              = true
+#   default_environments = ["Default Environment"]
+# }
+
+# Optional: enable starter YARA-L rules and Data Tables factories (disabled by default)
+# factories_config = {
+#   rules            = "./data/secops_rules.yaml"
+#   rules_defs       = "./data/rules"
+#   data_tables      = "./data/secops_data_tables.yaml"
+#   data_tables_defs = "./data/data_tables"
+# }
+
+# Optional: SOAR Environments, Case Stages, Close Definitions, Case Tags, and Networks
+# secops_envs = {
+#   prod_emea = {
+#     display_name       = "Production EMEA"
+#     description        = "Primary European production environment"
+#     contact            = "SOC Lead"
+#     contact_email      = "soc-emea@example.com"
+#     contact_phone      = "+390200000000"
+#     retention_duration = 12
+#   }
+# }
+# secops_case_stages = {
+#   triage = {
+#     display_name = "Triage"
+#     order        = 1
+#   }
+# }
+# secops_case_close_definitions = {
+#   confirmed_phishing = {
+#     close_reason = "MALICIOUS"
+#     root_cause   = "Confirmed Phishing Campaign"
+#   }
+# }
+# secops_case_tags = {
+#   cloud_iam = {
+#     display_name    = "Cloud-IAM"
+#     comparison_type = "CONTAIN"
+#     match_criteria  = "BY_PRODUCT"
+#     priority        = 80
+#     value           = "IAM"
+#   }
+# }
+# secops_soar_networks = {
+#   corp_vpc = {
+#     display_name = "Corp-VPC"
+#     address      = "10.10.0.0/16"
+#     environments = ["Default Environment"]
+#   }
+# }
+
+# Optional: Chronicle Watchlists, SOAR Custom Lists, and BigQuery Export (native GA resources)
+# secops_watchlists = {
+#   vip_users = {
+#     display_name       = "VIP Executives"
+#     description        = "High-value accounts with elevated risk weighting"
+#     multiplying_factor = 1.5
+#     pinned             = true
+#   }
+# }
+# secops_custom_lists = {
+#   approved_scanner = {
+#     category          = "Approved Scanners"
+#     entity_identifier = "203.0.113.10"
+#     environments      = ["Default Environment"]
+#   }
+# }
+# secops_bigquery_export = {
+#   enabled                  = true
+#   big_query_export_package = "BIG_QUERY_EXPORT_PACKAGE_ADVANCED"
+#   udm_events_settings = {
+#     enabled        = true
+#     retention_days = 90
+#   }
+#   rule_detections_settings = {
+#     enabled        = true
+#     retention_days = 365
+#   }
+# }

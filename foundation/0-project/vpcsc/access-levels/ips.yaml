@@ -14,7 +14,8 @@
 
 # yaml-language-server: $schema=../../../schemas/access-level.schema.json
 
-# this is just an example that reflects a list of allowlisted IPs for accessing both UI and ingestion APIs
+# Replace this RFC 5737 example range with your corporate egress / VPN IP ranges
+# allowed to access the Google SecOps UI and ingestion APIs.
 conditions:
   - ip_subnetworks:
-      - 93.45.67.54/32
+      - 203.0.113.0/24

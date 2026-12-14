@@ -14,6 +14,7 @@
 
 values:
   google_apikeys_key.feed_api_key[0]:
+    check_existing_usage: null
     deletion_policy: DELETE
     display_name: SecOps Feeds API Key
     name: secops-feeds-key
@@ -28,135 +29,269 @@ values:
       server_key_restrictions: []
     service_account_email: null
     timeouts: null
-  google_monitoring_alert_policy.chronicle_ingestion_alert[0]:
-    alert_strategy: []
-    combiner: OR
-    conditions:
-    - condition_absent: []
-      condition_matched_log: []
-      condition_monitoring_query_language: []
-      condition_prometheus_query_language:
-      - alert_rule: null
-        disable_metric_validation: null
-        duration: 120s
-        evaluation_interval: 60s
-        labels: null
-        query: 100 * sum(rate(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[10m]))
-          / min(min_over_time(chronicle_googleapis_com:ingestion_quota_limit{monitored_resource="chronicle.googleapis.com/Collector"}[10m]))
-          > 80
-        rule_group: null
-      condition_sql: []
-      condition_threshold: []
-      display_name: SecOps ingestion is over 80% of the quota
-    deletion_policy: DELETE
-    display_name: SecOps Ingestion Rate close to ingestion limit.
-    documentation:
-    - content: The SecOps data ingestion rate has exceeded 80% of the provisioned
-        quota. Please investigate the data sources to prevent potential data loss.
-      links: []
-      mime_type: text/markdown
-      subject: null
-    enabled: true
+  google_chronicle_big_query_export.default[0]:
+    big_query_export_package: BIG_QUERY_EXPORT_PACKAGE_ADVANCED
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
     project: test-project
-    severity: null
+    rule_detections_settings:
+    - enabled: true
+      retention_days: 365
     timeouts: null
-    user_labels:
-      severity: warning
-  google_monitoring_alert_policy.secops_forwarder_silence[0]:
-    alert_strategy:
-    - auto_close: 604800s
-      notification_channel_strategy: []
-      notification_prompts: null
-      notification_rate_limit: []
-    combiner: OR
-    conditions:
-    - condition_absent:
-      - aggregations:
-        - alignment_period: 3600s
-          cross_series_reducer: REDUCE_MEAN
-          group_by_fields:
-          - resource.label.collector_id
-          per_series_aligner: ALIGN_MEAN
-        duration: 3600s
-        filter: metric.type="chronicle.googleapis.com/ingestion/log/record_count"
-          resource.type="chronicle.googleapis.com/Collector"
-        trigger:
-        - count: 1
-          percent: null
-      condition_matched_log: []
-      condition_monitoring_query_language: []
-      condition_prometheus_query_language: []
-      condition_sql: []
-      condition_threshold: []
-      display_name: No logs received from a SecOps forwarder for 60 minutes
+    udm_events_settings:
+    - enabled: true
+      retention_days: 90
+  google_chronicle_case_close_definition.default["authorized_activity"]:
+    close_reason: NOT_MALICIOUS
     deletion_policy: DELETE
-    display_name: Detect Silent Google SecOps Forwarders
-    documentation:
-    - content: 'This policy triggers an alert when a Google SecOps forwarder (collector_id:
-        ${resource.label.collector_id}) has not sent any logs for 60 minutes.'
-      links: []
-      mime_type: text/markdown
-      subject: null
-    enabled: true
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
     project: test-project
-    severity: null
+    root_cause: Authorized Activity
     timeouts: null
-    user_labels:
-      severity: warning
-  google_monitoring_alert_policy.secops_normalized_events_drop[0]:
-    alert_strategy:
-    - auto_close: 604800s
-      notification_channel_strategy: []
-      notification_prompts: null
-      notification_rate_limit: []
-    combiner: OR
-    conditions:
-    - condition_absent: []
-      condition_matched_log: []
-      condition_monitoring_query_language: []
-      condition_prometheus_query_language:
-      - alert_rule: null
-        disable_metric_validation: null
-        duration: 3600s
-        evaluation_interval: 3600s
-        labels: null
-        query: 100 * abs(sum by (log_type) (chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"})
-          - sum by (log_type) (chronicle_googleapis_com:normalizer_event_record_count{monitored_resource="chronicle.googleapis.com/Collector"}))
-          / sum by (log_type) (chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"})
-          > 50
-        rule_group: null
-      condition_sql: []
-      condition_threshold: []
-      display_name: Decrease in ration between ingested raw logs and events normalized
-        per log type for 60 minutes
+  google_chronicle_case_close_definition.default["confirmed_phishing"]:
+    close_reason: MALICIOUS
     deletion_policy: DELETE
-    display_name: Detect drop in events normalized per raw loogs ingested in Google
-      SecOps
-    documentation:
-    - content: 'This policy triggers an alert when a Google SecOps forwarder (log_type:
-        ${resource.label.log_type}) has not sent any logs for 60 minutes.'
-      links: []
-      mime_type: text/markdown
-      subject: null
-    enabled: true
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
     project: test-project
-    severity: null
+    root_cause: Confirmed Phishing
     timeouts: null
-    user_labels:
-      severity: warning
-  google_monitoring_notification_channel.email_notification["user@example.com"]:
+  google_chronicle_case_close_definition.default["credential_compromise"]:
+    close_reason: MALICIOUS
     deletion_policy: DELETE
-    description: null
-    display_name: SecOps Notification email
-    enabled: true
-    force_delete: false
-    labels:
-      email_address: user@example.com
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
     project: test-project
-    sensitive_labels: []
+    root_cause: Credential Compromise
     timeouts: null
-    type: email
-    user_labels: null
+  google_chronicle_case_close_definition.default["duplicate_alert"]:
+    close_reason: MAINTENANCE
+    deletion_policy: DELETE
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    project: test-project
+    root_cause: Duplicate Alert
+    timeouts: null
+  google_chronicle_case_close_definition.default["false_positive_tuning"]:
+    close_reason: NOT_MALICIOUS
+    deletion_policy: DELETE
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    project: test-project
+    root_cause: False Positive - Rule Tuning Required
+    timeouts: null
+  google_chronicle_case_close_definition.default["malware_execution"]:
+    close_reason: MALICIOUS
+    deletion_policy: DELETE
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    project: test-project
+    root_cause: Malware Execution
+    timeouts: null
+  google_chronicle_case_close_definition.default["penetration_test"]:
+    close_reason: NOT_MALICIOUS
+    deletion_policy: DELETE
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    project: test-project
+    root_cause: Authorized Security Test
+    timeouts: null
+  google_chronicle_case_close_definition.default["phishing"]:
+    close_reason: MALICIOUS
+    deletion_policy: DELETE
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    project: test-project
+    root_cause: Confirmed Phishing
+    timeouts: null
+  google_chronicle_case_close_definition.default["test_alert"]:
+    close_reason: MAINTENANCE
+    deletion_policy: DELETE
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    project: test-project
+    root_cause: Test Alert
+    timeouts: null
+  google_chronicle_case_close_definition.default["unauthorized_access"]:
+    close_reason: MALICIOUS
+    deletion_policy: DELETE
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    project: test-project
+    root_cause: Unauthorized Access
+    timeouts: null
+  google_chronicle_case_stage_definition.default["containment"]:
+    deletion_policy: DELETE
+    display_name: Containment
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    order: 3
+    project: test-project
+    timeouts: null
+  google_chronicle_case_stage_definition.default["investigation"]:
+    deletion_policy: DELETE
+    display_name: Investigation
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    order: 2
+    project: test-project
+    timeouts: null
+  google_chronicle_case_stage_definition.default["post_incident_review"]:
+    deletion_policy: DELETE
+    display_name: Post-Incident Review
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    order: 5
+    project: test-project
+    timeouts: null
+  google_chronicle_case_stage_definition.default["remediation"]:
+    deletion_policy: DELETE
+    display_name: Remediation
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    order: 4
+    project: test-project
+    timeouts: null
+  google_chronicle_case_stage_definition.default["triage"]:
+    deletion_policy: DELETE
+    display_name: Triage
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    order: 1
+    project: test-project
+    timeouts: null
+  google_chronicle_case_tag_definition.default["cloud_iam"]:
+    can_be_case_title: false
+    comparison_type: CONTAIN
+    deletion_policy: DELETE
+    display_name: Cloud-IAM
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    match_criteria: BY_PRODUCT
+    priority: 80
+    project: test-project
+    property_name: null
+    timeouts: null
+    value: IAM
+  google_chronicle_case_tag_definition.default["custom_tag"]:
+    can_be_case_title: false
+    comparison_type: EXACT
+    deletion_policy: DELETE
+    display_name: Tier1-Alert
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    match_criteria: BY_VENDOR
+    priority: 90
+    project: test-project
+    property_name: null
+    timeouts: null
+    value: Google
+  google_chronicle_case_tag_definition.default["phishing"]:
+    can_be_case_title: false
+    comparison_type: CONTAIN
+    deletion_policy: DELETE
+    display_name: Phishing
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    match_criteria: BY_RULE_GENERATOR
+    priority: 60
+    project: test-project
+    property_name: null
+    timeouts: null
+    value: Phishing
+  google_chronicle_custom_list.default["approved_scanner"]:
+    category: Approved Scanners
+    deletion_policy: DELETE
+    entity_identifier: 203.0.113.10
+    environments: '["Default Environment"]'
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    project: test-project
+    timeouts: null
+  google_chronicle_environment.default["prod"]:
+    aliases_json: '["prod-eu"]'
+    base64_image: null
+    contact: SOC Lead
+    contact_emails: soc@example.com
+    contact_phone: '+390200000000'
+    data_access_scopes_json: null
+    deletion_policy: DELETE
+    deletion_protection: false
+    description: Primary production environment
+    display_name: Production
+    dynamic_parameters: []
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    instance_uri: null
+    location: europe
+    parallel_instance: null
+    project: test-project
+    retention_duration: 12
+    timeouts: null
+    weight: null
+  google_chronicle_soar_network.default["corp_vpc"]:
+    address: 10.200.0.0/16
+    deletion_policy: DELETE
+    display_name: Corp-VPC
+    environments_json: '["Default Environment"]'
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    priority: 50
+    project: test-project
+    timeouts: null
+  google_chronicle_soar_network.default["rfc1918_10"]:
+    address: 10.0.0.0/8
+    deletion_policy: DELETE
+    display_name: RFC1918-10
+    environments_json: '["Default Environment"]'
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    priority: 100
+    project: test-project
+    timeouts: null
+  google_chronicle_soar_network.default["rfc1918_172_16"]:
+    address: 172.16.0.0/12
+    deletion_policy: DELETE
+    display_name: RFC1918-172-16
+    environments_json: '["Default Environment"]'
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    priority: 100
+    project: test-project
+    timeouts: null
+  google_chronicle_soar_network.default["rfc1918_192_168"]:
+    address: 192.168.0.0/16
+    deletion_policy: DELETE
+    display_name: RFC1918-192-168
+    environments_json: '["Default Environment"]'
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    priority: 100
+    project: test-project
+    timeouts: null
+  google_chronicle_watchlist.default["vip_users"]:
+    deletion_policy: DELETE
+    description: High-value accounts with elevated risk score multiplier
+    display_name: VIP Executives
+    entity_population_mechanism:
+    - manual:
+      - {}
+    instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
+    location: europe
+    multiplying_factor: 1.5
+    project: test-project
+    timeouts: null
+    watchlist_id: vip_users
+    watchlist_user_preferences:
+    - pinned: true
+  google_service_account_key.ingestion_api_key["default"]:
+    deletion_policy: DELETE
+    keepers: null
+    key_algorithm: KEY_ALG_RSA_2048
+    private_key_type: TYPE_GOOGLE_CREDENTIALS_FILE
+    public_key_data: null
+    public_key_type: TYPE_X509_PEM_FILE
+    service_account_id: secops-ingestion-api@test-project.iam.gserviceaccount.com
   google_service_account_key.workspace_integration_key[0]:
     deletion_policy: DELETE
     keepers: null
@@ -165,6 +300,42 @@ values:
     public_key_data: null
     public_key_type: TYPE_X509_PEM_FILE
     service_account_id: workspace-integration@test-project.iam.gserviceaccount.com
+  module.automation_sa["detection_as_code"].google_project_iam_member.project_roles["role-0"]:
+    condition: []
+    project: test-project
+    role: projects/test-project/roles/SecOpsDetectionEngineer
+  module.automation_sa["detection_as_code"].google_service_account.service_account[0]:
+    account_id: secops-dac
+    create_ignore_already_exists: null
+    deletion_policy: DELETE
+    description: Day-2 CI/CD automation service account for detection_as_code.
+    disabled: false
+    display_name: SecOps Detection-as-Code
+    email: secops-dac@test-project.iam.gserviceaccount.com
+    member: serviceAccount:secops-dac@test-project.iam.gserviceaccount.com
+    project: test-project
+    timeouts: null
+  module.automation_sa["detection_as_code"].google_service_account_iam_member.bindings["wif-repo-0"]:
+    condition: []
+    role: roles/iam.workloadIdentityUser
+  module.automation_sa["parsers_as_code"].google_project_iam_member.project_roles["role-0"]:
+    condition: []
+    project: test-project
+    role: projects/test-project/roles/SecOpsOnboardingEngineer
+  module.automation_sa["parsers_as_code"].google_service_account.service_account[0]:
+    account_id: secops-pac
+    create_ignore_already_exists: null
+    deletion_policy: DELETE
+    description: Day-2 CI/CD automation service account for parsers_as_code.
+    disabled: false
+    display_name: SecOps Parsers-as-Code
+    email: secops-pac@test-project.iam.gserviceaccount.com
+    member: serviceAccount:secops-pac@test-project.iam.gserviceaccount.com
+    project: test-project
+    timeouts: null
+  module.automation_sa["parsers_as_code"].google_service_account_iam_member.bindings["wif-repo-0"]:
+    condition: []
+    role: roles/iam.workloadIdentityUser
   module.azure_ad_feeds[0].google_chronicle_feed.feeds["azure-ad"]:
     deletion_policy: DELETE
     details:
@@ -376,8 +547,8 @@ values:
         - client_id: xxxxxxx-xxxxx-xxxxx-xxxxxxx
           client_secret: xxxxxxxxxxxxxxxxxxxxxxxxx
         hostname: graph.microsoft.com/beta
-        retrieve_devices: null
-        retrieve_groups: null
+        retrieve_devices: true
+        retrieve_groups: true
         tenant_id: xxxxxx-xxxxx-xxxxx-xxxxxxx
       azure_ad_settings: []
       azure_blob_store_settings: []
@@ -450,6 +621,86 @@ values:
     failure_details: []
     instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
     location: europe
+    project: test-project
+    timeouts: null
+  module.gcs_ingestion_bucket[0].google_storage_bucket.bucket[0]:
+    autoclass: []
+    cors: []
+    custom_placement_config: []
+    default_event_based_hold: null
+    deletion_policy: DELETE
+    effective_labels:
+      goog-terraform-provisioned: 'true'
+    enable_object_retention: null
+    encryption:
+    - customer_managed_encryption_enforcement_config: []
+      customer_supplied_encryption_enforcement_config: []
+      default_kms_key_name: projects/test-project/locations/europe-west1/keyRings/secops-keyring/cryptoKeys/secops-key
+      google_managed_encryption_enforcement_config: []
+    force_destroy: false
+    hierarchical_namespace: []
+    ip_filter: []
+    labels: null
+    lifecycle_rule:
+    - action:
+      - storage_class: ''
+        type: Delete
+      condition:
+      - age: 14
+        created_before: ''
+        custom_time_before: ''
+        days_since_custom_time: null
+        days_since_noncurrent_time: null
+        matches_prefix: []
+        matches_storage_class: []
+        matches_suffix: []
+        noncurrent_time_before: ''
+        num_newer_versions: null
+        send_age_if_zero: null
+        send_days_since_custom_time_if_zero: null
+        send_days_since_noncurrent_time_if_zero: null
+        send_num_newer_versions_if_zero: null
+        size_above_bytes: null
+        size_below_bytes: null
+    location: EUROPE-WEST1
+    logging: []
+    name: test-project-secops-ingestion
+    project: test-project
+    public_access_prevention: enforced
+    requester_pays: null
+    retention_policy: []
+    storage_class: STANDARD
+    terraform_labels:
+      goog-terraform-provisioned: 'true'
+    timeouts: null
+    uniform_bucket_level_access: true
+    versioning:
+    - enabled: false
+  module.gcs_ingestion_bucket[0].google_storage_bucket_iam_member.bindings["reader-0"]:
+    bucket: test-project-secops-ingestion
+    condition: []
+    member: serviceAccount:chronicle-gcs-feed@test-project.iam.gserviceaccount.com
+    role: roles/storage.objectViewer
+    timeouts: null
+  module.gcs_ingestion_bucket[0].google_storage_bucket_iam_member.bindings["writer-0"]:
+    bucket: test-project-secops-ingestion
+    condition: []
+    member: serviceAccount:exporter@test-project.iam.gserviceaccount.com
+    role: roles/storage.objectCreator
+    timeouts: null
+  module.ingestion_api_sa["default"].google_project_iam_member.project_roles["ingestion-api"]:
+    condition: []
+    project: test-project
+    role: projects/test-project/roles/SecOpsIngestionAPI
+  module.ingestion_api_sa["default"].google_service_account.service_account[0]:
+    account_id: secops-ingestion-api
+    create_ignore_already_exists: null
+    deletion_policy: DELETE
+    description: Google SecOps Ingestion API service account.
+    disabled: false
+    display_name: SecOps Ingestion API
+    email: secops-ingestion-api@test-project.iam.gserviceaccount.com
+    member: serviceAccount:secops-ingestion-api@test-project.iam.gserviceaccount.com
     project: test-project
     timeouts: null
   module.okta_feeds[0].google_chronicle_feed.feeds["okta"]:
@@ -641,6 +892,51 @@ values:
     location: europe
     project: test-project
     timeouts: null
+  module.project.data.google_storage_project_service_account.gcs_sa[0]:
+    project: test-project
+    user_project: null
+  module.project.google_iam_workload_identity_pool.default["secops-cicd"]:
+    attestation_rules: []
+    deletion_policy: DELETE
+    description: Workload Identity Pool for SecOps Toolkit Day-2 pipelines.
+    disabled: null
+    display_name: SecOps CI/CD Pool
+    inline_certificate_issuance_config: []
+    inline_trust_config: []
+    project: test-project
+    timeouts: null
+    workload_identity_pool_id: secops-cicd
+  module.project.google_iam_workload_identity_pool_provider.default["secops-cicd/github"]:
+    actor_providers: null
+    attribute_condition: assertion.repository_owner == 'example-org'
+    attribute_mapping:
+      attribute.actor: assertion.actor
+      attribute.event_name: assertion.event_name
+      attribute.fast_sub: '"repo:" + assertion.repository + ":ref:" + assertion.ref'
+      attribute.job_workflow_ref: assertion.job_workflow_ref
+      attribute.pr_review_sub: '"event:" + assertion.event_name + ":workflow:" + assertion.workflow'
+      attribute.ref: assertion.ref
+      attribute.repository: assertion.repository
+      attribute.repository_owner: assertion.repository_owner
+      attribute.sub: assertion.sub
+      attribute.workflow: assertion.workflow
+      google.subject: assertion.sub
+    aws: []
+    deletion_policy: DELETE
+    description: OIDC Workload Identity Provider for SecOps Toolkit pipelines.
+    disabled: false
+    display_name: GitHub Actions
+    oidc:
+    - allowed_audiences: []
+      discovery_uri: null
+      issuer_uri: https://token.actions.githubusercontent.com
+      jwks_json: null
+    project: test-project
+    saml: []
+    timeouts: null
+    workload_identity_pool_id: secops-cicd
+    workload_identity_pool_provider_id: github
+    x509: []
   module.project.google_project.project[0]:
     auto_create_network: false
     billing_account: null
@@ -656,12 +952,16 @@ values:
     terraform_labels:
       goog-terraform-provisioned: 'true'
     timeouts: null
-  module.project.google_project_iam_binding.authoritative["roles/chronicle.viewer"]:
-    condition: []
-    members:
-    - group:gcp-secops-admins@example.com
+  module.project.google_project_iam_audit_config.default["chronicle.googleapis.com"]:
+    audit_log_config:
+    - exempted_members: []
+      log_type: ADMIN_READ
+    - exempted_members: []
+      log_type: DATA_READ
+    - exempted_members: []
+      log_type: DATA_WRITE
     project: test-project
-    role: roles/chronicle.viewer
+    service: chronicle.googleapis.com
   module.project.google_project_iam_custom_role.roles["SecOpsDetectionEngineer"]:
     deletion_policy: DELETE
     description: Terraform-managed.
@@ -698,11 +998,9 @@ values:
     - chronicle.dashboards.schedule
     - chronicle.dataAccessLabels.get
     - chronicle.dataAccessLabels.list
-    - chronicle.dataAccessLabels.update
     - chronicle.dataAccessScopes.get
     - chronicle.dataAccessScopes.list
     - chronicle.dataAccessScopes.permit
-    - chronicle.dataAccessScopes.update
     - chronicle.dataTableOperationErrors.get
     - chronicle.dataTableRows.asyncBulkCreate
     - chronicle.dataTableRows.asyncBulkReplace
@@ -725,15 +1023,9 @@ values:
     - chronicle.enrichmentControls.delete
     - chronicle.enrichmentControls.get
     - chronicle.enrichmentControls.list
-    - chronicle.entities.batchCreate
-    - chronicle.entities.batchDelete
-    - chronicle.entities.batchValidate
-    - chronicle.entities.create
-    - chronicle.entities.delete
     - chronicle.entities.find
     - chronicle.entities.findRelatedEntities
     - chronicle.entities.get
-    - chronicle.entities.import
     - chronicle.entities.list
     - chronicle.entities.modifyEntityRiskScore
     - chronicle.entities.queryEntityRiskScoreModifications
@@ -743,7 +1035,6 @@ values:
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
-    - chronicle.events.import
     - chronicle.events.queryProductSourceStats
     - chronicle.events.searchRawLogs
     - chronicle.events.udmSearch
@@ -762,14 +1053,10 @@ values:
     - chronicle.findingsRefinements.test
     - chronicle.findingsRefinements.update
     - chronicle.globalDataAccessScopes.permit
-    - chronicle.instances.generateCollectionAgentAuth
     - chronicle.instances.generateSoarAuthJwt
-    - chronicle.instances.generateWorkspaceConnectionToken
     - chronicle.instances.get
-    - chronicle.instances.graduatePocInstance
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
-    - chronicle.instances.update
     - chronicle.instances.verifyNonce
     - chronicle.iocMatches.get
     - chronicle.iocMatches.list
@@ -909,22 +1196,15 @@ values:
     - chronicle.dashboards.schedule
     - chronicle.dataAccessLabels.get
     - chronicle.dataAccessLabels.list
-    - chronicle.dataAccessLabels.update
     - chronicle.dataAccessScopes.get
     - chronicle.dataAccessScopes.list
     - chronicle.dataAccessScopes.permit
-    - chronicle.dataAccessScopes.update
     - chronicle.enrichmentControls.get
     - chronicle.enrichmentControls.list
-    - chronicle.entities.batchCreate
-    - chronicle.entities.batchDelete
-    - chronicle.entities.batchValidate
     - chronicle.entities.find
     - chronicle.entities.findRelatedEntities
     - chronicle.entities.get
-    - chronicle.entities.import
     - chronicle.entities.list
-    - chronicle.entities.modifyEntityRiskScore
     - chronicle.entities.queryEntityRiskScoreModifications
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
@@ -932,7 +1212,6 @@ values:
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
-    - chronicle.events.import
     - chronicle.events.queryProductSourceStats
     - chronicle.events.searchRawLogs
     - chronicle.events.udmSearch
@@ -966,12 +1245,9 @@ values:
     - chronicle.ingestionLogNamespaces.list
     - chronicle.instances.generateCollectionAgentAuth
     - chronicle.instances.generateSoarAuthJwt
-    - chronicle.instances.generateWorkspaceConnectionToken
     - chronicle.instances.get
-    - chronicle.instances.graduatePocInstance
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
-    - chronicle.instances.update
     - chronicle.instances.verifyNonce
     - chronicle.legacies.legacyFetchUdmSearchCsv
     - chronicle.legacies.legacyFetchUdmSearchView
@@ -1034,7 +1310,6 @@ values:
     - chronicle.preferenceSets.get
     - chronicle.preferenceSets.update
     - chronicle.riskConfigs.get
-    - chronicle.riskConfigs.update
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
@@ -1042,7 +1317,6 @@ values:
     - chronicle.validationReports.get
     - chronicle.watchlists.get
     - chronicle.watchlists.list
-    - chronicle.watchlists.update
     - resourcemanager.projects.get
     project: test-project
     role_id: SecOpsOnboardingEngineer
@@ -1061,10 +1335,8 @@ values:
     - chronicle.curatedRuleSetCategories.countAllCuratedRuleSetDetections
     - chronicle.curatedRuleSetCategories.get
     - chronicle.curatedRuleSetCategories.list
-    - chronicle.curatedRuleSetDeployments.batchUpdate
     - chronicle.curatedRuleSetDeployments.get
     - chronicle.curatedRuleSetDeployments.list
-    - chronicle.curatedRuleSetDeployments.update
     - chronicle.curatedRuleSets.countCuratedRuleSetDetections
     - chronicle.curatedRuleSets.get
     - chronicle.curatedRuleSets.list
@@ -1076,42 +1348,24 @@ values:
     - chronicle.dashboardQueries.get
     - chronicle.dashboardQueries.list
     - chronicle.dashboards.copy
-    - chronicle.dashboards.edit
     - chronicle.dashboards.get
     - chronicle.dashboards.list
-    - chronicle.dashboards.schedule
     - chronicle.dataAccessLabels.get
     - chronicle.dataAccessLabels.list
-    - chronicle.dataAccessLabels.update
     - chronicle.dataAccessScopes.get
     - chronicle.dataAccessScopes.list
     - chronicle.dataAccessScopes.permit
-    - chronicle.dataAccessScopes.update
     - chronicle.dataTableOperationErrors.get
-    - chronicle.dataTableRows.asyncBulkCreate
-    - chronicle.dataTableRows.asyncBulkReplace
-    - chronicle.dataTableRows.asyncBulkUpdate
-    - chronicle.dataTableRows.bulkCreate
-    - chronicle.dataTableRows.bulkReplace
-    - chronicle.dataTableRows.bulkUpdate
     - chronicle.dataTableRows.get
     - chronicle.dataTableRows.list
-    - chronicle.dataTableRows.update
-    - chronicle.dataTables.bulkCreateDataTableAsync
     - chronicle.dataTables.get
     - chronicle.dataTables.list
-    - chronicle.dataTables.update
     - chronicle.enrichmentControls.get
     - chronicle.enrichmentControls.list
-    - chronicle.entities.batchCreate
-    - chronicle.entities.batchDelete
-    - chronicle.entities.batchValidate
     - chronicle.entities.find
     - chronicle.entities.findRelatedEntities
     - chronicle.entities.get
-    - chronicle.entities.import
     - chronicle.entities.list
-    - chronicle.entities.modifyEntityRiskScore
     - chronicle.entities.queryEntityRiskScoreModifications
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
@@ -1119,7 +1373,6 @@ values:
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
-    - chronicle.events.import
     - chronicle.events.queryProductSourceStats
     - chronicle.events.searchRawLogs
     - chronicle.events.udmSearch
@@ -1129,27 +1382,19 @@ values:
     - chronicle.findingsGraphs.initializeGraph
     - chronicle.findingsRefinementDeployments.get
     - chronicle.findingsRefinementDeployments.list
-    - chronicle.findingsRefinementDeployments.update
     - chronicle.findingsRefinements.computeActivity
     - chronicle.findingsRefinements.computeAllActivities
     - chronicle.findingsRefinements.get
     - chronicle.findingsRefinements.list
-    - chronicle.findingsRefinements.test
-    - chronicle.findingsRefinements.update
     - chronicle.globalDataAccessScopes.permit
-    - chronicle.instances.generateCollectionAgentAuth
     - chronicle.instances.generateSoarAuthJwt
-    - chronicle.instances.generateWorkspaceConnectionToken
     - chronicle.instances.get
-    - chronicle.instances.graduatePocInstance
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
-    - chronicle.instances.update
     - chronicle.instances.verifyNonce
     - chronicle.iocMatches.get
     - chronicle.iocMatches.list
     - chronicle.iocState.get
-    - chronicle.iocState.update
     - chronicle.iocs.batchGet
     - chronicle.iocs.findFirstAndLastSeen
     - chronicle.iocs.get
@@ -1167,7 +1412,6 @@ values:
     - chronicle.legacies.legacyGetEventForDetection
     - chronicle.legacies.legacyGetRuleCounts
     - chronicle.legacies.legacyGetRulesTrends
-    - chronicle.legacies.legacyRunTestRule
     - chronicle.legacies.legacySearchArtifactEvents
     - chronicle.legacies.legacySearchArtifactIoCDetails
     - chronicle.legacies.legacySearchAssetEvents
@@ -1188,14 +1432,12 @@ values:
     - chronicle.legacies.legacySearchRulesAlerts
     - chronicle.legacies.legacySearchUserEvents
     - chronicle.legacies.legacyStreamDetectionAlerts
-    - chronicle.legacies.legacyTestRuleStreaming
     - chronicle.messages.get
     - chronicle.messages.list
     - chronicle.messages.update
     - chronicle.nativeDashboards.duplicate
     - chronicle.nativeDashboards.get
     - chronicle.nativeDashboards.list
-    - chronicle.nativeDashboards.update
     - chronicle.operations.cancel
     - chronicle.operations.get
     - chronicle.operations.list
@@ -1205,21 +1447,15 @@ values:
     - chronicle.preferenceSets.update
     - chronicle.referenceLists.get
     - chronicle.referenceLists.list
-    - chronicle.referenceLists.update
-    - chronicle.referenceLists.verifyReferenceList
     - chronicle.retrohunts.get
     - chronicle.retrohunts.list
     - chronicle.riskConfigs.get
-    - chronicle.riskConfigs.update
     - chronicle.ruleDeployments.get
     - chronicle.ruleDeployments.list
-    - chronicle.ruleDeployments.update
     - chronicle.ruleExecutionErrors.list
     - chronicle.rules.get
     - chronicle.rules.list
     - chronicle.rules.listRevisions
-    - chronicle.rules.update
-    - chronicle.rules.verifyRuleText
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
@@ -1229,7 +1465,6 @@ values:
     - chronicle.threatCollections.list
     - chronicle.watchlists.get
     - chronicle.watchlists.list
-    - chronicle.watchlists.update
     - resourcemanager.projects.get
     project: test-project
     role_id: SecOpsSOCAnalyst
@@ -1271,11 +1506,9 @@ values:
     - chronicle.dashboards.schedule
     - chronicle.dataAccessLabels.get
     - chronicle.dataAccessLabels.list
-    - chronicle.dataAccessLabels.update
     - chronicle.dataAccessScopes.get
     - chronicle.dataAccessScopes.list
     - chronicle.dataAccessScopes.permit
-    - chronicle.dataAccessScopes.update
     - chronicle.dataTableOperationErrors.get
     - chronicle.dataTableRows.asyncBulkCreate
     - chronicle.dataTableRows.asyncBulkReplace
@@ -1298,15 +1531,9 @@ values:
     - chronicle.enrichmentControls.delete
     - chronicle.enrichmentControls.get
     - chronicle.enrichmentControls.list
-    - chronicle.entities.batchCreate
-    - chronicle.entities.batchDelete
-    - chronicle.entities.batchValidate
-    - chronicle.entities.create
-    - chronicle.entities.delete
     - chronicle.entities.find
     - chronicle.entities.findRelatedEntities
     - chronicle.entities.get
-    - chronicle.entities.import
     - chronicle.entities.list
     - chronicle.entities.modifyEntityRiskScore
     - chronicle.entities.queryEntityRiskScoreModifications
@@ -1316,7 +1543,6 @@ values:
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
-    - chronicle.events.import
     - chronicle.events.queryProductSourceStats
     - chronicle.events.searchRawLogs
     - chronicle.events.udmSearch
@@ -1334,14 +1560,10 @@ values:
     - chronicle.findingsRefinements.list
     - chronicle.findingsRefinements.test
     - chronicle.findingsRefinements.update
-    - chronicle.instances.generateCollectionAgentAuth
     - chronicle.instances.generateSoarAuthJwt
-    - chronicle.instances.generateWorkspaceConnectionToken
     - chronicle.instances.get
-    - chronicle.instances.graduatePocInstance
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
-    - chronicle.instances.update
     - chronicle.instances.verifyNonce
     - chronicle.iocMatches.get
     - chronicle.iocMatches.list
@@ -1470,22 +1692,15 @@ values:
     - chronicle.dashboards.schedule
     - chronicle.dataAccessLabels.get
     - chronicle.dataAccessLabels.list
-    - chronicle.dataAccessLabels.update
     - chronicle.dataAccessScopes.get
     - chronicle.dataAccessScopes.list
     - chronicle.dataAccessScopes.permit
-    - chronicle.dataAccessScopes.update
     - chronicle.enrichmentControls.get
     - chronicle.enrichmentControls.list
-    - chronicle.entities.batchCreate
-    - chronicle.entities.batchDelete
-    - chronicle.entities.batchValidate
     - chronicle.entities.find
     - chronicle.entities.findRelatedEntities
     - chronicle.entities.get
-    - chronicle.entities.import
     - chronicle.entities.list
-    - chronicle.entities.modifyEntityRiskScore
     - chronicle.entities.queryEntityRiskScoreModifications
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
@@ -1493,7 +1708,6 @@ values:
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
-    - chronicle.events.import
     - chronicle.events.queryProductSourceStats
     - chronicle.events.searchRawLogs
     - chronicle.events.udmSearch
@@ -1526,12 +1740,9 @@ values:
     - chronicle.ingestionLogNamespaces.list
     - chronicle.instances.generateCollectionAgentAuth
     - chronicle.instances.generateSoarAuthJwt
-    - chronicle.instances.generateWorkspaceConnectionToken
     - chronicle.instances.get
-    - chronicle.instances.graduatePocInstance
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
-    - chronicle.instances.update
     - chronicle.instances.verifyNonce
     - chronicle.legacies.legacyFetchUdmSearchCsv
     - chronicle.legacies.legacyFetchUdmSearchView
@@ -1594,7 +1805,6 @@ values:
     - chronicle.preferenceSets.get
     - chronicle.preferenceSets.update
     - chronicle.riskConfigs.get
-    - chronicle.riskConfigs.update
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
@@ -1602,7 +1812,6 @@ values:
     - chronicle.validationReports.get
     - chronicle.watchlists.get
     - chronicle.watchlists.list
-    - chronicle.watchlists.update
     - resourcemanager.projects.get
     project: test-project
     role_id: SecOpsScopedOnboardingEngineer
@@ -1617,10 +1826,10 @@ values:
     - chronicle.ais.translateYlRule
     - chronicle.conversations.get
     - chronicle.conversations.list
+    - chronicle.conversations.update
     - chronicle.curatedRuleSetCategories.countAllCuratedRuleSetDetections
     - chronicle.curatedRuleSetCategories.get
     - chronicle.curatedRuleSetCategories.list
-    - chronicle.curatedRuleSetDeployments.batchUpdate
     - chronicle.curatedRuleSetDeployments.get
     - chronicle.curatedRuleSetDeployments.list
     - chronicle.curatedRuleSets.countCuratedRuleSetDetections
@@ -1634,38 +1843,24 @@ values:
     - chronicle.dashboardQueries.get
     - chronicle.dashboardQueries.list
     - chronicle.dashboards.copy
-    - chronicle.dashboards.edit
     - chronicle.dashboards.get
     - chronicle.dashboards.list
-    - chronicle.dashboards.schedule
     - chronicle.dataAccessLabels.get
     - chronicle.dataAccessLabels.list
     - chronicle.dataAccessScopes.get
     - chronicle.dataAccessScopes.list
     - chronicle.dataAccessScopes.permit
     - chronicle.dataTableOperationErrors.get
-    - chronicle.dataTableRows.asyncBulkCreate
-    - chronicle.dataTableRows.asyncBulkReplace
-    - chronicle.dataTableRows.asyncBulkUpdate
-    - chronicle.dataTableRows.bulkCreate
-    - chronicle.dataTableRows.bulkReplace
-    - chronicle.dataTableRows.bulkUpdate
     - chronicle.dataTableRows.get
     - chronicle.dataTableRows.list
-    - chronicle.dataTables.bulkCreateDataTableAsync
     - chronicle.dataTables.get
     - chronicle.dataTables.list
     - chronicle.enrichmentControls.get
     - chronicle.enrichmentControls.list
-    - chronicle.entities.batchCreate
-    - chronicle.entities.batchDelete
-    - chronicle.entities.batchValidate
     - chronicle.entities.find
     - chronicle.entities.findRelatedEntities
     - chronicle.entities.get
-    - chronicle.entities.import
     - chronicle.entities.list
-    - chronicle.entities.modifyEntityRiskScore
     - chronicle.entities.queryEntityRiskScoreModifications
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
@@ -1673,7 +1868,6 @@ values:
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
-    - chronicle.events.import
     - chronicle.events.queryProductSourceStats
     - chronicle.events.searchRawLogs
     - chronicle.events.udmSearch
@@ -1687,12 +1881,8 @@ values:
     - chronicle.findingsRefinements.computeAllActivities
     - chronicle.findingsRefinements.get
     - chronicle.findingsRefinements.list
-    - chronicle.findingsRefinements.test
-    - chronicle.instances.generateCollectionAgentAuth
     - chronicle.instances.generateSoarAuthJwt
-    - chronicle.instances.generateWorkspaceConnectionToken
     - chronicle.instances.get
-    - chronicle.instances.graduatePocInstance
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
     - chronicle.instances.verifyNonce
@@ -1716,7 +1906,6 @@ values:
     - chronicle.legacies.legacyGetEventForDetection
     - chronicle.legacies.legacyGetRuleCounts
     - chronicle.legacies.legacyGetRulesTrends
-    - chronicle.legacies.legacyRunTestRule
     - chronicle.legacies.legacySearchArtifactEvents
     - chronicle.legacies.legacySearchArtifactIoCDetails
     - chronicle.legacies.legacySearchAssetEvents
@@ -1737,9 +1926,9 @@ values:
     - chronicle.legacies.legacySearchRulesAlerts
     - chronicle.legacies.legacySearchUserEvents
     - chronicle.legacies.legacyStreamDetectionAlerts
-    - chronicle.legacies.legacyTestRuleStreaming
     - chronicle.messages.get
     - chronicle.messages.list
+    - chronicle.messages.update
     - chronicle.nativeDashboards.duplicate
     - chronicle.nativeDashboards.get
     - chronicle.nativeDashboards.list
@@ -1749,9 +1938,9 @@ values:
     - chronicle.operations.streamSearch
     - chronicle.operations.wait
     - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
     - chronicle.referenceLists.get
     - chronicle.referenceLists.list
-    - chronicle.referenceLists.verifyReferenceList
     - chronicle.retrohunts.get
     - chronicle.retrohunts.list
     - chronicle.riskConfigs.get
@@ -1761,9 +1950,9 @@ values:
     - chronicle.rules.get
     - chronicle.rules.list
     - chronicle.rules.listRevisions
-    - chronicle.rules.verifyRuleText
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
+    - chronicle.searchQueries.update
     - chronicle.threatCollections.fetchIocMatchMetadata
     - chronicle.threatCollections.fetchRuleMetadata
     - chronicle.threatCollections.get
@@ -1775,18 +1964,43 @@ values:
     role_id: SecOpsScopedSOCAnalyst
     stage: GA
     title: Custom role SecOpsScopedSOCAnalyst
-  module.project.google_project_iam_member.service_agents["compute-system"]:
+  module.project.google_project_iam_member.bindings["gcp-secops-admins@example.com-admins"]:
+    condition: []
+    member: group:gcp-secops-admins@example.com
+    project: test-project
+    role: roles/chronicle.admin
+  module.project.google_project_iam_member.bindings["gcp-secops-editors@example.com-editors"]:
+    condition: []
+    member: group:gcp-secops-editors@example.com
+    project: test-project
+    role: roles/chronicle.editor
+  module.project.google_project_iam_member.bindings["gcp-secops-viewers@example.com-viewers"]:
+    condition: []
+    member: group:gcp-secops-viewers@example.com
+    project: test-project
+    role: roles/chronicle.viewer
+  ? module.project.google_project_iam_member.bindings["iam-bpa:group:secops-detection-engineers@example.com-projects/test-project/roles/SecOpsDetectionEngineer"]
+  : condition: []
+    member: group:secops-detection-engineers@example.com
+    project: test-project
+    role: projects/test-project/roles/SecOpsDetectionEngineer
+  ? module.project.google_project_iam_member.bindings["iam-bpa:user:analyst@example.com-projects/test-project/roles/SecOpsScopedSOCAnalyst"]
+  : condition: []
+    member: user:analyst@example.com
+    project: test-project
+    role: projects/test-project/roles/SecOpsScopedSOCAnalyst
+  module.project.google_project_iam_member.bindings["user:analyst@example.com-datarbac"]:
+    condition:
+    - description: Data RBAC scope restriction for user:analyst@example.com
+      expression: resource.name.endsWith('/gscope')
+      title: datarbac
+    member: user:analyst@example.com
+    project: test-project
+    role: roles/chronicle.restrictedDataAccess
+  module.project.google_project_iam_member.service_agents["monitoring-notification"]:
     condition: []
     project: test-project
-    role: roles/compute.serviceAgent
-  module.project.google_project_iam_member.service_agents["gcf-admin-robot"]:
-    condition: []
-    project: test-project
-    role: roles/cloudfunctions.serviceAgent
-  module.project.google_project_iam_member.service_agents["pubsub"]:
-    condition: []
-    project: test-project
-    role: roles/pubsub.serviceAgent
+    role: roles/monitoring.notificationServiceAgent
   module.project.google_project_service.project_services["admin.googleapis.com"]:
     deletion_policy: DELETE
     disable_dependent_services: false
@@ -1808,33 +2022,26 @@ values:
     project: test-project
     service: apikeys.googleapis.com
     timeouts: null
-  module.project.google_project_service.project_services["cloudfunctions.googleapis.com"]:
+  module.project.google_project_service.project_services["iam.googleapis.com"]:
     deletion_policy: DELETE
     disable_dependent_services: false
     disable_on_destroy: false
     project: test-project
-    service: cloudfunctions.googleapis.com
+    service: iam.googleapis.com
     timeouts: null
-  module.project.google_project_service.project_services["compute.googleapis.com"]:
+  module.project.google_project_service.project_services["iamcredentials.googleapis.com"]:
     deletion_policy: DELETE
     disable_dependent_services: false
     disable_on_destroy: false
     project: test-project
-    service: compute.googleapis.com
+    service: iamcredentials.googleapis.com
     timeouts: null
-  module.project.google_project_service.project_services["iap.googleapis.com"]:
+  module.project.google_project_service.project_services["monitoring.googleapis.com"]:
     deletion_policy: DELETE
     disable_dependent_services: false
     disable_on_destroy: false
     project: test-project
-    service: iap.googleapis.com
-    timeouts: null
-  module.project.google_project_service.project_services["pubsub.googleapis.com"]:
-    deletion_policy: DELETE
-    disable_dependent_services: false
-    disable_on_destroy: false
-    project: test-project
-    service: pubsub.googleapis.com
+    service: monitoring.googleapis.com
     timeouts: null
   module.project.google_project_service.project_services["secretmanager.googleapis.com"]:
     deletion_policy: DELETE
@@ -1843,58 +2050,63 @@ values:
     project: test-project
     service: secretmanager.googleapis.com
     timeouts: null
-  module.project.google_project_service.project_services["stackdriver.googleapis.com"]:
+  module.project.google_project_service.project_services["storage.googleapis.com"]:
     deletion_policy: DELETE
     disable_dependent_services: false
     disable_on_destroy: false
     project: test-project
-    service: stackdriver.googleapis.com
+    service: storage.googleapis.com
+    timeouts: null
+  module.project.google_project_service.project_services["sts.googleapis.com"]:
+    deletion_policy: DELETE
+    disable_dependent_services: false
+    disable_on_destroy: false
+    project: test-project
+    service: sts.googleapis.com
     timeouts: null
   module.project.google_project_service_identity.default["apikeys.googleapis.com"]:
     project: test-project
     service: apikeys.googleapis.com
     timeouts: null
-  module.project.google_project_service_identity.default["cloudfunctions.googleapis.com"]:
+  module.project.google_project_service_identity.default["monitoring.googleapis.com"]:
     project: test-project
-    service: cloudfunctions.googleapis.com
-    timeouts: null
-  module.project.google_project_service_identity.default["iap.googleapis.com"]:
-    project: test-project
-    service: iap.googleapis.com
-    timeouts: null
-  module.project.google_project_service_identity.default["pubsub.googleapis.com"]:
-    project: test-project
-    service: pubsub.googleapis.com
+    service: monitoring.googleapis.com
     timeouts: null
   module.project.google_project_service_identity.default["secretmanager.googleapis.com"]:
     project: test-project
     service: secretmanager.googleapis.com
     timeouts: null
-  module.secops-data-rbac.google_chronicle_data_access_label.labels["google"]:
-    data_access_label_id: google
+  module.secops-data-rbac.google_chronicle_data_access_label.labels["corp"]:
+    data_access_label_id: corp
     deletion_policy: DELETE
-    description: Google logs
+    description: Corporate logs
     instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
     location: europe
     project: test-project
     timeouts: null
-    udm_query: principal.hostname="google.com"
-  module.secops-data-rbac.google_chronicle_data_access_scope.scopes["google"]:
-    allow_all: false
+    udm_query: principal.hostname="corp.example.com"
+  module.secops-data-rbac.google_chronicle_data_access_scope.scopes["corp"]:
+    allow_all: true
     allowed_data_access_labels:
     - asset_namespace: null
-      data_access_label: google
+      data_access_label: corp
       ingestion_label: []
       log_type: null
     data_access_scope_id: gscope
     deletion_policy: DELETE
-    denied_data_access_labels: []
-    description: Google logs
+    denied_data_access_labels:
+    - asset_namespace: null
+      data_access_label: null
+      ingestion_label:
+      - ingestion_label_key: env
+        ingestion_label_value: restricted
+      log_type: null
+    description: Corporate logs scope
     instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
     location: europe
     project: test-project
     timeouts: null
-  module.secops-rules.google_chronicle_rule.default["network_traffic_to_specific_country"]:
+  module.secops-rules[0].google_chronicle_rule.default["network_traffic_to_specific_country"]:
     deletion_policy: FORCE
     instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
     location: europe
@@ -1929,7 +2141,7 @@ values:
       \    $target_user_userid = array_distinct($network.target.user.userid)\n\n \
       \ condition:\n    $network\n}\n"
     timeouts: null
-  module.secops-rules.google_chronicle_rule_deployment.default["network_traffic_to_specific_country"]:
+  module.secops-rules[0].google_chronicle_rule_deployment.default["network_traffic_to_specific_country"]:
     alerting: true
     archived: false
     enabled: true
@@ -1939,20 +2151,19 @@ values:
     run_frequency: LIVE
     schedule_customizations: []
     timeouts: null
-  module.secops-tenant-secrets.google_secret_manager_secret.default["secops-feeds-api-key"]:
+  module.secops-tenant-secrets[0].google_secret_manager_regional_secret.default["secops-feeds-api-key"]:
     annotations: null
+    customer_managed_encryption: []
     deletion_policy: DELETE
     deletion_protection: false
     effective_labels:
       goog-terraform-provisioned: 'true'
     labels: null
+    location: europe-west1
     project: test-project
-    replication:
-    - auto:
-      - customer_managed_encryption: []
-      user_managed: []
     rotation: []
     secret_id: secops-feeds-api-key
+    secret_type: null
     tags: null
     terraform_labels:
       goog-terraform-provisioned: 'true'
@@ -1961,20 +2172,19 @@ values:
     ttl: null
     version_aliases: null
     version_destroy_ttl: null
-  module.secops-tenant-secrets.google_secret_manager_secret.default["secops-workspace-ing-sa-key"]:
+  module.secops-tenant-secrets[0].google_secret_manager_regional_secret.default["secops-ingestion-api-key-default"]:
     annotations: null
+    customer_managed_encryption: []
     deletion_policy: DELETE
     deletion_protection: false
     effective_labels:
       goog-terraform-provisioned: 'true'
     labels: null
+    location: europe-west1
     project: test-project
-    replication:
-    - auto:
-      - customer_managed_encryption: []
-      user_managed: []
     rotation: []
-    secret_id: secops-workspace-ing-sa-key
+    secret_id: secops-ingestion-api-key-default
+    secret_type: null
     tags: null
     terraform_labels:
       goog-terraform-provisioned: 'true'
@@ -1983,19 +2193,78 @@ values:
     ttl: null
     version_aliases: null
     version_destroy_ttl: null
-  module.secops-tenant-secrets.google_secret_manager_secret_version.default["secops-feeds-api-key/latest"]:
+  module.secops-tenant-secrets[0].google_secret_manager_regional_secret.default["secops-webhook-secret-okta"]:
+    annotations: null
+    customer_managed_encryption: []
+    deletion_policy: DELETE
+    deletion_protection: false
+    effective_labels:
+      goog-terraform-provisioned: 'true'
+    labels: null
+    location: europe-west1
+    project: test-project
+    rotation: []
+    secret_id: secops-webhook-secret-okta
+    secret_type: null
+    tags: null
+    terraform_labels:
+      goog-terraform-provisioned: 'true'
+    timeouts: null
+    topics: []
+    ttl: null
+    version_aliases: null
+    version_destroy_ttl: null
+  module.secops-tenant-secrets[0].google_secret_manager_regional_secret.default["secops-workspace-ing-sa-key"]:
+    annotations: null
+    customer_managed_encryption: []
+    deletion_policy: DELETE
+    deletion_protection: false
+    effective_labels:
+      goog-terraform-provisioned: 'true'
+    labels: null
+    location: europe-west1
+    project: test-project
+    rotation: []
+    secret_id: secops-workspace-ing-sa-key
+    secret_type: null
+    tags: null
+    terraform_labels:
+      goog-terraform-provisioned: 'true'
+    timeouts: null
+    topics: []
+    ttl: null
+    version_aliases: null
+    version_destroy_ttl: null
+  ? module.secops-tenant-secrets[0].google_secret_manager_regional_secret_iam_member.members["secops-ingestion-api-key-default-accessor-0"]
+  : condition: []
+    location: europe-west1
+    member: group:gcp-secops-admins@example.com
+    role: roles/secretmanager.secretAccessor
+  module.secops-tenant-secrets[0].google_secret_manager_regional_secret_version.default["secops-feeds-api-key/latest"]:
     enabled: true
     is_secret_data_base64: false
     secret_data_wo: null
     secret_data_wo_version: null
     timeouts: null
-  module.secops-tenant-secrets.google_secret_manager_secret_version.default["secops-workspace-ing-sa-key/latest"]:
+  ? module.secops-tenant-secrets[0].google_secret_manager_regional_secret_version.default["secops-ingestion-api-key-default/latest"]
+  : enabled: true
+    is_secret_data_base64: false
+    secret_data_wo: null
+    secret_data_wo_version: null
+    timeouts: null
+  module.secops-tenant-secrets[0].google_secret_manager_regional_secret_version.default["secops-webhook-secret-okta/latest"]:
     enabled: true
     is_secret_data_base64: false
     secret_data_wo: null
     secret_data_wo_version: null
     timeouts: null
-  module.secops_data_tables.google_chronicle_data_table.default["sample_data_table_domains"]:
+  ? module.secops-tenant-secrets[0].google_secret_manager_regional_secret_version.default["secops-workspace-ing-sa-key/latest"]
+  : enabled: true
+    is_secret_data_base64: false
+    secret_data_wo: null
+    secret_data_wo_version: null
+    timeouts: null
+  module.secops_data_tables[0].google_chronicle_data_table.default["sample_data_table_domains"]:
     column_info:
     - column_index: 0
       column_type: STRING
@@ -2018,8 +2287,8 @@ values:
     row_time_to_live: null
     scope_info: []
     timeouts: null
-  module.secops_data_tables.google_chronicle_data_table_row.default["sample_data_table_domains_a61bd0bb389c740d803529b7b8dfe158"]:
-    data_table_id: sample_data_table_domains
+  ? module.secops_data_tables[0].google_chronicle_data_table_row.default["sample_data_table_domains_a61bd0bb389c740d803529b7b8dfe158"]
+  : data_table_id: sample_data_table_domains
     deletion_policy: DELETE
     instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
     location: europe
@@ -2029,8 +2298,8 @@ values:
     values:
     - '1'
     - google.com
-  module.secops_data_tables.google_chronicle_data_table_row.default["sample_data_table_domains_fce5e6b4127408542a44c6b35ba0a904"]:
-    data_table_id: sample_data_table_domains
+  ? module.secops_data_tables[0].google_chronicle_data_table_row.default["sample_data_table_domains_fce5e6b4127408542a44c6b35ba0a904"]
+  : data_table_id: sample_data_table_domains
     deletion_policy: DELETE
     instance: xxxxxxx-xxxxx-xxxxxx-xxxxxxx
     location: europe
@@ -2040,6 +2309,491 @@ values:
     values:
     - '2'
     - www.google.com
+  module.secops_monitoring[0].google_monitoring_alert_policy.auth_failure_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields: null
+          per_series_aligner: ALIGN_RATE
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 60s
+        evaluation_missing_data: null
+        filter: metric.type="serviceruntime.googleapis.com/api/request_count" resource.type="consumed_api"
+          resource.label.service="chronicle.googleapis.com" (metric.label.response_code="401"
+          OR metric.label.response_code="403")
+        forecast_options: []
+        threshold_value: 5
+        trigger: []
+      display_name: Chronicle API 401/403 rate exceeds 5 req/s
+    deletion_policy: DELETE
+    display_name: Chronicle API - High Auth Failures
+    documentation:
+    - content: Authentication/authorization failures (HTTP 401/403) on `chronicle.googleapis.com`
+        exceeded 5 req/s. Investigate misconfigured collectors, expired credentials,
+        VPC-SC denials, or unauthorized API access attempts.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.forwarder_buffer_usage[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 3600s
+          cross_series_reducer: REDUCE_MEAN
+          group_by_fields:
+          - resource.label.collector_id
+          - metric.label.input_type
+          - metric.label.buffer_type
+          per_series_aligner: ALIGN_MEAN
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 0s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/forwarder/buffer_used"
+        forecast_options: []
+        threshold_value: 80
+        trigger: []
+      display_name: Forwarder mean buffer used is more than 80% over 1 hour window
+    deletion_policy: DELETE
+    display_name: Forwarder Buffer Usage High
+    documentation:
+    - content: 'Google SecOps forwarder (collector_id: ${resource.label.collector_id},
+        input_type: ${metric.label.input_type}, buffer_type: ${metric.label.buffer_type})
+        exceeded 80% mean buffer usage over 1 hour. Check forwarder connectivity,
+        throughput, and host resources.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.forwarder_log_type_silence[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.collector_id
+          - resource.label.log_type
+          per_series_aligner: ALIGN_SUM
+        duration: 3600s
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/ingestion/log/record_count"
+        trigger:
+        - count: 1
+          percent: null
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: Chronicle forwarder and log types silent for 3600s
+    deletion_policy: DELETE
+    display_name: Silent Chronicle Forwarder and LogType
+    documentation:
+    - content: No logs have been received for collector_id ${resource.label.collector_id}
+        and log_type ${resource.label.log_type} for 3600s. Check the upstream log
+        source and collector pipeline.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.high_error_rate_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields: null
+          per_series_aligner: ALIGN_RATE
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 300s
+        evaluation_missing_data: null
+        filter: metric.type="serviceruntime.googleapis.com/api/request_count" resource.type="consumed_api"
+          resource.label.service="chronicle.googleapis.com" metric.label.response_code_class="5xx"
+        forecast_options: []
+        threshold_value: 0.1
+        trigger: []
+      display_name: Chronicle API 5xx rate exceeds 0.1 req/s
+    deletion_policy: DELETE
+    display_name: Chronicle API - High 5xx Error Rate
+    documentation:
+    - content: Server-side 5xx errors on `chronicle.googleapis.com` exceeded 0.1 req/s
+        for 5 minutes. Check Cloud Logging for failing API methods and Google Cloud
+        Service Health.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.high_latency_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_MEAN
+          group_by_fields: null
+          per_series_aligner: ALIGN_PERCENTILE_95
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 300s
+        evaluation_missing_data: null
+        filter: metric.type="serviceruntime.googleapis.com/api/request_latencies"
+          resource.type="consumed_api" resource.label.service="chronicle.googleapis.com"
+        forecast_options: []
+        threshold_value: 2
+        trigger: []
+      display_name: Chronicle API p95 latency exceeds 2s
+    deletion_policy: DELETE
+    display_name: Chronicle API - High p95 Latency (>2s)
+    documentation:
+    - content: The 95th-percentile request latency for `chronicle.googleapis.com`
+        exceeded 2s for 5 minutes. Check SecOps API health, query complexity, and
+        Google Cloud Service Health.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.ingestion_quota_rejection[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 300s
+        evaluation_interval: 60s
+        labels: null
+        query: sum(rate(chronicle_googleapis_com:ingestion_log_quota_rejected_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[5m]))
+          > 0
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Ingestion Quota Rejection
+    deletion_policy: DELETE
+    display_name: Ingestion Quota Rejection Alert Policy
+    documentation:
+    - content: Google SecOps is actively rejecting incoming log bytes because the
+        ingestion quota limit has been exceeded. Inspect top-volume log types and
+        collectors immediately to prevent data loss.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: critical
+  module.secops_monitoring[0].google_monitoring_alert_policy.secops_forwarder_silence[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.collector_id
+          per_series_aligner: ALIGN_SUM
+        duration: 3600s
+        filter: metric.type="chronicle.googleapis.com/ingestion/log/record_count"
+          resource.type="chronicle.googleapis.com/Collector"
+        trigger:
+        - count: 1
+          percent: null
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: No logs received from a SecOps forwarder for 3600s
+    deletion_policy: DELETE
+    display_name: Detect Silent Google SecOps Forwarders
+    documentation:
+    - content: 'Google SecOps collector (collector_id: ${resource.label.collector_id})
+        has not sent any logs for 3600s. Verify collector health, credentials, and
+        network reachability.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.secops_ingestion_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 600s
+        evaluation_interval: 60s
+        labels: null
+        query: 100 * sum(rate(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[10m]))
+          / min(min_over_time(chronicle_googleapis_com:ingestion_quota_limit{monitored_resource="chronicle.googleapis.com/Collector"}[10m]))
+          > 80
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: SecOps ingestion is over 80% of the quota
+    deletion_policy: DELETE
+    display_name: SecOps Ingestion Rate close to ingestion limit.
+    documentation:
+    - content: The SecOps data ingestion rate has exceeded 80% of the provisioned
+        burst quota for 10 minutes. Investigate noisy log sources or request a quota
+        increase to prevent ingestion throttling.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.secops_ingestion_quota_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 0s
+        evaluation_interval: 3600s
+        labels: null
+        query: sum(increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[24h]))
+          > 3012360624
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Daily Ingestion > Calculated Daily Quota
+    deletion_policy: DELETE
+    display_name: SecOps Daily Ingestion Quota Exceeded
+    documentation:
+    - content: The rolling 24-hour ingestion volume has exceeded the calculated daily
+        budget of 2.81 GiB (1 TiB / 365 days). Review top log types in the SecOps
+        API & Ingestion Health dashboard.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_alert_policy.secops_normalized_events_drop[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts: null
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 3600s
+        evaluation_interval: 3600s
+        labels: null
+        query: (100 * (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          - sum by (log_type) (increase(chronicle_googleapis_com:normalizer_event_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h])))
+          / sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          > 50) and (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          > 100)
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Decrease in ratio between ingested raw logs and normalized events
+        per log type for 3600s
+    deletion_policy: DELETE
+    display_name: Detect drop in normalized events per raw logs ingested in Google
+      SecOps
+    documentation:
+    - content: Normalized UDM events dropped by more than 50% relative to ingested
+        raw logs for log_type ${metric.label.log_type} over 3600s. Inspect parser
+        errors and recent parser/source schema changes.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: true
+    project: test-project
+    severity: null
+    timeouts: null
+    user_labels:
+      severity: warning
+  module.secops_monitoring[0].google_monitoring_dashboard.secops_dashboard[0]:
+    dashboard_json: '{"dashboardFilters":[],"description":"","displayName":"SecOps
+      API \u0026 Ingestion Health","labels":{},"mosaicLayout":{"columns":48,"tiles":[{"height":6,"widget":{"id":"","text":{"content":"","format":"MARKDOWN","style":{"backgroundColor":"#FFFFFF","fontSize":"FS_LARGE","horizontalAlignment":"H_CENTER","padding":"P_EXTRA_SMALL","pointerLocation":"POINTER_LOCATION_UNSPECIFIED","textColor":"#212121","verticalAlignment":"V_TOP"}},"title":"Data
+      Ingestion Health "},"width":48},{"height":16,"widget":{"id":"","title":"Daily
+      Total Ingested Log Count","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"plotType":"STACKED_BAR","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"prometheusQuery":"sum
+      by (\"log_type\")(increase({\"__name__\"=\"chronicle.googleapis.com/ingestion/log/record_count\",\"monitored_resource\"=\"chronicle.googleapis.com/Collector\"}[1d]))","unitOverride":""}}],"thresholds":[],"yAxis":{"label":"","scale":"LINEAR"}}},"width":24,"yPos":6},{"height":16,"widget":{"id":"","pieChart":{"chartType":"DONUT","dataSets":[{"breakdowns":[],"dimensions":[],"measures":[],"sliceNameTemplate":"","timeSeriesQuery":{"outputFullDuration":true,"prometheusQuery":"sum
+      by (\"log_type\")(increase({\"__name__\"=\"chronicle.googleapis.com/ingestion/log/record_count\",\"monitored_resource\"=\"chronicle.googleapis.com/Collector\"}[${__interval}]))","unitOverride":""}}],"showLabels":false,"showTotal":false,"sliceAggregatedThreshold":0},"title":"Total
+      Ingested Logs over selected period "},"width":12,"xPos":24,"yPos":6},{"height":16,"widget":{"id":"","timeSeriesTable":{"columnSettings":[],"dataSets":[{"minAlignmentPeriod":"60s","tableTemplate":"","timeSeriesQuery":{"outputFullDuration":true,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"collector_id\""],"perSeriesAligner":"ALIGN_MEAN"},"filter":"metric.type=\"chronicle.googleapis.com/forwarder/last_heartbeat\"
+      resource.type=\"chronicle.googleapis.com/Collector\""},"unitOverride":""}}],"displayColumnType":false,"metricVisualization":"NUMBER"},"title":"SecOps
+      Forwarders"},"width":12,"xPos":36,"yPos":6},{"height":16,"widget":{"id":"","title":"Events
+      per Second by Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Events
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":22},{"height":16,"widget":{"id":"","title":"Log
+      Count by Forwarder ID","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"forwarder_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":22},{"height":16,"widget":{"id":"","title":"Log
+      Count by GC Region","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"location\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":38},{"height":16,"widget":{"id":"","title":"Log
+      Count by Project ID","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"project_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":38},{"height":16,"widget":{"id":"","title":"Log
+      Count by Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":54},{"height":16,"widget":{"id":"","title":"Forwarder
+      by Namespace, Collector ID, and Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"STACKED_AREA","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"namespace\"","resource.label.\"collector_id\"","resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":54},{"height":13,"widget":{"id":"","incidentList":{"groupBy":"ALERT","monitoredResources":[],"policyNames":[],"userLabels":{}},"title":"SecOps
+      Alerts"},"width":48,"yPos":70},{"height":20,"widget":{"title":"SecOps Ingestion
+      License consumption in GB","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"86400s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"prometheusQuery":"sum(increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1d]))
+      / 1073741824"}}],"thresholds":[],"yAxis":{"scale":"LINEAR"}}},"width":48,"yPos":83},{"height":6,"widget":{"id":"","text":{"content":"","format":"MARKDOWN","style":{"backgroundColor":"#FFFFFF","fontSize":"FS_LARGE","horizontalAlignment":"H_CENTER","padding":"P_EXTRA_SMALL","pointerLocation":"POINTER_LOCATION_UNSPECIFIED","textColor":"#212121","verticalAlignment":"V_TOP"}},"title":"SecOps
+      API"},"width":48,"yPos":103},{"height":16,"widget":{"id":"","title":"API Request
+      Rate (RPS)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":[],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}}],"thresholds":[],"timeshiftDuration":"0s","yAxis":{"label":"y1Axis","scale":"LINEAR"}}},"width":24,"yPos":109},{"height":16,"widget":{"id":"","title":"API
+      Error Rate (4xx vs 5xx)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"STACKED_BAR","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"response_code_class\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\"
+      metric.label.\"response_code_class\"=one_of(\"4xx\",\"5xx\")"},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Errors
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":109},{"height":16,"widget":{"id":"","title":"API
+      Latency (p95 vs p99)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"p95
+      Latency","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":[],"perSeriesAligner":"ALIGN_PERCENTILE_95"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_latencies\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}},{"breakdowns":[],"dimensions":[],"legendTemplate":"p99
+      Latency","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":[],"perSeriesAligner":"ALIGN_PERCENTILE_99"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_latencies\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Latency
+      (s)","scale":"LINEAR"}}},"width":24,"yPos":125},{"height":16,"widget":{"id":"","title":"Authentication
+      Failures (401/403)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"response_code\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\"
+      metric.label.\"response_code\"=one_of(\"401\",\"403\")"},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":125}]}}'
+    deletion_policy: DELETE
+    project: test-project
+    timeouts: null
+  module.secops_monitoring[0].google_monitoring_notification_channel.channels["email_0"]:
+    deletion_policy: DELETE
+    description: null
+    display_name: SecOps Notification email (user@example.com)
+    enabled: true
+    force_delete: false
+    labels:
+      email_address: user@example.com
+    project: test-project
+    sensitive_labels: []
+    timeouts: null
+    type: email
+    user_labels: null
   module.webhook_feeds.google_chronicle_feed.feeds["okta"]:
     deletion_policy: DELETE
     details:
@@ -2772,3 +3526,119 @@ values:
     precheck_delete: null
     query: null
     use_sensitive_output: null
+  restful_resource.secops_log_type["INTERNAL_APP_CUSTOM"]:
+    body:
+      customLogTypeLabel: INTERNAL_APP_CUSTOM
+      displayName: Internal Application Logs
+      hasCustomParser: true
+      isCustom: true
+      productSource: Internal App Custom
+    check_existance: null
+    create_header: null
+    create_method: POST
+    create_query: null
+    create_selector: null
+    delete_body: null
+    delete_body_raw: null
+    delete_header: null
+    delete_method: null
+    delete_path: null
+    delete_query: null
+    ephemeral_body: null
+    force_new_attrs: null
+    header: null
+    merge_patch_disabled: null
+    output_attrs: null
+    path: /projects/test-project/locations/europe/instances/xxxxxxx-xxxxx-xxxxxx-xxxxxxx/logTypes?logTypeId=INTERNAL_APP_CUSTOM
+    poll_create: null
+    poll_delete: null
+    poll_update: null
+    post_create_read: null
+    precheck_create: null
+    precheck_delete: null
+    precheck_update: null
+    query: null
+    read_header: null
+    read_path: /projects/test-project/locations/europe/instances/xxxxxxx-xxxxx-xxxxxx-xxxxxxx/logTypes/INTERNAL_APP_CUSTOM
+    read_query: null
+    read_response_template: null
+    read_selector: null
+    update_body_patches: null
+    update_header: null
+    update_method: null
+    update_path: null
+    update_query: null
+    use_sensitive_output: null
+    write_only_attrs: null
+
+counts:
+  google_apikeys_key: 1
+  google_chronicle_big_query_export: 1
+  google_chronicle_case_close_definition: 10
+  google_chronicle_case_stage_definition: 5
+  google_chronicle_case_tag_definition: 3
+  google_chronicle_custom_list: 1
+  google_chronicle_data_access_label: 1
+  google_chronicle_data_access_scope: 1
+  google_chronicle_data_table: 1
+  google_chronicle_data_table_row: 2
+  google_chronicle_environment: 1
+  google_chronicle_feed: 12
+  google_chronicle_rule: 1
+  google_chronicle_rule_deployment: 1
+  google_chronicle_soar_network: 4
+  google_chronicle_watchlist: 1
+  google_iam_workload_identity_pool: 1
+  google_iam_workload_identity_pool_provider: 1
+  google_monitoring_alert_policy: 10
+  google_monitoring_dashboard: 1
+  google_monitoring_notification_channel: 1
+  google_project: 1
+  google_project_iam_audit_config: 1
+  google_project_iam_custom_role: 7
+  google_project_iam_member: 10
+  google_project_service: 9
+  google_project_service_identity: 3
+  google_secret_manager_regional_secret: 4
+  google_secret_manager_regional_secret_iam_member: 1
+  google_secret_manager_regional_secret_version: 4
+  google_service_account: 4
+  google_service_account_iam_member: 2
+  google_service_account_key: 2
+  google_storage_bucket: 1
+  google_storage_bucket_iam_member: 2
+  google_storage_project_service_account: 1
+  modules: 15
+  resources: 114
+  restful_operation: 1
+  restful_resource: 1
+
+outputs:
+  automation_service_accounts:
+    detection_as_code: secops-dac@test-project.iam.gserviceaccount.com
+    parsers_as_code: secops-pac@test-project.iam.gserviceaccount.com
+  bigquery_export_id: __missing__
+  case_tags: __missing__
+  custom_lists: __missing__
+  custom_roles:
+    SecOpsDetectionEngineer: projects/test-project/roles/SecOpsDetectionEngineer
+    SecOpsIngestionAPI: projects/test-project/roles/SecOpsIngestionAPI
+    SecOpsOnboardingEngineer: projects/test-project/roles/SecOpsOnboardingEngineer
+    SecOpsSOCAnalyst: projects/test-project/roles/SecOpsSOCAnalyst
+    SecOpsScopedDetectionEngineer: projects/test-project/roles/SecOpsScopedDetectionEngineer
+    SecOpsScopedOnboardingEngineer: projects/test-project/roles/SecOpsScopedOnboardingEngineer
+    SecOpsScopedSOCAnalyst: projects/test-project/roles/SecOpsScopedSOCAnalyst
+  environments: __missing__
+  gcs_ingestion_bucket: test-project-secops-ingestion
+  ingestion_api_secret_ids: __missing__
+  ingestion_api_service_accounts:
+    default: secops-ingestion-api@test-project.iam.gserviceaccount.com
+  monitoring_dashboard_id: __missing__
+  project_id: test-project
+  soar_networks: __missing__
+  watchlists: __missing__
+  webhook_feeds: __missing__
+  workload_identity_pool_id: __missing__
+  workload_identity_provider_id: __missing__
+  workspace_service_account_client_id: __missing__
+

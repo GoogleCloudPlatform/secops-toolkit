@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+# tfdoc:file:description SecOps Data RBAC, rules, reference lists, and data tables.
+
 module "secops-data-rbac" {
   source = "../../modules/secops-data-rbac"
   secops_config = {
@@ -26,6 +28,7 @@ module "secops-data-rbac" {
 }
 
 module "secops-rules" {
+  count  = (var.factories_config.rules != null || var.factories_config.reference_lists != null) ? 1 : 0
   source = "../../modules/secops-rules"
   secops_config = {
     customer_id = var.secops_instance_config.customer_id
@@ -33,12 +36,16 @@ module "secops-rules" {
     region      = var.secops_instance_config.region
   }
   factories_config = {
-    rules      = "./data/secops_rules.yaml"
-    rules_defs = "./data/rules"
+    rules                = var.factories_config.rules
+    rules_defs           = var.factories_config.rules_defs
+    reference_lists      = var.factories_config.reference_lists
+    reference_lists_defs = var.factories_config.reference_lists_defs
   }
+  depends_on = [module.secops-data-rbac]
 }
 
 module "secops_data_tables" {
+  count  = var.factories_config.data_tables != null ? 1 : 0
   source = "../../modules/secops-data-tables"
   secops_config = {
     customer_id = var.secops_instance_config.customer_id
@@ -46,7 +53,7 @@ module "secops_data_tables" {
     region      = var.secops_instance_config.region
   }
   factories_config = {
-    data_tables      = "./data/secops_data_tables.yaml"
-    data_tables_defs = "./data/data_tables"
+    data_tables      = var.factories_config.data_tables
+    data_tables_defs = var.factories_config.data_tables_defs
   }
 }
