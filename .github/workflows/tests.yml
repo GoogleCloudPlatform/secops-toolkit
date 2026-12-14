@@ -30,6 +30,8 @@ on:
         default: 1.12.2
         type: string
 
+permissions: {}
+
 env:
   GOOGLE_APPLICATION_CREDENTIALS: "/home/runner/credentials.json"
   PYTEST_ADDOPTS: "--color=yes"
@@ -39,11 +41,13 @@ env:
   TF_VAR__tests: "true"
   DEFAULT_TERRAFORM_FLAVOUR: terraform
   DEFAULT_TERRAFORM_VERSION: ${{ inputs.terraform_version || '1.12.2' }}
-  DEFAULT_TOFU_VERSION: "v1.11.0-beta1"
+  DEFAULT_TOFU_VERSION: "1.11.0"
 
 jobs:
   compute-matrix:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       DEFAULT_TERRAFORM_FLAVOUR: ${{ env.DEFAULT_TERRAFORM_FLAVOUR }}
       DEFAULT_TERRAFORM_VERSION: ${{ env.DEFAULT_TERRAFORM_VERSION }}
@@ -54,6 +58,8 @@ jobs:
 
   setup-tf-providers:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     needs:
       - compute-matrix
     strategy:
@@ -64,15 +70,17 @@ jobs:
           - flavour: tofu
             version: "${{ needs.compute-matrix.outputs.DEFAULT_TOFU_VERSION }}"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         if: ${{ matrix.flavour == 'terraform' }}
         with:
-          terraform_version: ${{ matrix.version  }}
+          terraform_version: ${{ matrix.version }}
           terraform_wrapper: false
 
-      - uses: opentofu/setup-opentofu@v2
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         if: ${{ matrix.flavour == 'tofu' }}
         with:
           tofu_version: ${{ matrix.version }}
@@ -80,26 +88,36 @@ jobs:
 
       - name: Build lockfile and fetch providers
         shell: bash
+        env:
+          MATRIX_FLAVOUR: ${{ matrix.flavour }}
+          MATRIX_VERSION: ${{ matrix.version }}
         run: |
-          mkdir -p ${{ env.TF_PLUGIN_CACHE_DIR }}
-          echo 'plugin_cache_dir = "${{ env.TF_PLUGIN_CACHE_DIR }}"' | tee -a /home/runner/.terraformrc
+          mkdir -p "${TF_PLUGIN_CACHE_DIR}"
+          printf 'plugin_cache_dir = "%s"\n' "${TF_PLUGIN_CACHE_DIR}" | tee -a /home/runner/.terraformrc
           echo 'disable_checkpoint = true' | tee -a /home/runner/.terraformrc
-          # sed -i -e 's/>=\(.*# tftest\)/=\1/g'  tools/lockfile/versions.tf
 
           # change terraform version to the one that is running
-          sed -i 's/required_version = .*$/required_version = ">= ${{ matrix.version }}"/g' tools/lockfile/versions.tf
+          sed -i "s/required_version = .*\$/required_version = \">= ${MATRIX_VERSION}\"/g" tools/lockfile/versions.tf
 
           cd tools/lockfile
-          ${{ matrix.flavour }} init
+          case "${MATRIX_FLAVOUR}" in
+            terraform|tofu)
+              "${MATRIX_FLAVOUR}" init
+              ;;
+            *)
+              echo "Unsupported flavour: ${MATRIX_FLAVOUR}" >&2
+              exit 1
+              ;;
+          esac
 
       - name: Upload Terraform provider cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ env.TF_PLUGIN_CACHE_DIR }}
           key: ${{ runner.os }}-${{ matrix.flavour }}-${{ matrix.version }}-${{ hashFiles('tools/lockfile/.terraform.lock.hcl') }}
 
       - name: Upload lockfile
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: lockfile-${{ runner.os }}-${{ matrix.flavour }}-${{ matrix.version }}
           path: tools/lockfile/.terraform.lock.hcl
@@ -108,6 +126,8 @@ jobs:
 
   modules:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     needs:
       - setup-tf-providers
       - compute-matrix
@@ -120,7 +140,9 @@ jobs:
             version: "${{ needs.compute-matrix.outputs.DEFAULT_TOFU_VERSION }}"
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Call composite action tests-setup
         uses: ./.github/actions/tests-setup

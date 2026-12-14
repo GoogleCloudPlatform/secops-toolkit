@@ -14,104 +14,102 @@
  * limitations under the License.
  */
 
-# tfdoc:file:description Cloud Monitoring.
+# tfdoc:file:description Cloud Monitoring dashboard and alerting using blueprints/secops-monitoring.
 
-resource "google_monitoring_notification_channel" "email_notification" {
-  for_each     = var.monitoring_config.enabled ? toset(var.monitoring_config.notification_emails) : []
-  project      = module.project.project_id
-  display_name = "SecOps Notification email"
-  type         = "email"
-  labels = {
-    email_address = each.value
-  }
-}
-
-resource "google_monitoring_alert_policy" "chronicle_ingestion_alert" {
-  count                 = var.monitoring_config.enabled ? 1 : 0
-  project               = module.project.project_id
-  display_name          = "SecOps Ingestion Rate close to ingestion limit."
-  combiner              = "OR"
-  notification_channels = [for _, channel in google_monitoring_notification_channel.email_notification : channel.name]
-  user_labels = {
-    severity = "warning"
-  }
-
-  conditions {
-    display_name = "SecOps ingestion is over 80% of the quota"
-    condition_prometheus_query_language {
-      query               = "100 * sum(rate(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[10m])) / min(min_over_time(chronicle_googleapis_com:ingestion_quota_limit{monitored_resource=\"chronicle.googleapis.com/Collector\"}[10m])) > 80"
-      duration            = "120s" # 2 minutes
-      evaluation_interval = "60s"  # 1 minute
-    }
-  }
-
-  # Documentation to include in the notification
-  documentation {
-    content   = "The SecOps data ingestion rate has exceeded 80% of the provisioned quota. Please investigate the data sources to prevent potential data loss."
-    mime_type = "text/markdown"
-  }
-}
-
-resource "google_monitoring_alert_policy" "secops_forwarder_silence" {
-  count                 = var.monitoring_config.enabled ? 1 : 0
-  project               = module.project.project_id
-  display_name          = "Detect Silent Google SecOps Forwarders"
-  combiner              = "OR"
-  notification_channels = [for _, channel in google_monitoring_notification_channel.email_notification : channel.name]
-  user_labels = {
-    severity = "warning"
-  }
-
-  conditions {
-    display_name = "No logs received from a SecOps forwarder for 60 minutes"
-    condition_absent {
-      duration = "3600s" # 60 minutes
-      filter   = "metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\" resource.type=\"chronicle.googleapis.com/Collector\""
-      aggregations {
-        alignment_period     = "3600s"
-        per_series_aligner   = "ALIGN_MEAN"
-        cross_series_reducer = "REDUCE_MEAN"
-        group_by_fields = [
-          "resource.label.collector_id",
-        ]
+locals {
+  monitoring_email_channels = [
+    for email in var.monitoring_config.notification_emails : {
+      display_name = "SecOps Notification email (${email})"
+      type         = "email"
+      labels = {
+        email_address = email
       }
-      trigger {
-        count = 1
-      }
+      enabled = true
     }
-  }
-  alert_strategy {
-    auto_close = "604800s" # 7 days
-  }
-  documentation {
-    content   = "This policy triggers an alert when a Google SecOps forwarder (collector_id: $${resource.label.collector_id}) has not sent any logs for 60 minutes."
-    mime_type = "text/markdown"
+  ]
+
+  monitoring_notification_channels = concat(
+    local.monitoring_email_channels,
+    var.monitoring_config.notification_channels,
+  )
+
+  # Default to silent mode (dashboard active, alerts disabled) until notification channels are configured.
+  effective_notifications_enabled = coalesce(
+    var.monitoring_config.notifications_enabled,
+    length(local.monitoring_notification_channels) > 0,
+  )
+
+  monitoring_alerting_config = {
+    secops_ingestion = merge(var.monitoring_config.alerting_config.secops_ingestion, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.secops_ingestion.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    ingestion_quota_rejection = merge(var.monitoring_config.alerting_config.ingestion_quota_rejection, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.ingestion_quota_rejection.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    forwarder_buffer_usage = merge(var.monitoring_config.alerting_config.forwarder_buffer_usage, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.forwarder_buffer_usage.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    secops_forwarder_silence = merge(var.monitoring_config.alerting_config.secops_forwarder_silence, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.secops_forwarder_silence.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    forwarder_log_type_silence = merge(var.monitoring_config.alerting_config.forwarder_log_type_silence, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.forwarder_log_type_silence.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    secops_normalized_events_drop = merge(var.monitoring_config.alerting_config.secops_normalized_events_drop, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.secops_normalized_events_drop.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    high_latency = merge(var.monitoring_config.alerting_config.high_latency, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.high_latency.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    high_error_rate = merge(var.monitoring_config.alerting_config.high_error_rate, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.high_error_rate.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    auth_failure = merge(var.monitoring_config.alerting_config.auth_failure, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.auth_failure.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
+    secops_ingestion_quota = merge(var.monitoring_config.alerting_config.secops_ingestion_quota, {
+      notifications_enabled = coalesce(
+        var.monitoring_config.alerting_config.secops_ingestion_quota.notifications_enabled,
+        local.effective_notifications_enabled,
+      )
+    })
   }
 }
 
-resource "google_monitoring_alert_policy" "secops_normalized_events_drop" {
-  count                 = var.monitoring_config.enabled ? 1 : 0
-  project               = module.project.project_id
-  display_name          = "Detect drop in events normalized per raw loogs ingested in Google SecOps"
-  combiner              = "OR"
-  notification_channels = [for _, channel in google_monitoring_notification_channel.email_notification : channel.name]
-  user_labels = {
-    severity = "warning"
+module "secops_monitoring" {
+  count      = var.monitoring_config.enabled ? 1 : 0
+  source     = "../../blueprints/secops-monitoring"
+  project_id = module.project.project_id
+  monitoring_config = {
+    deploy_dashboard      = var.monitoring_config.deploy_dashboard
+    notification_channels = local.monitoring_notification_channels
   }
-
-  conditions {
-    display_name = "Decrease in ration between ingested raw logs and events normalized per log type for 60 minutes"
-    condition_prometheus_query_language {
-      query               = "100 * abs(sum by (log_type) (chronicle_googleapis_com:ingestion_log_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}) - sum by (log_type) (chronicle_googleapis_com:normalizer_event_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"})) / sum by (log_type) (chronicle_googleapis_com:ingestion_log_record_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}) > 50"
-      duration            = "3600s" # 1 hour
-      evaluation_interval = "3600s" # 1 hour
-    }
-  }
-  alert_strategy {
-    auto_close = "604800s" # 7 days
-  }
-  documentation {
-    content   = "This policy triggers an alert when a Google SecOps forwarder (log_type: $${resource.label.log_type}) has not sent any logs for 60 minutes."
-    mime_type = "text/markdown"
-  }
+  alerting_config = local.monitoring_alerting_config
 }

@@ -433,8 +433,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -484,8 +488,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -663,8 +671,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -682,8 +694,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -734,8 +750,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -768,8 +788,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -789,8 +813,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -825,8 +853,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -845,8 +877,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -865,8 +901,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -911,8 +951,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -967,8 +1011,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -985,8 +1033,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -1057,8 +1109,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }
@@ -1124,8 +1180,12 @@ resource "google_chronicle_feed" "feeds" {
             dynamic "header_key_values" {
               for_each = lookup(authentication.value, "header_key_values", [])
               content {
-                key   = lookup(header_key_values.value, "key", null)
-                value = lookup(header_key_values.value, "value", null)
+                key = lookup(header_key_values.value, "key", null)
+                value = (
+                  lower(try(header_key_values.value.key, "")) == "authorization"
+                  ? try(data.google_secret_manager_regional_secret_version.secops_secrets[each.key].secret_data, lookup(header_key_values.value, "value", null))
+                  : lookup(header_key_values.value, "value", null)
+                )
               }
             }
           }

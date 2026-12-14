@@ -1,4 +1,4 @@
-# Copyright 2025 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,69 +14,71 @@
 
 name: SecOpsScopedSOCAnalyst
 includedPermissions:
-  - resourcemanager.projects.get
-  - chronicle.instances.generateCollectionAgentAuth
-  - chronicle.instances.generateSoarAuthJwt
-  - chronicle.instances.generateWorkspaceConnectionToken
-  - chronicle.instances.get
-  - chronicle.instances.graduatePocInstance
-  - chronicle.instances.logTypeClassifier
-  - chronicle.instances.report
-  - chronicle.instances.verifyNonce
-  - chronicle.preferenceSets.get
+  - chronicle.ais.createFeedback
+  - chronicle.ais.translateUdmQuery
+  - chronicle.ais.translateYlRule
+  - chronicle.conversations.get
+  - chronicle.conversations.list
+  - chronicle.conversations.update
+  - chronicle.curatedRuleSetCategories.countAllCuratedRuleSetDetections
+  - chronicle.curatedRuleSetCategories.get
+  - chronicle.curatedRuleSetCategories.list
+  - chronicle.curatedRuleSetDeployments.get
+  - chronicle.curatedRuleSetDeployments.list
+  - chronicle.curatedRuleSets.countCuratedRuleSetDetections
+  - chronicle.curatedRuleSets.get
+  - chronicle.curatedRuleSets.list
+  - chronicle.curatedRules.get
+  - chronicle.curatedRules.list
+  - chronicle.dashboardCharts.get
+  - chronicle.dashboardCharts.list
+  - chronicle.dashboardQueries.execute
+  - chronicle.dashboardQueries.get
+  - chronicle.dashboardQueries.list
+  - chronicle.dashboards.copy
+  - chronicle.dashboards.get
+  - chronicle.dashboards.list
   - chronicle.dataAccessLabels.get
   - chronicle.dataAccessLabels.list
   - chronicle.dataAccessScopes.get
   - chronicle.dataAccessScopes.list
   - chronicle.dataAccessScopes.permit
-  - chronicle.curatedRules.get
-  - chronicle.curatedRules.list
-  - chronicle.curatedRuleSets.countCuratedRuleSetDetections
-  - chronicle.curatedRuleSets.get
-  - chronicle.curatedRuleSets.list
-  - chronicle.curatedRuleSetDeployments.batchUpdate
-  - chronicle.curatedRuleSetDeployments.get
-  - chronicle.curatedRuleSetDeployments.list
-  - chronicle.curatedRuleSetCategories.countAllCuratedRuleSetDetections
-  - chronicle.curatedRuleSetCategories.get
-  - chronicle.curatedRuleSetCategories.list
+  - chronicle.dataTableOperationErrors.get
+  - chronicle.dataTableRows.get
+  - chronicle.dataTableRows.list
+  - chronicle.dataTables.get
+  - chronicle.dataTables.list
+  - chronicle.enrichmentControls.get
+  - chronicle.enrichmentControls.list
+  - chronicle.entities.find
+  - chronicle.entities.findRelatedEntities
+  - chronicle.entities.get
+  - chronicle.entities.list
+  - chronicle.entities.queryEntityRiskScoreModifications
+  - chronicle.entities.searchEntities
+  - chronicle.entities.summarize
+  - chronicle.entities.summarizeFromQuery
+  - chronicle.events.batchGet
+  - chronicle.events.findUdmFieldValues
+  - chronicle.events.get
+  - chronicle.events.queryProductSourceStats
+  - chronicle.events.searchRawLogs
+  - chronicle.events.udmSearch
+  - chronicle.events.validateQuery
   - chronicle.featuredContentRules.list
+  - chronicle.findingsGraphs.exploreNode
+  - chronicle.findingsGraphs.initializeGraph
   - chronicle.findingsRefinementDeployments.get
   - chronicle.findingsRefinementDeployments.list
   - chronicle.findingsRefinements.computeActivity
   - chronicle.findingsRefinements.computeAllActivities
   - chronicle.findingsRefinements.get
   - chronicle.findingsRefinements.list
-  - chronicle.findingsRefinements.test
-  - chronicle.entities.batchCreate
-  - chronicle.entities.batchDelete
-  - chronicle.entities.batchValidate
-  - chronicle.entities.find
-  - chronicle.entities.findRelatedEntities
-  - chronicle.entities.get
-  - chronicle.entities.import
-  - chronicle.entities.list
-  - chronicle.entities.modifyEntityRiskScore
-  - chronicle.entities.queryEntityRiskScoreModifications
-  - chronicle.entities.searchEntities
-  - chronicle.entities.summarize
-  - chronicle.entities.summarizeFromQuery
-  - chronicle.riskConfigs.get
-  - chronicle.watchlists.get
-  - chronicle.watchlists.list
-  - chronicle.enrichmentControls.get
-  - chronicle.enrichmentControls.list
-  - chronicle.findingsGraphs.exploreNode
-  - chronicle.findingsGraphs.initializeGraph
-  - chronicle.rules.get
-  - chronicle.rules.list
-  - chronicle.rules.listRevisions
-  - chronicle.rules.verifyRuleText
-  - chronicle.ruleDeployments.get
-  - chronicle.ruleDeployments.list
-  - chronicle.ruleExecutionErrors.list
-  - chronicle.retrohunts.get
-  - chronicle.retrohunts.list
+  - chronicle.instances.generateSoarAuthJwt
+  - chronicle.instances.get
+  - chronicle.instances.logTypeClassifier
+  - chronicle.instances.report
+  - chronicle.instances.verifyNonce
   - chronicle.iocMatches.get
   - chronicle.iocMatches.list
   - chronicle.iocState.get
@@ -84,74 +86,6 @@ includedPermissions:
   - chronicle.iocs.findFirstAndLastSeen
   - chronicle.iocs.get
   - chronicle.iocs.searchCuratedDetectionsForIoc
-  - chronicle.threatCollections.fetchIocMatchMetadata
-  - chronicle.threatCollections.fetchRuleMetadata
-  - chronicle.threatCollections.get
-  - chronicle.threatCollections.list
-  - chronicle.referenceLists.get
-  - chronicle.referenceLists.list
-  - chronicle.referenceLists.verifyReferenceList
-  - chronicle.dataTables.bulkCreateDataTableAsync
-  - chronicle.dataTables.get
-  - chronicle.dataTables.list
-  - chronicle.dataTableRows.asyncBulkCreate
-  - chronicle.dataTableRows.asyncBulkReplace
-  - chronicle.dataTableRows.asyncBulkUpdate
-  - chronicle.dataTableRows.bulkCreate
-  - chronicle.dataTableRows.bulkReplace
-  - chronicle.dataTableRows.bulkUpdate
-  - chronicle.dataTableRows.get
-  - chronicle.dataTableRows.list
-  - chronicle.dataTableOperationErrors.get
-  - chronicle.dashboards.copy
-  - chronicle.dashboards.edit
-  - chronicle.dashboards.get
-  - chronicle.dashboards.list
-  - chronicle.dashboards.schedule
-  - chronicle.dashboardCharts.get
-  - chronicle.dashboardCharts.list
-  - chronicle.dashboardQueries.execute
-  - chronicle.dashboardQueries.get
-  - chronicle.dashboardQueries.list
-  - chronicle.nativeDashboards.duplicate
-  - chronicle.nativeDashboards.get
-  - chronicle.nativeDashboards.list
-  - chronicle.events.batchGet
-  - chronicle.events.findUdmFieldValues
-  - chronicle.events.get
-  - chronicle.events.import
-  - chronicle.events.queryProductSourceStats
-  - chronicle.events.searchRawLogs
-  - chronicle.events.udmSearch
-  - chronicle.events.validateQuery
-  - chronicle.entities.batchCreate
-  - chronicle.entities.batchDelete
-  - chronicle.entities.batchValidate
-  - chronicle.entities.find
-  - chronicle.entities.findRelatedEntities
-  - chronicle.entities.get
-  - chronicle.entities.import
-  - chronicle.entities.list
-  - chronicle.entities.modifyEntityRiskScore
-  - chronicle.entities.queryEntityRiskScoreModifications
-  - chronicle.entities.searchEntities
-  - chronicle.entities.summarize
-  - chronicle.entities.summarizeFromQuery
-  - chronicle.operations.cancel
-  - chronicle.operations.get
-  - chronicle.operations.list
-  - chronicle.operations.streamSearch
-  - chronicle.operations.wait
-  - chronicle.searchQueries.get
-  - chronicle.searchQueries.list
-  - chronicle.preferenceSets.get
-  - chronicle.ais.createFeedback
-  - chronicle.ais.translateUdmQuery
-  - chronicle.ais.translateYlRule
-  - chronicle.conversations.get
-  - chronicle.conversations.list
-  - chronicle.messages.get
-  - chronicle.messages.list
   - chronicle.legacies.legacyBatchGetCollections
   - chronicle.legacies.legacyFetchAlertsView
   - chronicle.legacies.legacyFetchUdmSearchCsv
@@ -165,7 +99,6 @@ includedPermissions:
   - chronicle.legacies.legacyGetEventForDetection
   - chronicle.legacies.legacyGetRuleCounts
   - chronicle.legacies.legacyGetRulesTrends
-  - chronicle.legacies.legacyRunTestRule
   - chronicle.legacies.legacySearchArtifactEvents
   - chronicle.legacies.legacySearchArtifactIoCDetails
   - chronicle.legacies.legacySearchAssetEvents
@@ -186,4 +119,37 @@ includedPermissions:
   - chronicle.legacies.legacySearchRulesAlerts
   - chronicle.legacies.legacySearchUserEvents
   - chronicle.legacies.legacyStreamDetectionAlerts
-  - chronicle.legacies.legacyTestRuleStreaming
+  - chronicle.messages.get
+  - chronicle.messages.list
+  - chronicle.messages.update
+  - chronicle.nativeDashboards.duplicate
+  - chronicle.nativeDashboards.get
+  - chronicle.nativeDashboards.list
+  - chronicle.operations.cancel
+  - chronicle.operations.get
+  - chronicle.operations.list
+  - chronicle.operations.streamSearch
+  - chronicle.operations.wait
+  - chronicle.preferenceSets.get
+  - chronicle.preferenceSets.update
+  - chronicle.referenceLists.get
+  - chronicle.referenceLists.list
+  - chronicle.retrohunts.get
+  - chronicle.retrohunts.list
+  - chronicle.riskConfigs.get
+  - chronicle.ruleDeployments.get
+  - chronicle.ruleDeployments.list
+  - chronicle.ruleExecutionErrors.list
+  - chronicle.rules.get
+  - chronicle.rules.list
+  - chronicle.rules.listRevisions
+  - chronicle.searchQueries.get
+  - chronicle.searchQueries.list
+  - chronicle.searchQueries.update
+  - chronicle.threatCollections.fetchIocMatchMetadata
+  - chronicle.threatCollections.fetchRuleMetadata
+  - chronicle.threatCollections.get
+  - chronicle.threatCollections.list
+  - chronicle.watchlists.get
+  - chronicle.watchlists.list
+  - resourcemanager.projects.get

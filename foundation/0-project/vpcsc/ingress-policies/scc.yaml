@@ -15,38 +15,38 @@
 # yaml-language-server: $schema=../../../schemas/ingress-policy.schema.json
 
 from:
-    identities:
+  identities:
     - $identity_sets:secops_ingress_identities
-    access_levels:
+  access_levels:
     - "*"
 to:
   operations:
-  - service_name: chronicle.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: securitycenter.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: compute.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: cloudasset.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: monitoring.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: iam.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: orgpolicy.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: serviceusage.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: dns.googleapis.com
-    method_selectors:
-    - "*"
+    - service_name: chronicle.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: securitycenter.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: compute.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: cloudasset.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: monitoring.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: iam.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: orgpolicy.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: serviceusage.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: dns.googleapis.com
+      method_selectors:
+        - "*"
   resources:
-  - $resource_sets:secops_project
+    - $resource_sets:secops_project

@@ -14,27 +14,27 @@
 
 # yaml-language-server: $schema=../../../schemas/egress-policy.schema.json
 
-to:
-  operations:
-  - service_name: pubsub.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: securitycenter.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: cloudasset.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: iam.googleapis.com
-    method_selectors:
-    - "*"
-  - service_name: compute.googleapis.com
-    method_selectors:
-    - "*"
-  resources:
-  - "*"
 from:
   identities:
-  - $identity_sets:secops_egress_identities
-  sources:
-  - $resource_sets:secops_project
+    - $identity_sets:secops_egress_identities
+  resources:
+    - $resource_sets:secops_project
+to:
+  operations:
+    - service_name: pubsub.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: securitycenter.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: cloudasset.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: iam.googleapis.com
+      method_selectors:
+        - "*"
+    - service_name: compute.googleapis.com
+      method_selectors:
+        - "*"
+  resources:
+    - "*"

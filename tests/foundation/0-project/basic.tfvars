@@ -15,15 +15,24 @@
 billing_project    = "xxx-secops-toolkit-bootstrap"
 project_id         = "xxx-prod-secops-0"
 organization_id    = "0231203213321"
-essential_contacts = []
+essential_contacts = ["secops-alerts@example.com"]
 
 project_create_config = {
   billing_account  = "xxxxxxxxxxxxxx"
   bootstrap_folder = true
 }
 
+onboarding_principals = [
+  "group:secops-onboarding@example.com",
+]
+
 vpc_sc_config = {
-  enabled = true
+  enabled     = true
+  enforce     = false
+  scc_enabled = true
+  soar_service_accounts = [
+    "serviceAccount:soar-sa@xxx-prod-secops-0.iam.gserviceaccount.com",
+  ]
 }
 
 # CMEK configuration for SecOps

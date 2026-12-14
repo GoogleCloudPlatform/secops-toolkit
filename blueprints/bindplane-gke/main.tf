@@ -23,7 +23,7 @@ locals {
 }
 
 module "project" {
-  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project"
+  source = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v60.0.0"
   billing_account = (var.project_create != null
     ? var.project_create.billing_account_id
     : null
@@ -52,7 +52,7 @@ module "project" {
 }
 
 module "fleet" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-hub"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-hub?ref=v60.0.0"
   project_id = module.project.project_id
   clusters = {
     "bindplane" = {
@@ -66,7 +66,7 @@ module "fleet" {
 }
 
 module "bindplane-cluster" {
-  source              = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-cluster-autopilot"
+  source              = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/gke-cluster-autopilot?ref=v60.0.0"
   project_id          = module.project.project_id
   name                = var.cluster_config.cluster_name
   location            = var.region
@@ -113,7 +113,7 @@ module "bindplane-cluster" {
 }
 
 module "db" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/cloudsql-instance"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/cloudsql-instance?ref=v60.0.0"
   project_id = module.project.project_id
   databases  = ["bindplane"]
   network_config = {
@@ -142,7 +142,7 @@ module "db" {
 }
 
 module "addresses" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-address"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/net-address?ref=v60.0.0"
   project_id = module.project.project_id
   internal_addresses = {
     ingress = {
@@ -165,7 +165,7 @@ module "addresses" {
 }
 
 module "dns" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/dns"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/dns?ref=v60.0.0"
   count      = var.dns_config.bootstrap_private_zone ? 1 : 0
   project_id = module.project.project_id
   name       = "bindplane"
@@ -181,13 +181,13 @@ module "dns" {
 }
 
 module "pubsub" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/pubsub"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/pubsub?ref=v60.0.0"
   project_id = module.project.project_id
   name       = "bindplane"
 }
 
 module "bindplane-sa" {
-  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account"
+  source     = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/iam-service-account?ref=v60.0.0"
   project_id = module.project.project_id
   name       = "bindplane"
   iam = {

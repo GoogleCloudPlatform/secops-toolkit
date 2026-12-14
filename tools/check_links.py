@@ -68,7 +68,7 @@ def check_docs(dir_name, external=False):
         links = []
         while elements:
             el = elements.popleft()
-            if isinstance(el, marko.inline.Link):
+            if isinstance(el, (marko.inline.Link, marko.inline.Image)):
                 links.append(check_link(el, readme_path, external))
             elif hasattr(el, "children"):
                 elements.extend(el.children)

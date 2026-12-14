@@ -14,25 +14,62 @@
  * limitations under the License.
  */
 
-# ==============================================================================
-# RESOURCE: SECOPS CASE CLOSE DEFINITIONS 
-# ==============================================================================
-resource "restful_resource" "secops_case_close_definition" {
-  for_each = var.secops_case_close_definitions
+# tfdoc:file:description SecOps SOAR case close definitions (optional baseline merged with user definitions).
 
-  create_method = "POST"
-  path          = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/caseCloseDefinitions"
+locals {
+  default_soar_case_close_definitions = (
+    var.soar_baseline_config.enabled && var.soar_baseline_config.include_case_close_definitions
+    ) ? {
+    confirmed_phishing = {
+      close_reason = "MALICIOUS"
+      root_cause   = "Confirmed Phishing"
+    }
+    credential_compromise = {
+      close_reason = "MALICIOUS"
+      root_cause   = "Credential Compromise"
+    }
+    malware_execution = {
+      close_reason = "MALICIOUS"
+      root_cause   = "Malware Execution"
+    }
+    unauthorized_access = {
+      close_reason = "MALICIOUS"
+      root_cause   = "Unauthorized Access"
+    }
+    authorized_activity = {
+      close_reason = "NOT_MALICIOUS"
+      root_cause   = "Authorized Activity"
+    }
+    penetration_test = {
+      close_reason = "NOT_MALICIOUS"
+      root_cause   = "Authorized Security Test"
+    }
+    false_positive_tuning = {
+      close_reason = "NOT_MALICIOUS"
+      root_cause   = "False Positive - Rule Tuning Required"
+    }
+    duplicate_alert = {
+      close_reason = "MAINTENANCE"
+      root_cause   = "Duplicate Alert"
+    }
+    test_alert = {
+      close_reason = "MAINTENANCE"
+      root_cause   = "Test Alert"
+    }
+  } : {}
 
-  read_path = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/caseCloseDefinitions/$base(body.name)"
+  effective_case_close_definitions = merge(
+    local.default_soar_case_close_definitions,
+    var.secops_case_close_definitions,
+  )
+}
 
-  update_method = "PATCH"
-  update_path   = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/caseCloseDefinitions/$base(body.name)?updateMask=closeReason,rootCause"
+resource "google_chronicle_case_close_definition" "default" {
+  for_each = local.effective_case_close_definitions
 
-  delete_method = "DELETE"
-  delete_path   = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/caseCloseDefinitions/$base(body.name)"
-
-  body = {
-    closeReason = each.value.close_reason
-    rootCause   = each.value.root_cause
-  }
+  project      = module.project.project_id
+  location     = var.secops_instance_config.region
+  instance     = var.secops_instance_config.customer_id
+  close_reason = each.value.close_reason
+  root_cause   = each.value.root_cause
 }

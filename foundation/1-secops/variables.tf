@@ -5,7 +5,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -14,81 +14,404 @@
  * limitations under the License.
  */
 
+# tfdoc:file:description Module variables.
+
 variable "_tests" {
   description = "Dummy variable populated by tests pipeline."
   type        = bool
   default     = false
 }
 
+variable "audit_logs_config" {
+  description = "Cloud Audit Logs Data Access configuration for chronicle.googleapis.com on the SecOps project."
+  type = object({
+    enabled          = optional(bool, true)
+    admin_read       = optional(bool, true)
+    data_read        = optional(bool, true)
+    data_write       = optional(bool, true)
+    exempted_members = optional(list(string), [])
+  })
+  nullable = false
+  default  = {}
+}
+
+variable "automation_config" {
+  description = "Optional Day-2 CI/CD automation service accounts and Workload Identity Federation (WIF) configuration for SecOps Toolkit pipelines."
+  type = object({
+    enabled = optional(bool, false)
+    pipelines = optional(map(object({
+      enabled          = optional(bool, true)
+      name             = optional(string)
+      display_name     = optional(string)
+      description      = optional(string)
+      roles            = optional(list(string), [])
+      wif_principals   = optional(list(string), [])
+      wif_repositories = optional(list(string), [])
+      })), {
+      detection_as_code = {
+        enabled      = true
+        name         = "secops-dac"
+        display_name = "SecOps Detection-as-Code"
+        description  = "CI/CD service account for Detection-as-Code pipeline."
+        roles        = ["SecOpsDetectionEngineer"]
+      }
+      parsers_as_code = {
+        enabled      = true
+        name         = "secops-pac"
+        display_name = "SecOps Parsers-as-Code"
+        description  = "CI/CD service account for Parsers-as-Code pipeline."
+        roles        = ["SecOpsOnboardingEngineer"]
+      }
+      response_as_code = {
+        enabled      = true
+        name         = "secops-rac"
+        display_name = "SecOps Response-as-Code"
+        description  = "CI/CD service account for Response-as-Code pipeline."
+        roles        = ["roles/chronicle.editor"]
+      }
+      dashboards_as_code = {
+        enabled      = true
+        name         = "secops-dashboards"
+        display_name = "SecOps Dashboards-as-Code"
+        description  = "CI/CD service account for Dashboards-as-Code pipeline."
+        roles        = ["SecOpsDetectionEngineer"]
+      }
+    })
+    wif_config = optional(object({
+      enabled               = optional(bool, false)
+      pool_id               = optional(string, "secops-cicd")
+      pool_display_name     = optional(string, "SecOps CI/CD Pool")
+      pool_description      = optional(string, "Workload Identity Pool for SecOps Toolkit Day-2 pipelines.")
+      provider_id           = optional(string, "github")
+      provider_display_name = optional(string, "GitHub Actions")
+      provider_description  = optional(string, "OIDC Workload Identity Provider for SecOps Toolkit pipelines.")
+      provider_template     = optional(string, "github")
+      issuer_uri            = optional(string)
+      allowed_audiences     = optional(list(string), [])
+      attribute_condition   = optional(string)
+      attribute_mapping     = optional(map(string), {})
+      existing_pool_name    = optional(string)
+    }), {})
+  })
+  nullable = false
+  default  = {}
+
+  validation {
+    condition = (
+      !var.automation_config.wif_config.enabled ||
+      var.automation_config.wif_config.existing_pool_name != null ||
+      var.automation_config.wif_config.issuer_uri != null ||
+      contains(["github", "gitlab", "terraform"], coalesce(var.automation_config.wif_config.provider_template, ""))
+    )
+    error_message = "When automation_config.wif_config.enabled is true without existing_pool_name, provide issuer_uri or set provider_template to one of: github, gitlab, terraform."
+  }
+}
+
+variable "factories_config" {
+  description = "Paths to YAML factory files and definitions for SecOps rules, reference lists, and data tables. Leave paths null to skip deploying starter content."
+  type = object({
+    rules                = optional(string)
+    rules_defs           = optional(string)
+    reference_lists      = optional(string)
+    reference_lists_defs = optional(string)
+    data_tables          = optional(string)
+    data_tables_defs     = optional(string)
+  })
+  nullable = false
+  default  = {}
+}
+
+variable "gcs_ingestion_bucket_config" {
+  description = "Optional Cloud Storage staging bucket for batch and third-party log ingestion feeds, with optional per-stage CMEK encryption."
+  type = object({
+    enabled            = optional(bool, false)
+    name               = optional(string)
+    location           = optional(string)
+    storage_class      = optional(string, "STANDARD")
+    lifecycle_age_days = optional(number, 30)
+    force_destroy      = optional(bool, false)
+    versioning         = optional(bool, false)
+    kms_key_id         = optional(string)
+    labels             = optional(map(string), {})
+    readers            = optional(list(string), [])
+    writers            = optional(list(string), [])
+  })
+  nullable = false
+  default  = {}
+}
+
 variable "iam" {
-  description = "IAM configuration in {PRINCIPAL => {roles => [ROLES], scopes => [SCOPES]}} format."
+  description = "IAM configuration in {PRINCIPAL => {roles => [ROLES], scopes => [SCOPES]}} format. Supports predefined roles, custom role names from data/custom_roles, and optional Data RBAC scopes."
   type = map(object({
     roles  = list(string)
-    scopes = optional(list(string))
+    scopes = optional(list(string), [])
   }))
   default  = {}
   nullable = false
+
+  validation {
+    condition = alltrue([
+      for principal, _ in var.iam :
+      can(regex("^(user|group|serviceAccount|domain|principal|principalSet):", principal))
+    ])
+    error_message = "Every key in var.iam must be a valid IAM principal starting with user:, group:, serviceAccount:, domain:, principal:, or principalSet:."
+  }
+
+  validation {
+    condition = alltrue([
+      for _, cfg in var.iam : (
+        length(coalesce(cfg.scopes, [])) == 0 ||
+        !anytrue([
+          for role in cfg.roles :
+          contains(["SecOpsSOCAnalyst", "SecOpsDetectionEngineer", "SecOpsOnboardingEngineer"], role)
+        ])
+      )
+    ])
+    error_message = "Data RBAC scopes can only be paired with scoped roles (for example, SecOpsScopedSOCAnalyst, SecOpsScopedDetectionEngineer, SecOpsScopedOnboardingEngineer, or roles/chronicle.restrictedDataAccess), not unscoped global custom roles."
+  }
+}
+
+variable "ingestion_api_config" {
+  description = "Dedicated Google SecOps Ingestion API service accounts bound to the SecOpsIngestionAPI custom role, with optional Secret Manager JSON key storage."
+  type = object({
+    enabled = optional(bool, true)
+    service_accounts = optional(map(object({
+      name                     = optional(string)
+      display_name             = optional(string)
+      description              = optional(string, "Google SecOps Ingestion API service account.")
+      create_key               = optional(bool, false)
+      kms_key_id               = optional(string)
+      secret_accessors         = optional(list(string), [])
+      token_creator_principals = optional(list(string), [])
+      wif_principals           = optional(list(string), [])
+      })), {
+      default = {
+        name         = "secops-ingestion-api"
+        display_name = "SecOps Ingestion API"
+      }
+    })
+  })
+  nullable = false
+  default  = {}
 }
 
 variable "monitoring_config" {
-  description = "Cloud Monitoring configuration for SecOps."
+  description = "Cloud Monitoring dashboard, notification channels, and alerting configuration delegated to blueprints/secops-monitoring. Enabled by default in silent mode (dashboard active, alerts disabled until channels are configured)."
   type = object({
-    enabled             = optional(bool, false)
-    notification_emails = optional(list(string), [])
+    enabled               = optional(bool, true)
+    deploy_dashboard      = optional(bool, true)
+    notifications_enabled = optional(bool)
+    notification_emails   = optional(list(string), [])
+    notification_channels = optional(list(object({
+      display_name = string
+      type         = string
+      labels       = map(string)
+      enabled      = optional(bool, true)
+    })), [])
+    alerting_config = optional(object({
+      secops_ingestion = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        threshold             = optional(number, 80)
+      }), {})
+      ingestion_quota_rejection = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+      }), {})
+      forwarder_buffer_usage = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        threshold             = optional(number, 80)
+        input_types           = optional(list(string), [])
+        buffer_types          = optional(list(string), [])
+      }), {})
+      secops_forwarder_silence = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        duration              = optional(string, "3600s")
+      }), {})
+      forwarder_log_type_silence = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        duration              = optional(string, "3600s")
+      }), {})
+      secops_normalized_events_drop = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        threshold             = optional(number, 50)
+        duration              = optional(string, "3600s")
+        min_raw_logs          = optional(number, 100)
+      }), {})
+      high_latency = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        threshold             = optional(number, 2)
+      }), {})
+      high_error_rate = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        threshold             = optional(number, 0.1)
+      }), {})
+      auth_failure = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        threshold             = optional(number, 5)
+      }), {})
+      secops_ingestion_quota = optional(object({
+        enabled               = optional(bool, true)
+        notifications_enabled = optional(bool)
+        yearly_quota_tb       = optional(number, 1)
+      }), {})
+    }), {})
   })
-  default = {}
+  nullable = false
+  default  = {}
 }
 
 variable "project_id" {
-  description = "Project id that references existing project."
+  description = "Existing Google Cloud project ID linked to the Google SecOps instance (output from Stage 0)."
   type        = string
 }
 
 variable "regions" {
-  description = "Region definitions."
+  description = "Region definitions used for Secret Manager regional secret storage and optional GCS staging bucket."
   type = object({
     primary   = string
     secondary = string
   })
   default = {
-    primary   = "europe-west8"
-    secondary = "europe-west1"
+    primary   = "europe-west1"
+    secondary = "europe-west4"
+  }
+}
+
+variable "secops_bigquery_export" {
+  description = "Optional Google SecOps BigQuery export settings for UDM events, detections, IoC matches, and entity graph data."
+  type = object({
+    enabled                  = optional(bool, true)
+    big_query_export_package = optional(string)
+    entity_graph_settings = optional(object({
+      enabled        = bool
+      retention_days = number
+    }))
+    ioc_matches_settings = optional(object({
+      enabled        = bool
+      retention_days = number
+    }))
+    rule_detections_settings = optional(object({
+      enabled        = bool
+      retention_days = number
+    }))
+    udm_events_aggregates_settings = optional(object({
+      enabled        = bool
+      retention_days = number
+    }))
+    udm_events_settings = optional(object({
+      enabled        = bool
+      retention_days = number
+    }))
+  })
+  default = null
+
+  validation {
+    condition = (
+      var.secops_bigquery_export == null ||
+      var.secops_bigquery_export.big_query_export_package == null ||
+      contains([
+        "BIG_QUERY_EXPORT_PACKAGE_BYOBQ",
+        "BIG_QUERY_EXPORT_PACKAGE_ADVANCED",
+      ], var.secops_bigquery_export.big_query_export_package)
+    )
+    error_message = "big_query_export_package must be BIG_QUERY_EXPORT_PACKAGE_BYOBQ or BIG_QUERY_EXPORT_PACKAGE_ADVANCED."
   }
 }
 
 variable "secops_case_close_definitions" {
-  description = "A map of SecOps Case Close Definitions to provision."
+  description = "Map of SecOps SOAR case close definitions to provision."
   type = map(object({
     close_reason = string
     root_cause   = string
   }))
-  default = {}
+  nullable = false
+  default  = {}
 
   validation {
     condition = alltrue([
-      for k, v in var.secops_case_close_definitions : contains([
-        "CLOSE_REASON_UNSPECIFIED",
+      for _, v in var.secops_case_close_definitions : contains([
         "MALICIOUS",
         "NOT_MALICIOUS",
         "MAINTENANCE",
-        "INCONCLUSIVE"
+        "INCONCLUSIVE",
       ], v.close_reason)
     ])
-    error_message = "Invalid close_reason. Allowed values are: CLOSE_REASON_UNSPECIFIED, MALICIOUS, NOT_MALICIOUS, MAINTENANCE, INCONCLUSIVE."
+    error_message = "Invalid close_reason. Allowed values are: MALICIOUS, NOT_MALICIOUS, MAINTENANCE, INCONCLUSIVE."
   }
 }
 
 variable "secops_case_stages" {
-  description = "A map of SecOps Case Stages to provision. Both display_name and order are immutable."
+  description = "Map of SecOps SOAR case stage definitions to provision."
   type = map(object({
     display_name = string
     order        = number
   }))
-  default = {}
+  nullable = false
+  default  = {}
+}
+
+variable "secops_case_tags" {
+  description = "Map of SecOps SOAR case tag definitions to provision."
+  type = map(object({
+    display_name      = string
+    can_be_case_title = optional(bool, false)
+    comparison_type   = string
+    match_criteria    = string
+    priority          = number
+    value             = string
+    property_name     = optional(string)
+  }))
+  nullable = false
+  default  = {}
+
+  validation {
+    condition = alltrue([
+      for _, v in var.secops_case_tags : contains([
+        "EXACT",
+        "START_WITH",
+        "CONTAIN",
+        "ENDS_WITH",
+      ], v.comparison_type)
+    ])
+    error_message = "Invalid comparison_type. Allowed values are: EXACT, START_WITH, CONTAIN, ENDS_WITH."
+  }
+
+  validation {
+    condition = alltrue([
+      for _, v in var.secops_case_tags : contains([
+        "BY_VENDOR",
+        "BY_PRODUCT",
+        "BY_RULE_GENERATOR",
+        "BY_ENTITY_PROPERTY_NAME",
+        "DATA_DRIVEN",
+        "SYSTEM",
+      ], v.match_criteria)
+    ])
+    error_message = "Invalid match_criteria. Allowed values are: BY_VENDOR, BY_PRODUCT, BY_RULE_GENERATOR, BY_ENTITY_PROPERTY_NAME, DATA_DRIVEN, SYSTEM."
+  }
+}
+
+variable "secops_custom_lists" {
+  description = "Optional map of SecOps SOAR custom list entries (blocklists, allowlists, or playbook reference entries)."
+  type = map(object({
+    category          = string
+    entity_identifier = string
+    environments      = optional(list(string), ["Default Environment"])
+  }))
+  nullable = false
+  default  = {}
 }
 
 variable "secops_custom_logtypes" {
-  description = "A map of custom LogType IDs to their configurations. Note: LogTypes cannot be natively updated or destroyed after creation."
+  description = "Map of custom SIEM LogType IDs to their configurations. Custom log types are create-only and cannot be updated or deleted after creation."
   type = map(object({
     log_type_label    = string
     display_name      = string
@@ -96,27 +419,26 @@ variable "secops_custom_logtypes" {
     is_custom         = optional(bool, true)
     has_custom_parser = optional(bool, true)
   }))
-  default = {}
+  nullable = false
+  default  = {}
 
   validation {
-    # Check that every log_type_label matches the required SecOps format
     condition = alltrue([
-      for k, v in var.secops_custom_logtypes : can(regex("^[A-Z0-9_]+_CUSTOM$", v.log_type_label))
+      for _, v in var.secops_custom_logtypes : can(regex("^[A-Z0-9_]+_CUSTOM$", v.log_type_label))
     ])
-    error_message = "Every log_type_label must consist of only uppercase letters, numbers, and underscores, and must strictly end with the suffix '_CUSTOM' (e.g., 'FIREWALL_LOGS_CUSTOM')."
+    error_message = "Every log_type_label must consist of uppercase letters, numbers, and underscores, and end with '_CUSTOM' (for example, 'FIREWALL_LOGS_CUSTOM')."
   }
 
   validation {
-    # Check that every product_source ends with ' Custom'
     condition = alltrue([
-      for k, v in var.secops_custom_logtypes : can(regex(" Custom$", v.product_source))
+      for _, v in var.secops_custom_logtypes : can(regex(" Custom$", v.product_source))
     ])
-    error_message = "Every product_source must strictly end with the suffix ' Custom' (e.g., 'Internal Firewall Appliance Custom')."
+    error_message = "Every product_source must end with ' Custom' (for example, 'Internal Firewall Appliance Custom')."
   }
 }
 
 variable "secops_data_rbac_config" {
-  description = "SecOps Data RBAC scope and labels config."
+  description = "SecOps Data RBAC labels and scopes configuration."
   type = object({
     labels = optional(map(object({
       description = string
@@ -146,44 +468,96 @@ variable "secops_data_rbac_config" {
       })), [])
     })), {})
   })
-  default = {}
+  nullable = false
+  default  = {}
 }
 
 variable "secops_envs" {
-  description = "A map of SecOps environments to provision. Optional fields fall back to these built-in defaults if omitted."
+  description = "Map of SecOps SOAR environments to provision. Optional fields fall back to built-in defaults if omitted."
   type = map(object({
-    display_name       = string
-    description        = string
-    aliases            = optional(list(string), [])
-    contact            = string
-    contact_email      = string
-    contact_phone      = string
-    retention_duration = number
-    instance_uri       = optional(string, null)
+    display_name        = string
+    description         = optional(string, "")
+    aliases             = optional(list(string), [])
+    contact             = optional(string, "")
+    contact_email       = optional(string, "")
+    contact_phone       = optional(string, "")
+    retention_duration  = optional(number, 12)
+    instance_uri        = optional(string, null)
+    deletion_protection = optional(bool, false)
   }))
-  default = {}
+  nullable = false
+  default  = {}
 }
 
 variable "secops_group_principals" {
-  description = "Groups ID in IdP assigned to SecOps admins, editors, viewers roles."
+  description = "Cloud Identity group emails assigned to predefined SecOps admin, editor, and viewer roles."
   type = object({
     admins  = optional(list(string), [])
     editors = optional(list(string), [])
     viewers = optional(list(string), [])
   })
-  default = {}
+  nullable = false
+  default  = {}
 }
 
 variable "secops_instance_config" {
-  description = "SecOps Tenant configuration."
+  description = "Google SecOps tenant configuration (customer_id and region obtained after Step 2 onboarding)."
   type = object({
     customer_id = string
     region      = string
   })
 }
 
+variable "secops_soar_networks" {
+  description = "Map of SecOps SOAR internal CIDR network ranges used to classify internal and external entities."
+  type = map(object({
+    display_name = string
+    address      = string
+    environments = optional(list(string), ["Default Environment"])
+    priority     = optional(number, 100)
+  }))
+  nullable = false
+  default  = {}
+}
+
+variable "secops_watchlists" {
+  description = "Optional map of Google SecOps manual entity watchlists with risk score multipliers."
+  type = map(object({
+    display_name       = string
+    watchlist_id       = optional(string)
+    description        = optional(string)
+    multiplying_factor = optional(number, 1.0)
+    pinned             = optional(bool, false)
+  }))
+  nullable = false
+  default  = {}
+}
+
+variable "secrets_config" {
+  description = "Optional per-stage Secret Manager settings (such as optional CMEK encryption key for Stage 1 secrets)."
+  type = object({
+    kms_key_id = optional(string)
+  })
+  nullable = false
+  default  = {}
+}
+
+variable "soar_baseline_config" {
+  description = "Opt-in starter SOAR taxonomy (case stages, close definitions, case tags, and RFC 1918 internal networks) merged with explicit user maps."
+  type = object({
+    enabled                        = optional(bool, false)
+    include_case_stages            = optional(bool, true)
+    include_case_close_definitions = optional(bool, true)
+    include_case_tags              = optional(bool, true)
+    include_rfc1918_networks       = optional(bool, true)
+    default_environments           = optional(list(string), ["Default Environment"])
+  })
+  nullable = false
+  default  = {}
+}
+
 variable "third_party_integration_config" {
-  description = "SecOps Feeds configuration for Workspace logs and entities ingestion."
+  description = "SecOps Feeds configuration for Microsoft Entra ID (Azure AD), Okta, and Google Workspace logs and context ingestion. Prefer secret_manager_config over inline credentials."
   type = object({
     azure_ad = optional(object({
       secret_manager_config = optional(object({
@@ -200,7 +574,7 @@ variable "third_party_integration_config" {
       tenant_id        = string
     }))
     okta = optional(object({
-      api_key                    = string
+      api_key                    = optional(string)
       hostname                   = string
       manager_id_reference_field = string
       secret_manager_config = optional(object({
@@ -212,17 +586,38 @@ variable "third_party_integration_config" {
     workspace = optional(object({
       customer_id    = string
       delegated_user = string
-      applications = optional(list(string), ["access_transparency", "admin", "calendar", "chat", "drive", "gcp",
-        "gplus", "groups", "groups_enterprise", "jamboard", "login", "meet", "mobile", "rules", "saml", "token",
-        "user_accounts", "context_aware_access", "chrome", "data_studio", "keep",
+      applications = optional(list(string), [
+        "access_transparency", "admin", "calendar", "chat", "drive", "gcp",
+        "gplus", "groups", "groups_enterprise", "jamboard", "login", "meet",
+        "mobile", "rules", "saml", "token", "user_accounts",
+        "context_aware_access", "chrome", "data_studio", "keep",
       ])
     }))
   })
-  default = {}
+  nullable = false
+  default  = {}
+
+  validation {
+    condition = (
+      var.third_party_integration_config.azure_ad == null ||
+      var.third_party_integration_config.azure_ad.secret_manager_config != null ||
+      var.third_party_integration_config.azure_ad.oauth_credentials.client_secret != null
+    )
+    error_message = "For third_party_integration_config.azure_ad, provide either secret_manager_config or oauth_credentials.client_secret."
+  }
+
+  validation {
+    condition = (
+      var.third_party_integration_config.okta == null ||
+      var.third_party_integration_config.okta.secret_manager_config != null ||
+      var.third_party_integration_config.okta.api_key != null
+    )
+    error_message = "For third_party_integration_config.okta, provide either secret_manager_config or api_key."
+  }
 }
 
 variable "webhook_feeds_config" {
-  description = "SecOps Webhook feeds config."
+  description = "SecOps HTTPS push webhook feeds configuration."
   type = map(object({
     display_name    = optional(string)
     log_type        = string

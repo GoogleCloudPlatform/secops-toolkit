@@ -15,13 +15,14 @@
 # yaml-language-server: $schema=../../../schemas/ingress-policy.schema.json
 
 from:
-  identity_type: ANY_SERVICE_ACCOUNT
+  identities:
+    - $identity_sets:secops_soar_identities
   access_levels:
-  - "*"
+    - "*"
 to:
   operations:
-  - service_name: secretmanager.googleapis.com
-    method_selectors:
-    - "*"
+    - service_name: secretmanager.googleapis.com
+      method_selectors:
+        - "*"
   resources:
-  - $resource_sets:secops_project
+    - $resource_sets:secops_project

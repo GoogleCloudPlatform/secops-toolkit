@@ -41,8 +41,8 @@ resource "google_chronicle_data_access_scope" "scopes" {
       dynamic "ingestion_label" {
         for_each = denied_data_access_labels.value.ingestion_label == null ? {} : { label = denied_data_access_labels.value.ingestion_label }
         content {
-          ingestion_label_key   = ingestion_label.ingestion_label_key
-          ingestion_label_value = ingestion_label.ingestion_label_value
+          ingestion_label_key   = ingestion_label.value.ingestion_label_key
+          ingestion_label_value = ingestion_label.value.ingestion_label_value
         }
       }
     }

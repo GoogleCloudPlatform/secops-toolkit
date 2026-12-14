@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+# tfdoc:file:description SecOps REST provider configuration.
+
 data "google_client_config" "default" {
   count = var._tests ? 0 : 1
 }

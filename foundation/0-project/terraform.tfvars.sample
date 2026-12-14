@@ -14,28 +14,40 @@
  * limitations under the License.
  */
 
-billing_project = "tmp-project"
-project_id = "bruzz-dev-secops-0"
-organization_id = "828467380811"
-essential_contacts = []
+billing_project    = "example-billing-quota-project"
+project_id         = "example-prod-secops-0"
+organization_id    = "123456789012"
+essential_contacts = ["secops-alerts@example.com"]
 
 project_create_config = {
-  billing_account = "XXXXXXXXX"
+  billing_account  = "000000-000000-000000"
   bootstrap_folder = true
+  folder_name      = "SecOps"
+  # Optional: place the SecOps folder inside an existing folder (e.g., FAST Security folder)
+  # folder_parent = "folders/123456789012"
 }
 
-# VPC Service Controls configuration
-vpc_sc_config = {
-  enabled      = true
-  scc_enabled  = true
-  cmek_enabled = false
-}
+# Optional: grant Step 2 onboarding roles to your SecOps onboarding group
+onboarding_principals = [
+  "group:secops-onboarding@example.com",
+]
 
-# CMEK configuration for SecOps
+# Optional: enable Customer-Managed Encryption Keys (CMEK) for SecOps
+# Use a single region colocated with your SecOps instance (e.g., europe-west1 for EU, us-central1 for US)
 cmek_config = {
   enabled         = false
-  location        = "europe"
+  location        = "europe-west1"
   keyring_name    = "secops-keyring"
   key_name        = "secops-key"
   rotation_period = "7776000s" # 90 days
+}
+
+# Optional: VPC Service Controls (starts in dry-run mode until enforce = true)
+vpc_sc_config = {
+  enabled      = true
+  enforce      = false
+  scc_enabled  = false
+  cmek_enabled = false
+  # Optional: explicit SOAR service accounts permitted to access Secret Manager
+  # soar_service_accounts = ["serviceAccount:soar-sa@example-prod-secops-0.iam.gserviceaccount.com"]
 }

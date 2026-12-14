@@ -14,30 +14,43 @@
  * limitations under the License.
  */
 
-# ==============================================================================
-# RESOURCE: SECOPS CASE STAGES 
-# ==============================================================================
-resource "restful_resource" "secops_case_stage" {
-  for_each = var.secops_case_stages
+# tfdoc:file:description SecOps SOAR case stages (optional baseline merged with user definitions).
 
-  create_method = "POST"
-  path          = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/caseStageDefinitions"
+locals {
+  default_soar_case_stages = (
+    var.soar_baseline_config.enabled && var.soar_baseline_config.include_case_stages
+    ) ? {
+    triage = {
+      display_name = "Triage"
+      order        = 1
+    }
+    investigation = {
+      display_name = "Investigation"
+      order        = 2
+    }
+    containment = {
+      display_name = "Containment"
+      order        = 3
+    }
+    remediation = {
+      display_name = "Remediation"
+      order        = 4
+    }
+    post_incident_review = {
+      display_name = "Post-Incident Review"
+      order        = 5
+    }
+  } : {}
 
-  read_path = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/caseStageDefinitions/$base(body.name)"
+  effective_case_stages = merge(local.default_soar_case_stages, var.secops_case_stages)
+}
 
-  update_method = "PATCH"
-  update_path   = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/caseStageDefinitions/$base(body.name)?updateMask=displayName,order"
+resource "google_chronicle_case_stage_definition" "default" {
+  for_each = local.effective_case_stages
 
-  delete_method = "DELETE"
-  delete_path   = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/caseStageDefinitions/$base(body.name)"
-
-  force_new_attrs = [
-    "displayName",
-    "order"
-  ]
-
-  body = {
-    displayName = each.value.display_name
-    order       = each.value.order
-  }
+  project      = module.project.project_id
+  location     = var.secops_instance_config.region
+  instance     = var.secops_instance_config.customer_id
+  display_name = each.value.display_name
+  order        = each.value.order
 }

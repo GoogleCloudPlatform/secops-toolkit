@@ -14,31 +14,21 @@
  * limitations under the License.
  */
 
-# ==============================================================================
-# RESOURCE: SECOPS ENVIRONMENTS 
-# ==============================================================================
-resource "restful_resource" "secops_environment" {
+# tfdoc:file:description SecOps SOAR environments.
+
+resource "google_chronicle_environment" "default" {
   for_each = var.secops_envs
 
-  create_method = "POST"
-  path          = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/environments"
-
-  read_path = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/environments/$base(body.name)"
-
-  update_method = "PATCH"
-  update_path   = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/environments/$base(body.name)?updateMask=displayName,description,contact,contactEmails,contactPhone,instanceUri,aliasesJson,retentionDuration"
-
-  delete_method = "DELETE"
-  delete_path   = "/projects/${var.project_id}/locations/${var.secops_instance_config.region}/instances/${var.secops_instance_config.customer_id}/environments/$base(body.name)"
-
-  body = {
-    displayName       = each.value.display_name
-    description       = each.value.description
-    contact           = each.value.contact
-    contactEmails     = each.value.contact_email
-    contactPhone      = each.value.contact_phone
-    retentionDuration = each.value.retention_duration
-    instanceUri       = each.value.instance_uri
-    aliasesJson       = jsonencode(each.value.aliases)
-  }
+  project             = module.project.project_id
+  location            = var.secops_instance_config.region
+  instance            = var.secops_instance_config.customer_id
+  display_name        = each.value.display_name
+  description         = each.value.description
+  contact             = each.value.contact
+  contact_emails      = each.value.contact_email
+  contact_phone       = each.value.contact_phone
+  retention_duration  = each.value.retention_duration
+  instance_uri        = each.value.instance_uri
+  aliases_json        = length(each.value.aliases) > 0 ? jsonencode(each.value.aliases) : null
+  deletion_protection = each.value.deletion_protection
 }

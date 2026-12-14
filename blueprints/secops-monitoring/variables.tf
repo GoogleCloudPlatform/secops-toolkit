@@ -14,28 +14,10 @@
  * limitations under the License.
  */
 
-variable "project_id" {
-  description = "The ID of the project where resources will be deployed."
-  type        = string
-}
-
-variable "monitoring_config" {
-  description = "Configuration for monitoring and alerting."
-  type = object({
-    notification_channels = optional(list(object({
-      display_name = string
-      type         = string
-      labels       = map(string)
-      enabled      = optional(bool, true)
-    })), [])
-  })
-  default = {
-    notification_channels = []
-  }
-}
+# tfdoc:file:description Module variables.
 
 variable "alerting_config" {
-  description = "Configuration for individual alerts"
+  description = "Configuration for individual Cloud Monitoring alert policies."
   type = object({
     secops_ingestion = optional(object({
       enabled               = optional(bool, true)
@@ -49,7 +31,9 @@ variable "alerting_config" {
     forwarder_buffer_usage = optional(object({
       enabled               = optional(bool, true)
       notifications_enabled = optional(bool, false)
-      threshold             = optional(number, 0.01)
+      threshold             = optional(number, 80)
+      input_types           = optional(list(string), [])
+      buffer_types          = optional(list(string), [])
     }), {})
     secops_forwarder_silence = optional(object({
       enabled               = optional(bool, true)
@@ -66,11 +50,12 @@ variable "alerting_config" {
       notifications_enabled = optional(bool, false)
       threshold             = optional(number, 50)
       duration              = optional(string, "3600s")
+      min_raw_logs          = optional(number, 100)
     }), {})
     high_latency = optional(object({
       enabled               = optional(bool, true)
       notifications_enabled = optional(bool, false)
-      threshold             = optional(number, 2000)
+      threshold             = optional(number, 2)
     }), {})
     high_error_rate = optional(object({
       enabled               = optional(bool, true)
@@ -80,7 +65,7 @@ variable "alerting_config" {
     auth_failure = optional(object({
       enabled               = optional(bool, true)
       notifications_enabled = optional(bool, false)
-      threshold             = optional(number, 5.0)
+      threshold             = optional(number, 5)
     }), {})
     secops_ingestion_quota = optional(object({
       enabled               = optional(bool, true)
@@ -88,5 +73,26 @@ variable "alerting_config" {
       yearly_quota_tb       = optional(number, 1)
     }), {})
   })
-  default = {}
+  nullable = false
+  default  = {}
+}
+
+variable "monitoring_config" {
+  description = "Configuration for monitoring dashboard and notification channels."
+  type = object({
+    deploy_dashboard = optional(bool, true)
+    notification_channels = optional(list(object({
+      display_name = string
+      type         = string
+      labels       = map(string)
+      enabled      = optional(bool, true)
+    })), [])
+  })
+  nullable = false
+  default  = {}
+}
+
+variable "project_id" {
+  description = "The ID of the project where resources will be deployed."
+  type        = string
 }

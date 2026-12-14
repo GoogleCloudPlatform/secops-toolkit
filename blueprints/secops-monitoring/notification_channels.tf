@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+# tfdoc:file:description Cloud Monitoring notification channels.
+
 resource "google_monitoring_notification_channel" "channels" {
   for_each = {
     for idx, channel in var.monitoring_config.notification_channels : "${channel.type}_${idx}" => channel

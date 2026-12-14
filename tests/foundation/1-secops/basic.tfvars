@@ -1,4 +1,4 @@
-# Copyright 2025 Google LLC
+# Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,13 +19,68 @@ secops_instance_config = {
   region      = "europe"
 }
 secops_group_principals = {
-  viewers = ["gcp-secops-admins@example.com"]
+  admins  = ["gcp-secops-admins@example.com"]
+  editors = ["gcp-secops-editors@example.com"]
+  viewers = ["gcp-secops-viewers@example.com"]
 }
-secops_iam = {
-  "user:bruzzechesse@google.com" = {
-    roles  = ["roles/chronicle.editor"]
+iam = {
+  "group:secops-detection-engineers@example.com" = {
+    roles = ["SecOpsDetectionEngineer"]
+  }
+  "user:analyst@example.com" = {
+    roles  = ["SecOpsScopedSOCAnalyst"]
     scopes = ["gscope"]
   }
+}
+ingestion_api_config = {
+  enabled = true
+  service_accounts = {
+    default = {
+      name             = "secops-ingestion-api"
+      display_name     = "SecOps Ingestion API"
+      create_key       = true
+      secret_accessors = ["group:gcp-secops-admins@example.com"]
+    }
+  }
+}
+automation_config = {
+  enabled = true
+  pipelines = {
+    detection_as_code = {
+      enabled          = true
+      name             = "secops-dac"
+      display_name     = "SecOps Detection-as-Code"
+      roles            = ["SecOpsDetectionEngineer"]
+      wif_repositories = ["example-org/secops-detections"]
+    }
+    parsers_as_code = {
+      enabled          = true
+      name             = "secops-pac"
+      display_name     = "SecOps Parsers-as-Code"
+      roles            = ["SecOpsOnboardingEngineer"]
+      wif_repositories = ["example-org/secops-parsers"]
+    }
+  }
+  wif_config = {
+    enabled             = true
+    pool_id             = "secops-cicd"
+    provider_id         = "github"
+    provider_template   = "github"
+    attribute_condition = "assertion.repository_owner == 'example-org'"
+  }
+}
+gcs_ingestion_bucket_config = {
+  enabled            = true
+  lifecycle_age_days = 14
+  kms_key_id         = "projects/test-project/locations/europe-west1/keyRings/secops-keyring/cryptoKeys/secops-key"
+  readers            = ["serviceAccount:chronicle-gcs-feed@test-project.iam.gserviceaccount.com"]
+  writers            = ["serviceAccount:exporter@test-project.iam.gserviceaccount.com"]
+}
+factories_config = {
+  rules            = "./data/secops_rules.yaml"
+  rules_defs       = "./data/rules"
+  data_tables      = "./data/secops_data_tables.yaml"
+  data_tables_defs = "./data/data_tables"
 }
 third_party_integration_config = {
   azure_ad = {
@@ -53,18 +108,24 @@ monitoring_config = {
 }
 secops_data_rbac_config = {
   labels = {
-    google = {
-      description = "Google logs"
-      label_id    = "google"
-      udm_query   = "principal.hostname=\"google.com\""
+    corp = {
+      description = "Corporate logs"
+      label_id    = "corp"
+      udm_query   = "principal.hostname=\"corp.example.com\""
     }
   }
   scopes = {
-    google = {
-      description = "Google logs"
+    corp = {
+      description = "Corporate logs scope"
       scope_id    = "gscope"
       allowed_data_access_labels = [{
-        data_access_label = "google"
+        data_access_label = "corp"
+      }]
+      denied_data_access_labels = [{
+        ingestion_label = {
+          ingestion_label_key   = "env"
+          ingestion_label_value = "restricted"
+        }
       }]
     }
   }
@@ -73,5 +134,83 @@ webhook_feeds_config = {
   okta = {
     log_type     = "OKTA"
     display_name = "webhook-okta"
+  }
+}
+soar_baseline_config = {
+  enabled              = true
+  default_environments = ["Default Environment"]
+}
+secops_envs = {
+  prod = {
+    display_name       = "Production"
+    description        = "Primary production environment"
+    contact            = "SOC Lead"
+    contact_email      = "soc@example.com"
+    contact_phone      = "+390200000000"
+    retention_duration = 12
+    aliases            = ["prod-eu"]
+  }
+}
+secops_case_stages = {
+  triage = {
+    display_name = "Triage"
+    order        = 1
+  }
+}
+secops_case_close_definitions = {
+  phishing = {
+    close_reason = "MALICIOUS"
+    root_cause   = "Confirmed Phishing"
+  }
+}
+secops_case_tags = {
+  custom_tag = {
+    display_name    = "Tier1-Alert"
+    comparison_type = "EXACT"
+    match_criteria  = "BY_VENDOR"
+    priority        = 90
+    value           = "Google"
+  }
+}
+secops_soar_networks = {
+  corp_vpc = {
+    display_name = "Corp-VPC"
+    address      = "10.200.0.0/16"
+    environments = ["Default Environment"]
+    priority     = 50
+  }
+}
+secops_custom_logtypes = {
+  INTERNAL_APP_CUSTOM = {
+    log_type_label = "INTERNAL_APP_CUSTOM"
+    display_name   = "Internal Application Logs"
+    product_source = "Internal App Custom"
+  }
+}
+secops_watchlists = {
+  vip_users = {
+    display_name       = "VIP Executives"
+    description        = "High-value accounts with elevated risk score multiplier"
+    multiplying_factor = 1.5
+    pinned             = true
+  }
+}
+secops_custom_lists = {
+  approved_scanner = {
+    category          = "Approved Scanners"
+    entity_identifier = "203.0.113.10"
+    environments      = ["Default Environment"]
+  }
+}
+secops_bigquery_export = {
+  enabled                  = true
+  big_query_export_package = "BIG_QUERY_EXPORT_PACKAGE_ADVANCED"
+  udm_events_settings = {
+    enabled        = true
+    retention_days = 90
+  }
+  rule_detections_settings = {
+    enabled        = true
+    retention_days = 365
   }
 }

@@ -16,13 +16,13 @@
 
 from:
   identities:
-  - user:malachite-data-plane-api@prod.google.com
+    - user:malachite-data-plane-api@prod.google.com
   access_levels:
-  - "*"
+    - "*"
 to:
   operations:
-  - service_name: storage.googleapis.com
-    method_selectors:
-    - "*"
+    - service_name: storage.googleapis.com
+      method_selectors:
+        - "*"
   resources:
-  - $resource_sets:secops_project
+    - $resource_sets:secops_project
