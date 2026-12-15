@@ -20,7 +20,7 @@ Google SecOps runs on Google Cloud and relies on a linked Google Cloud project f
 SecOps Toolkit Foundation enforces least-privilege defaults across both stages:
 
 - **Zero static keys by default**: The `iam.disableServiceAccountKeyCreation` organization policy stays enforced unless you explicitly opt in for legacy key-based integrations such as Google Workspace Domain-Wide Delegation.
-- **Scoped access control**: Stage 1 provisions additive IAM bindings, seven least-privilege custom SecOps roles, [Workforce Identity Federation](https://cloud.google.com/iam/docs/workforce-identity-federation) or Cloud Identity group assignments, and [IAM Conditions](https://cloud.google.com/iam/docs/conditions-overview) for Data RBAC scopes.
+- **Scoped access control**: Stage 1 provisions additive IAM bindings, 14 least-privilege custom SecOps roles (SIEM, composable SOAR personas, Ingestion API, Detection-as-Code, and Response-as-Code), [Workforce Identity Federation](https://cloud.google.com/iam/docs/workforce-identity-federation) or Cloud Identity group assignments, and [IAM Conditions](https://cloud.google.com/iam/docs/conditions-overview) for Data RBAC scopes.
 - **Dry-run-first VPC Service Controls**: Stage 0 deploys VPC Service Controls perimeters in dry-run mode (`enforce = false`) so you can audit violations in Cloud Audit Logs before enforcing the perimeter.
 
 ### Resource factories

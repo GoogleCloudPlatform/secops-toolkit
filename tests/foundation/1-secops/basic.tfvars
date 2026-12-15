@@ -19,16 +19,17 @@ secops_instance_config = {
   region      = "europe"
 }
 secops_group_principals = {
-  admins  = ["gcp-secops-admins@example.com"]
-  editors = ["gcp-secops-editors@example.com"]
-  viewers = ["gcp-secops-viewers@example.com"]
+  admins      = ["gcp-secops-admins@example.com"]
+  editors     = ["gcp-secops-editors@example.com"]
+  viewers     = ["gcp-secops-viewers@example.com"]
+  soar_admins = ["gcp-secops-soar-admins@example.com"]
 }
 iam = {
   "group:secops-detection-engineers@example.com" = {
-    roles = ["SecOpsDetectionEngineer"]
+    roles = ["SecOpsDetectionEngineer", "SecOpsSOARViewer"]
   }
   "user:analyst@example.com" = {
-    roles  = ["SecOpsScopedSOCAnalyst"]
+    roles  = ["SecOpsScopedSOCAnalyst", "SecOpsSOARAnalyst"]
     scopes = ["gscope"]
   }
 }
@@ -50,7 +51,7 @@ automation_config = {
       enabled          = true
       name             = "secops-dac"
       display_name     = "SecOps Detection-as-Code"
-      roles            = ["SecOpsDetectionEngineer"]
+      roles            = ["SecOpsDetectionAsCode", "roles/chronicle.globalDataAccess"]
       wif_repositories = ["example-org/secops-detections"]
     }
     parsers_as_code = {
@@ -59,6 +60,13 @@ automation_config = {
       display_name     = "SecOps Parsers-as-Code"
       roles            = ["SecOpsOnboardingEngineer"]
       wif_repositories = ["example-org/secops-parsers"]
+    }
+    response_as_code = {
+      enabled          = true
+      name             = "secops-rac"
+      display_name     = "SecOps Response-as-Code"
+      roles            = ["SecOpsResponseAsCode"]
+      wif_repositories = ["example-org/secops-response"]
     }
   }
   wif_config = {

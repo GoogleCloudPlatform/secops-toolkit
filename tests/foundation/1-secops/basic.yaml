@@ -303,7 +303,11 @@ values:
   module.automation_sa["detection_as_code"].google_project_iam_member.project_roles["role-0"]:
     condition: []
     project: test-project
-    role: projects/test-project/roles/SecOpsDetectionEngineer
+    role: projects/test-project/roles/SecOpsDetectionAsCode
+  module.automation_sa["detection_as_code"].google_project_iam_member.project_roles["role-1"]:
+    condition: []
+    project: test-project
+    role: roles/chronicle.globalDataAccess
   module.automation_sa["detection_as_code"].google_service_account.service_account[0]:
     account_id: secops-dac
     create_ignore_already_exists: null
@@ -334,6 +338,24 @@ values:
     project: test-project
     timeouts: null
   module.automation_sa["parsers_as_code"].google_service_account_iam_member.bindings["wif-repo-0"]:
+    condition: []
+    role: roles/iam.workloadIdentityUser
+  module.automation_sa["response_as_code"].google_project_iam_member.project_roles["role-0"]:
+    condition: []
+    project: test-project
+    role: projects/test-project/roles/SecOpsResponseAsCode
+  module.automation_sa["response_as_code"].google_service_account.service_account[0]:
+    account_id: secops-rac
+    create_ignore_already_exists: null
+    deletion_policy: DELETE
+    description: Day-2 CI/CD automation service account for response_as_code.
+    disabled: false
+    display_name: SecOps Response-as-Code
+    email: secops-rac@test-project.iam.gserviceaccount.com
+    member: serviceAccount:secops-rac@test-project.iam.gserviceaccount.com
+    project: test-project
+    timeouts: null
+  module.automation_sa["response_as_code"].google_service_account_iam_member.bindings["wif-repo-0"]:
     condition: []
     role: roles/iam.workloadIdentityUser
   module.azure_ad_feeds[0].google_chronicle_feed.feeds["azure-ad"]:
@@ -962,6 +984,79 @@ values:
       log_type: DATA_WRITE
     project: test-project
     service: chronicle.googleapis.com
+  module.project.google_project_iam_custom_role.roles["SecOpsDetectionAsCode"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.curatedRuleSetCategories.get
+    - chronicle.curatedRuleSetCategories.list
+    - chronicle.curatedRuleSetDeployments.batchUpdate
+    - chronicle.curatedRuleSetDeployments.get
+    - chronicle.curatedRuleSetDeployments.list
+    - chronicle.curatedRuleSetDeployments.update
+    - chronicle.curatedRuleSets.get
+    - chronicle.curatedRuleSets.list
+    - chronicle.curatedRules.get
+    - chronicle.curatedRules.list
+    - chronicle.dataAccessLabels.get
+    - chronicle.dataAccessLabels.list
+    - chronicle.dataAccessScopes.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.dataTableOperationErrors.get
+    - chronicle.dataTableRows.asyncBulkAppend
+    - chronicle.dataTableRows.asyncBulkCreate
+    - chronicle.dataTableRows.asyncBulkDelete
+    - chronicle.dataTableRows.asyncBulkReplace
+    - chronicle.dataTableRows.asyncBulkUpdate
+    - chronicle.dataTableRows.bulkCreate
+    - chronicle.dataTableRows.bulkDelete
+    - chronicle.dataTableRows.bulkGet
+    - chronicle.dataTableRows.bulkReplace
+    - chronicle.dataTableRows.bulkUpdate
+    - chronicle.dataTableRows.create
+    - chronicle.dataTableRows.delete
+    - chronicle.dataTableRows.get
+    - chronicle.dataTableRows.list
+    - chronicle.dataTableRows.update
+    - chronicle.dataTables.bulkCreateDataTableAsync
+    - chronicle.dataTables.create
+    - chronicle.dataTables.delete
+    - chronicle.dataTables.get
+    - chronicle.dataTables.list
+    - chronicle.dataTables.update
+    - chronicle.instances.get
+    - chronicle.instances.report
+    - chronicle.operations.cancel
+    - chronicle.operations.get
+    - chronicle.operations.list
+    - chronicle.operations.wait
+    - chronicle.referenceLists.create
+    - chronicle.referenceLists.get
+    - chronicle.referenceLists.list
+    - chronicle.referenceLists.update
+    - chronicle.referenceLists.verifyReferenceList
+    - chronicle.ruleDeployments.get
+    - chronicle.ruleDeployments.list
+    - chronicle.ruleDeployments.update
+    - chronicle.ruleExecutionErrors.list
+    - chronicle.rules.create
+    - chronicle.rules.delete
+    - chronicle.rules.get
+    - chronicle.rules.list
+    - chronicle.rules.listRevisions
+    - chronicle.rules.modifyRules
+    - chronicle.rules.update
+    - chronicle.rules.verifyRuleText
+    - chronicle.tags.create
+    - chronicle.tags.delete
+    - chronicle.tags.get
+    - chronicle.tags.list
+    - chronicle.tags.update
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsDetectionAsCode
+    stage: GA
+    title: Custom role SecOpsDetectionAsCode
   module.project.google_project_iam_custom_role.roles["SecOpsDetectionEngineer"]:
     deletion_policy: DELETE
     description: Terraform-managed.
@@ -969,6 +1064,11 @@ values:
     - chronicle.ais.createFeedback
     - chronicle.ais.translateUdmQuery
     - chronicle.ais.translateYlRule
+    - chronicle.caseAlerts.get
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.cases.get
     - chronicle.conversations.get
     - chronicle.conversations.list
     - chronicle.conversations.update
@@ -1002,10 +1102,14 @@ values:
     - chronicle.dataAccessScopes.list
     - chronicle.dataAccessScopes.permit
     - chronicle.dataTableOperationErrors.get
+    - chronicle.dataTableRows.asyncBulkAppend
     - chronicle.dataTableRows.asyncBulkCreate
+    - chronicle.dataTableRows.asyncBulkDelete
     - chronicle.dataTableRows.asyncBulkReplace
     - chronicle.dataTableRows.asyncBulkUpdate
     - chronicle.dataTableRows.bulkCreate
+    - chronicle.dataTableRows.bulkDelete
+    - chronicle.dataTableRows.bulkGet
     - chronicle.dataTableRows.bulkReplace
     - chronicle.dataTableRows.bulkUpdate
     - chronicle.dataTableRows.create
@@ -1032,6 +1136,8 @@ values:
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
     - chronicle.entities.summarizeFromQuery
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
@@ -1039,7 +1145,13 @@ values:
     - chronicle.events.searchRawLogs
     - chronicle.events.udmSearch
     - chronicle.events.validateQuery
+    - chronicle.featuredContentNativeDashboards.get
+    - chronicle.featuredContentNativeDashboards.install
+    - chronicle.featuredContentNativeDashboards.list
     - chronicle.featuredContentRules.list
+    - chronicle.featuredContentSearchQueries.get
+    - chronicle.featuredContentSearchQueries.install
+    - chronicle.featuredContentSearchQueries.list
     - chronicle.findingsGraphs.exploreNode
     - chronicle.findingsGraphs.initializeGraph
     - chronicle.findingsRefinementDeployments.get
@@ -1058,8 +1170,8 @@ values:
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
     - chronicle.instances.verifyNonce
-    - chronicle.iocMatches.get
-    - chronicle.iocMatches.list
+    - chronicle.integrationActions.get
+    - chronicle.integrations.get
     - chronicle.iocState.get
     - chronicle.iocState.update
     - chronicle.iocs.batchGet
@@ -1101,9 +1213,15 @@ values:
     - chronicle.legacies.legacySearchUserEvents
     - chronicle.legacies.legacyStreamDetectionAlerts
     - chronicle.legacies.legacyTestRuleStreaming
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarUsers.get
     - chronicle.messages.get
     - chronicle.messages.list
     - chronicle.messages.update
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
     - chronicle.nativeDashboards.create
     - chronicle.nativeDashboards.delete
     - chronicle.nativeDashboards.duplicate
@@ -1137,15 +1255,24 @@ values:
     - chronicle.rules.get
     - chronicle.rules.list
     - chronicle.rules.listRevisions
+    - chronicle.rules.modifyRules
     - chronicle.rules.update
     - chronicle.rules.verifyRuleText
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
+    - chronicle.socRoles.get
+    - chronicle.tags.create
+    - chronicle.tags.delete
+    - chronicle.tags.get
+    - chronicle.tags.list
+    - chronicle.tags.update
     - chronicle.threatCollections.fetchIocMatchMetadata
-    - chronicle.threatCollections.fetchRuleMetadata
     - chronicle.threatCollections.get
     - chronicle.threatCollections.list
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
     - chronicle.watchlists.create
     - chronicle.watchlists.delete
     - chronicle.watchlists.get
@@ -1209,6 +1336,8 @@ values:
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
     - chronicle.entities.summarizeFromQuery
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
@@ -1249,6 +1378,8 @@ values:
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
     - chronicle.instances.verifyNonce
+    - chronicle.integrationActions.get
+    - chronicle.integrations.get
     - chronicle.legacies.legacyFetchUdmSearchCsv
     - chronicle.legacies.legacyFetchUdmSearchView
     - chronicle.legacies.legacyFindAssetEvents
@@ -1263,6 +1394,8 @@ values:
     - chronicle.legacies.legacySearchIoCInsights
     - chronicle.legacies.legacySearchRawLogs
     - chronicle.legacies.legacySearchUserEvents
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarUsers.get
     - chronicle.logTypeSchemas.list
     - chronicle.logTypeSettings.get
     - chronicle.logTypeSettings.list
@@ -1270,12 +1403,16 @@ values:
     - chronicle.logTypes.create
     - chronicle.logTypes.get
     - chronicle.logTypes.list
+    - chronicle.logTypes.search
     - chronicle.logTypes.update
     - chronicle.logs.get
     - chronicle.logs.list
     - chronicle.messages.get
     - chronicle.messages.list
     - chronicle.messages.update
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
     - chronicle.nativeDashboards.create
     - chronicle.nativeDashboards.delete
     - chronicle.nativeDashboards.duplicate
@@ -1313,6 +1450,9 @@ values:
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
+    - chronicle.socRoles.get
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
     - chronicle.validationErrors.list
     - chronicle.validationReports.get
     - chronicle.watchlists.get
@@ -1322,6 +1462,677 @@ values:
     role_id: SecOpsOnboardingEngineer
     stage: GA
     title: Custom role SecOpsOnboardingEngineer
+  module.project.google_project_iam_custom_role.roles["SecOpsResponseAsCode"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.caseTagDefinitions.get
+    - chronicle.emailTemplates.get
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
+    - chronicle.integrationActions.get
+    - chronicle.integrationInstances.get
+    - chronicle.integrations.get
+    - chronicle.legacyPlaybooks.delete
+    - chronicle.legacyPlaybooks.export
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacyPlaybooks.import
+    - chronicle.legacyPlaybooks.update
+    - chronicle.legacySoarSettings.get
+    - chronicle.legacySoarSettings.update
+    - chronicle.soarNetworks.get
+    - chronicle.socRoles.get
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsResponseAsCode
+    stage: GA
+    title: Custom role SecOpsResponseAsCode
+  module.project.google_project_iam_custom_role.roles["SecOpsSOARAnalyst"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.agenticCaseReportTemplates.get
+    - chronicle.agenticCaseReports.get
+    - chronicle.agenticCaseReports.publish
+    - chronicle.agenticCaseReports.update
+    - chronicle.announcements.get
+    - chronicle.attachments.delete
+    - chronicle.attachments.get
+    - chronicle.attachments.update
+    - chronicle.caseAlerts.get
+    - chronicle.caseAlerts.metadataUpdate
+    - chronicle.caseAlerts.move
+    - chronicle.caseAlerts.removeTag
+    - chronicle.caseAlerts.updateSla
+    - chronicle.caseAlerts.updateTag
+    - chronicle.caseCloseDefinitions.get
+    - chronicle.caseComments.delete
+    - chronicle.caseComments.get
+    - chronicle.caseComments.update
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.caseQueueFilters.delete
+    - chronicle.caseQueueFilters.get
+    - chronicle.caseQueueFilters.update
+    - chronicle.caseStageDefinitions.get
+    - chronicle.caseTagDefinitions.get
+    - chronicle.caseWallRecords.get
+    - chronicle.caseWallRecords.update
+    - chronicle.cases.close
+    - chronicle.cases.countPriorities
+    - chronicle.cases.generateReport
+    - chronicle.cases.get
+    - chronicle.cases.removeTag
+    - chronicle.cases.reopen
+    - chronicle.cases.update
+    - chronicle.cases.updateTag
+    - chronicle.chatMessageAttachments.get
+    - chronicle.chatMessages.create
+    - chronicle.chatMessages.get
+    - chronicle.chatMessages.pin
+    - chronicle.connectorEvents.get
+    - chronicle.contextProperties.delete
+    - chronicle.contextProperties.get
+    - chronicle.contextProperties.update
+    - chronicle.customFieldValues.get
+    - chronicle.customFieldValues.update
+    - chronicle.customFields.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.emailTemplates.get
+    - chronicle.enrichmentAgent.execute
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
+    - chronicle.formDynamicParameters.get
+    - chronicle.instances.generateSoarChatMessage
+    - chronicle.instances.get
+    - chronicle.integrationActions.get
+    - chronicle.integrationInstances.get
+    - chronicle.integrationLogicalOperatorRevisions.get
+    - chronicle.integrationLogicalOperators.get
+    - chronicle.integrations.get
+    - chronicle.involvedEntities.get
+    - chronicle.involvedEntities.update
+    - chronicle.legacies.legacyGetAlert
+    - chronicle.legacyCaseFederationPlatforms.get
+    - chronicle.legacyCases.createManual
+    - chronicle.legacyCases.get
+    - chronicle.legacyCases.ingest
+    - chronicle.legacyCases.runManualAction
+    - chronicle.legacyFederatedCases.batchPatchFederatedCases
+    - chronicle.legacyFederatedCases.fetchCasesToSync
+    - chronicle.legacyFederatedCases.get
+    - chronicle.legacyPlaybooks.export
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacyPlaybooks.update
+    - chronicle.legacySearches.searchCases
+    - chronicle.legacySearches.searchEntities
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarDashboards.get
+    - chronicle.legacySoarDashboards.update
+    - chronicle.legacySoarReports.get
+    - chronicle.legacySoarSettings.get
+    - chronicle.legacySoarUsers.get
+    - chronicle.legacySystemMetadata.placeholders
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.propertySchemaDefinitions.delete
+    - chronicle.propertySchemaDefinitions.get
+    - chronicle.propertySchemaDefinitions.update
+    - chronicle.requestTemplates.get
+    - chronicle.shareConfigs.update
+    - chronicle.soarNetworks.get
+    - chronicle.socRoles.get
+    - chronicle.tasks.delete
+    - chronicle.tasks.get
+    - chronicle.tasks.update
+    - chronicle.uniqueEntities.get
+    - chronicle.uniqueEntities.update
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
+    - chronicle.workdeskContacts.delete
+    - chronicle.workdeskContacts.get
+    - chronicle.workdeskContacts.update
+    - chronicle.workdeskLinks.delete
+    - chronicle.workdeskLinks.get
+    - chronicle.workdeskLinks.update
+    - chronicle.workdeskNotes.delete
+    - chronicle.workdeskNotes.get
+    - chronicle.workdeskNotes.update
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsSOARAnalyst
+    stage: GA
+    title: Custom role SecOpsSOARAnalyst
+  module.project.google_project_iam_custom_role.roles["SecOpsSOARDeveloper"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.caseAlerts.get
+    - chronicle.caseCloseDefinitions.get
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.caseQueueFilters.delete
+    - chronicle.caseQueueFilters.get
+    - chronicle.caseQueueFilters.update
+    - chronicle.caseStageDefinitions.get
+    - chronicle.caseTagDefinitions.get
+    - chronicle.cases.countPriorities
+    - chronicle.cases.generateReport
+    - chronicle.cases.get
+    - chronicle.connectorEvents.get
+    - chronicle.connectorInstanceLogs.get
+    - chronicle.connectorInstances.delete
+    - chronicle.connectorInstances.get
+    - chronicle.connectorInstances.update
+    - chronicle.connectorRevisions.delete
+    - chronicle.connectorRevisions.get
+    - chronicle.connectorRevisions.update
+    - chronicle.connectors.delete
+    - chronicle.connectors.get
+    - chronicle.connectors.update
+    - chronicle.contentPacks.create
+    - chronicle.contentPacks.delete
+    - chronicle.contentPacks.export
+    - chronicle.contentPacks.get
+    - chronicle.contentPacks.install
+    - chronicle.contextProperties.get
+    - chronicle.customFieldValues.get
+    - chronicle.customFields.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.emailTemplates.get
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
+    - chronicle.featuredContentPlaybooks.get
+    - chronicle.featuredContentPlaybooks.install
+    - chronicle.featuredContentPlaybooks.list
+    - chronicle.formDynamicParameters.get
+    - chronicle.instances.get
+    - chronicle.integrationActionRevisions.delete
+    - chronicle.integrationActionRevisions.get
+    - chronicle.integrationActionRevisions.update
+    - chronicle.integrationActions.delete
+    - chronicle.integrationActions.get
+    - chronicle.integrationActions.run
+    - chronicle.integrationActions.update
+    - chronicle.integrationInstances.delete
+    - chronicle.integrationInstances.get
+    - chronicle.integrationInstances.update
+    - chronicle.integrationLogicalOperatorRevisions.delete
+    - chronicle.integrationLogicalOperatorRevisions.get
+    - chronicle.integrationLogicalOperatorRevisions.update
+    - chronicle.integrationLogicalOperators.delete
+    - chronicle.integrationLogicalOperators.execute
+    - chronicle.integrationLogicalOperators.get
+    - chronicle.integrationLogicalOperators.update
+    - chronicle.integrations.delete
+    - chronicle.integrations.get
+    - chronicle.integrations.update
+    - chronicle.involvedEntities.get
+    - chronicle.jobInstanceLogs.get
+    - chronicle.jobInstances.delete
+    - chronicle.jobInstances.get
+    - chronicle.jobInstances.run
+    - chronicle.jobInstances.update
+    - chronicle.jobRevisions.delete
+    - chronicle.jobRevisions.get
+    - chronicle.jobRevisions.update
+    - chronicle.jobs.delete
+    - chronicle.jobs.get
+    - chronicle.jobs.update
+    - chronicle.legacyCaseFederationPlatforms.get
+    - chronicle.legacyCases.createSimulated
+    - chronicle.legacyCases.deleteSimulated
+    - chronicle.legacyCases.exportJson
+    - chronicle.legacyCases.get
+    - chronicle.legacyCases.getSimulated
+    - chronicle.legacyCases.importJson
+    - chronicle.legacyCases.ingest
+    - chronicle.legacyCases.ingestAlertTestCase
+    - chronicle.legacyCases.simulate
+    - chronicle.legacyFederatedCases.fetchCasesToSync
+    - chronicle.legacyFederatedCases.get
+    - chronicle.legacyPlaybooks.delete
+    - chronicle.legacyPlaybooks.export
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacyPlaybooks.import
+    - chronicle.legacyPlaybooks.update
+    - chronicle.legacyPublisher.get
+    - chronicle.legacyPublisher.update
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarDashboards.get
+    - chronicle.legacySoarSettings.get
+    - chronicle.legacySoarSettings.update
+    - chronicle.legacySoarUsers.get
+    - chronicle.legacySystemMetadata.placeholders
+    - chronicle.managerRevisions.delete
+    - chronicle.managerRevisions.get
+    - chronicle.managerRevisions.update
+    - chronicle.managers.delete
+    - chronicle.managers.get
+    - chronicle.managers.update
+    - chronicle.mappingRules.delete
+    - chronicle.mappingRules.get
+    - chronicle.mappingRules.update
+    - chronicle.marketplaceIntegrations.get
+    - chronicle.marketplaceIntegrations.install
+    - chronicle.marketplaceIntegrations.uninstall
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
+    - chronicle.ontologyRecords.get
+    - chronicle.ontologyRecords.update
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.propertySchemaDefinitions.get
+    - chronicle.remoteAgents.delete
+    - chronicle.remoteAgents.get
+    - chronicle.remoteAgents.update
+    - chronicle.soarNetworks.get
+    - chronicle.socRoles.get
+    - chronicle.tasks.get
+    - chronicle.transformerDefinitions.create
+    - chronicle.transformerDefinitions.delete
+    - chronicle.transformerDefinitions.execute
+    - chronicle.transformerDefinitions.get
+    - chronicle.transformerDefinitions.list
+    - chronicle.transformerDefinitions.update
+    - chronicle.transformerRevisions.delete
+    - chronicle.transformerRevisions.get
+    - chronicle.transformerRevisions.update
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
+    - chronicle.visualFamilies.delete
+    - chronicle.visualFamilies.get
+    - chronicle.visualFamilies.update
+    - chronicle.webhooks.delete
+    - chronicle.webhooks.get
+    - chronicle.webhooks.update
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsSOARDeveloper
+    stage: GA
+    title: Custom role SecOpsSOARDeveloper
+  module.project.google_project_iam_custom_role.roles["SecOpsSOAREngineer"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.agenticCaseReports.get
+    - chronicle.attachments.delete
+    - chronicle.attachments.get
+    - chronicle.attachments.update
+    - chronicle.caseAlerts.get
+    - chronicle.caseCloseDefinitions.get
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.caseQueueFilters.delete
+    - chronicle.caseQueueFilters.get
+    - chronicle.caseQueueFilters.update
+    - chronicle.caseStageDefinitions.get
+    - chronicle.caseTagDefinitions.get
+    - chronicle.cases.countPriorities
+    - chronicle.cases.generateReport
+    - chronicle.cases.get
+    - chronicle.connectorEvents.get
+    - chronicle.connectorInstanceLogs.get
+    - chronicle.connectorInstances.delete
+    - chronicle.connectorInstances.get
+    - chronicle.connectorInstances.update
+    - chronicle.contentPacks.create
+    - chronicle.contentPacks.delete
+    - chronicle.contentPacks.export
+    - chronicle.contentPacks.get
+    - chronicle.contentPacks.install
+    - chronicle.contextProperties.get
+    - chronicle.customFieldValues.get
+    - chronicle.customFields.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.emailTemplates.get
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
+    - chronicle.featuredContentPlaybooks.get
+    - chronicle.featuredContentPlaybooks.install
+    - chronicle.featuredContentPlaybooks.list
+    - chronicle.formDynamicParameters.get
+    - chronicle.instances.get
+    - chronicle.integrationActions.get
+    - chronicle.integrationInstances.delete
+    - chronicle.integrationInstances.get
+    - chronicle.integrationInstances.update
+    - chronicle.integrationLogicalOperatorRevisions.get
+    - chronicle.integrationLogicalOperators.get
+    - chronicle.integrations.get
+    - chronicle.involvedEntities.get
+    - chronicle.jobInstanceLogs.get
+    - chronicle.jobInstances.delete
+    - chronicle.jobInstances.get
+    - chronicle.jobInstances.run
+    - chronicle.jobInstances.update
+    - chronicle.jobs.get
+    - chronicle.legacies.legacyGetAlert
+    - chronicle.legacyCaseFederationPlatforms.get
+    - chronicle.legacyCases.createSimulated
+    - chronicle.legacyCases.deleteSimulated
+    - chronicle.legacyCases.exportJson
+    - chronicle.legacyCases.get
+    - chronicle.legacyCases.getSimulated
+    - chronicle.legacyCases.importJson
+    - chronicle.legacyCases.ingest
+    - chronicle.legacyCases.ingestAlertTestCase
+    - chronicle.legacyCases.runManualAction
+    - chronicle.legacyCases.simulate
+    - chronicle.legacyFederatedCases.fetchCasesToSync
+    - chronicle.legacyFederatedCases.get
+    - chronicle.legacyPlaybooks.delete
+    - chronicle.legacyPlaybooks.export
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacyPlaybooks.import
+    - chronicle.legacyPlaybooks.update
+    - chronicle.legacyPublisher.get
+    - chronicle.legacyPublisher.update
+    - chronicle.legacySearches.searchCases
+    - chronicle.legacySearches.searchEntities
+    - chronicle.legacySoarAdvancedReports.delete
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarAdvancedReports.share
+    - chronicle.legacySoarAdvancedReports.update
+    - chronicle.legacySoarDashboards.delete
+    - chronicle.legacySoarDashboards.get
+    - chronicle.legacySoarDashboards.update
+    - chronicle.legacySoarReports.delete
+    - chronicle.legacySoarReports.get
+    - chronicle.legacySoarReports.update
+    - chronicle.legacySoarSettings.get
+    - chronicle.legacySoarSettings.update
+    - chronicle.legacySoarUsers.get
+    - chronicle.legacySystemMetadata.placeholders
+    - chronicle.mappingRules.delete
+    - chronicle.mappingRules.get
+    - chronicle.mappingRules.update
+    - chronicle.marketplaceIntegrations.get
+    - chronicle.marketplaceIntegrations.install
+    - chronicle.marketplaceIntegrations.uninstall
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
+    - chronicle.ontologyRecords.get
+    - chronicle.ontologyRecords.update
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.propertySchemaDefinitions.get
+    - chronicle.remoteAgents.delete
+    - chronicle.remoteAgents.get
+    - chronicle.remoteAgents.update
+    - chronicle.requestTemplates.get
+    - chronicle.soarNetworks.get
+    - chronicle.socRoles.get
+    - chronicle.tasks.delete
+    - chronicle.tasks.get
+    - chronicle.tasks.update
+    - chronicle.uniqueEntities.get
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
+    - chronicle.views.update
+    - chronicle.visualFamilies.delete
+    - chronicle.visualFamilies.get
+    - chronicle.visualFamilies.update
+    - chronicle.webhooks.delete
+    - chronicle.webhooks.get
+    - chronicle.webhooks.update
+    - chronicle.workdeskContacts.delete
+    - chronicle.workdeskContacts.get
+    - chronicle.workdeskContacts.update
+    - chronicle.workdeskLinks.delete
+    - chronicle.workdeskLinks.get
+    - chronicle.workdeskLinks.update
+    - chronicle.workdeskNotes.delete
+    - chronicle.workdeskNotes.get
+    - chronicle.workdeskNotes.update
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsSOAREngineer
+    stage: GA
+    title: Custom role SecOpsSOAREngineer
+  module.project.google_project_iam_custom_role.roles["SecOpsSOARManager"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.agenticCaseReportTemplates.delete
+    - chronicle.agenticCaseReportTemplates.get
+    - chronicle.agenticCaseReportTemplates.update
+    - chronicle.agenticCaseReports.delete
+    - chronicle.agenticCaseReports.get
+    - chronicle.agenticCaseReports.publish
+    - chronicle.agenticCaseReports.update
+    - chronicle.alertGroupingRules.get
+    - chronicle.announcements.delete
+    - chronicle.announcements.get
+    - chronicle.announcements.update
+    - chronicle.attachments.delete
+    - chronicle.attachments.get
+    - chronicle.attachments.update
+    - chronicle.calculatedFieldDefinitions.get
+    - chronicle.caseAlerts.get
+    - chronicle.caseAlerts.metadataUpdate
+    - chronicle.caseAlerts.move
+    - chronicle.caseAlerts.removeTag
+    - chronicle.caseAlerts.updateSla
+    - chronicle.caseAlerts.updateTag
+    - chronicle.caseCloseDefinitions.get
+    - chronicle.caseComments.delete
+    - chronicle.caseComments.get
+    - chronicle.caseComments.update
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.caseQueueFilters.delete
+    - chronicle.caseQueueFilters.get
+    - chronicle.caseQueueFilters.update
+    - chronicle.caseStageDefinitions.get
+    - chronicle.caseTagDefinitions.get
+    - chronicle.caseWallRecords.get
+    - chronicle.caseWallRecords.update
+    - chronicle.cases.close
+    - chronicle.cases.countPriorities
+    - chronicle.cases.generateReport
+    - chronicle.cases.get
+    - chronicle.cases.removeTag
+    - chronicle.cases.reopen
+    - chronicle.cases.update
+    - chronicle.cases.updateTag
+    - chronicle.chatMessageAttachments.get
+    - chronicle.chatMessages.create
+    - chronicle.chatMessages.get
+    - chronicle.chatMessages.pin
+    - chronicle.connectorEvents.get
+    - chronicle.contextProperties.delete
+    - chronicle.contextProperties.get
+    - chronicle.contextProperties.update
+    - chronicle.customFieldValues.get
+    - chronicle.customFieldValues.update
+    - chronicle.customFields.get
+    - chronicle.customLists.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.emailTemplates.get
+    - chronicle.enrichmentAgent.execute
+    - chronicle.enrichmentAgent.get
+    - chronicle.entitiesBlocklists.get
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
+    - chronicle.formDynamicParameters.get
+    - chronicle.instances.generateSoarChatMessage
+    - chronicle.instances.get
+    - chronicle.integrationActions.get
+    - chronicle.integrationInstances.get
+    - chronicle.integrationLogicalOperatorRevisions.get
+    - chronicle.integrationLogicalOperators.get
+    - chronicle.integrations.get
+    - chronicle.involvedEntities.get
+    - chronicle.involvedEntities.update
+    - chronicle.legacies.legacyGetAlert
+    - chronicle.legacyCaseFederationPlatforms.get
+    - chronicle.legacyCases.createManual
+    - chronicle.legacyCases.get
+    - chronicle.legacyCases.ingest
+    - chronicle.legacyCases.runManualAction
+    - chronicle.legacyConfiguration.getMaximumAlertsGroupingConfiguration
+    - chronicle.legacyFederatedCases.batchPatchFederatedCases
+    - chronicle.legacyFederatedCases.fetchCasesToSync
+    - chronicle.legacyFederatedCases.get
+    - chronicle.legacyPlaybooks.export
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacyPlaybooks.update
+    - chronicle.legacyPublisher.get
+    - chronicle.legacySdk.get
+    - chronicle.legacySearches.searchCases
+    - chronicle.legacySearches.searchEntities
+    - chronicle.legacySoarAdvancedReports.delete
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarAdvancedReports.share
+    - chronicle.legacySoarAdvancedReports.update
+    - chronicle.legacySoarAudits.legacySoarAudit
+    - chronicle.legacySoarDashboards.delete
+    - chronicle.legacySoarDashboards.get
+    - chronicle.legacySoarDashboards.update
+    - chronicle.legacySoarIdpMappingGroups.get
+    - chronicle.legacySoarPermissionGroups.get
+    - chronicle.legacySoarReports.delete
+    - chronicle.legacySoarReports.get
+    - chronicle.legacySoarReports.update
+    - chronicle.legacySoarSettings.get
+    - chronicle.legacySoarUsers.get
+    - chronicle.legacySystem.getLicenseStatus
+    - chronicle.legacySystem.getMaximumDataRetentionValue
+    - chronicle.legacySystem.getSystemVersion
+    - chronicle.legacySystemMetadata.get
+    - chronicle.legacySystemMetadata.placeholders
+    - chronicle.moduleSettings.get
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
+    - chronicle.notificationSettings.get
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.propertySchemaDefinitions.delete
+    - chronicle.propertySchemaDefinitions.get
+    - chronicle.propertySchemaDefinitions.update
+    - chronicle.remoteAgents.get
+    - chronicle.requestTemplates.get
+    - chronicle.shareConfigs.update
+    - chronicle.slaDefinitions.get
+    - chronicle.soarDomains.get
+    - chronicle.soarNetworks.get
+    - chronicle.socRoles.get
+    - chronicle.systemNotifications.get
+    - chronicle.tasks.delete
+    - chronicle.tasks.get
+    - chronicle.tasks.update
+    - chronicle.uniqueEntities.get
+    - chronicle.uniqueEntities.update
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
+    - chronicle.visualFamilies.get
+    - chronicle.workdeskContacts.delete
+    - chronicle.workdeskContacts.get
+    - chronicle.workdeskContacts.update
+    - chronicle.workdeskLinks.delete
+    - chronicle.workdeskLinks.get
+    - chronicle.workdeskLinks.update
+    - chronicle.workdeskNotes.delete
+    - chronicle.workdeskNotes.get
+    - chronicle.workdeskNotes.update
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsSOARManager
+    stage: GA
+    title: Custom role SecOpsSOARManager
+  module.project.google_project_iam_custom_role.roles["SecOpsSOARViewer"]:
+    deletion_policy: DELETE
+    description: Terraform-managed.
+    permissions:
+    - chronicle.agenticCaseReportTemplates.get
+    - chronicle.agenticCaseReports.get
+    - chronicle.announcements.get
+    - chronicle.caseAlerts.get
+    - chronicle.caseCloseDefinitions.get
+    - chronicle.caseComments.get
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.caseQueueFilters.delete
+    - chronicle.caseQueueFilters.get
+    - chronicle.caseQueueFilters.update
+    - chronicle.caseStageDefinitions.get
+    - chronicle.caseTagDefinitions.get
+    - chronicle.caseWallRecords.get
+    - chronicle.cases.countPriorities
+    - chronicle.cases.generateReport
+    - chronicle.cases.get
+    - chronicle.connectorEvents.get
+    - chronicle.contentPacks.export
+    - chronicle.contentPacks.get
+    - chronicle.contextProperties.get
+    - chronicle.customFieldValues.get
+    - chronicle.customFields.get
+    - chronicle.dataAccessScopes.list
+    - chronicle.emailTemplates.get
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
+    - chronicle.featuredContentPlaybooks.get
+    - chronicle.featuredContentPlaybooks.list
+    - chronicle.formDynamicParameters.get
+    - chronicle.instances.get
+    - chronicle.integrationActions.get
+    - chronicle.integrationInstances.get
+    - chronicle.integrationLogicalOperatorRevisions.get
+    - chronicle.integrationLogicalOperators.get
+    - chronicle.integrations.get
+    - chronicle.involvedEntities.get
+    - chronicle.legacies.legacyGetAlert
+    - chronicle.legacyCaseFederationPlatforms.get
+    - chronicle.legacyCases.get
+    - chronicle.legacyFederatedCases.fetchCasesToSync
+    - chronicle.legacyFederatedCases.get
+    - chronicle.legacyPlaybooks.export
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacySearches.searchCases
+    - chronicle.legacySearches.searchEntities
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarDashboards.get
+    - chronicle.legacySoarDashboards.update
+    - chronicle.legacySoarReports.get
+    - chronicle.legacySoarSettings.get
+    - chronicle.legacySoarUsers.get
+    - chronicle.legacySystemMetadata.placeholders
+    - chronicle.marketplaceIntegrations.get
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
+    - chronicle.preferenceSets.get
+    - chronicle.preferenceSets.update
+    - chronicle.propertySchemaDefinitions.get
+    - chronicle.requestTemplates.get
+    - chronicle.soarNetworks.get
+    - chronicle.socRoles.get
+    - chronicle.tasks.get
+    - chronicle.uniqueEntities.get
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
+    - resourcemanager.projects.get
+    project: test-project
+    role_id: SecOpsSOARViewer
+    stage: GA
+    title: Custom role SecOpsSOARViewer
   module.project.google_project_iam_custom_role.roles["SecOpsSOCAnalyst"]:
     deletion_policy: DELETE
     description: Terraform-managed.
@@ -1329,6 +2140,11 @@ values:
     - chronicle.ais.createFeedback
     - chronicle.ais.translateUdmQuery
     - chronicle.ais.translateYlRule
+    - chronicle.caseAlerts.get
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.cases.get
     - chronicle.conversations.get
     - chronicle.conversations.list
     - chronicle.conversations.update
@@ -1370,6 +2186,8 @@ values:
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
     - chronicle.entities.summarizeFromQuery
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
@@ -1392,8 +2210,8 @@ values:
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
     - chronicle.instances.verifyNonce
-    - chronicle.iocMatches.get
-    - chronicle.iocMatches.list
+    - chronicle.integrationActions.get
+    - chronicle.integrations.get
     - chronicle.iocState.get
     - chronicle.iocs.batchGet
     - chronicle.iocs.findFirstAndLastSeen
@@ -1432,9 +2250,15 @@ values:
     - chronicle.legacies.legacySearchRulesAlerts
     - chronicle.legacies.legacySearchUserEvents
     - chronicle.legacies.legacyStreamDetectionAlerts
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarUsers.get
     - chronicle.messages.get
     - chronicle.messages.list
     - chronicle.messages.update
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
     - chronicle.nativeDashboards.duplicate
     - chronicle.nativeDashboards.get
     - chronicle.nativeDashboards.list
@@ -1459,10 +2283,13 @@ values:
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
+    - chronicle.socRoles.get
     - chronicle.threatCollections.fetchIocMatchMetadata
-    - chronicle.threatCollections.fetchRuleMetadata
     - chronicle.threatCollections.get
     - chronicle.threatCollections.list
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
     - chronicle.watchlists.get
     - chronicle.watchlists.list
     - resourcemanager.projects.get
@@ -1477,6 +2304,11 @@ values:
     - chronicle.ais.createFeedback
     - chronicle.ais.translateUdmQuery
     - chronicle.ais.translateYlRule
+    - chronicle.caseAlerts.get
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.cases.get
     - chronicle.conversations.get
     - chronicle.conversations.list
     - chronicle.conversations.update
@@ -1510,10 +2342,14 @@ values:
     - chronicle.dataAccessScopes.list
     - chronicle.dataAccessScopes.permit
     - chronicle.dataTableOperationErrors.get
+    - chronicle.dataTableRows.asyncBulkAppend
     - chronicle.dataTableRows.asyncBulkCreate
+    - chronicle.dataTableRows.asyncBulkDelete
     - chronicle.dataTableRows.asyncBulkReplace
     - chronicle.dataTableRows.asyncBulkUpdate
     - chronicle.dataTableRows.bulkCreate
+    - chronicle.dataTableRows.bulkDelete
+    - chronicle.dataTableRows.bulkGet
     - chronicle.dataTableRows.bulkReplace
     - chronicle.dataTableRows.bulkUpdate
     - chronicle.dataTableRows.create
@@ -1540,6 +2376,8 @@ values:
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
     - chronicle.entities.summarizeFromQuery
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
@@ -1547,7 +2385,13 @@ values:
     - chronicle.events.searchRawLogs
     - chronicle.events.udmSearch
     - chronicle.events.validateQuery
+    - chronicle.featuredContentNativeDashboards.get
+    - chronicle.featuredContentNativeDashboards.install
+    - chronicle.featuredContentNativeDashboards.list
     - chronicle.featuredContentRules.list
+    - chronicle.featuredContentSearchQueries.get
+    - chronicle.featuredContentSearchQueries.install
+    - chronicle.featuredContentSearchQueries.list
     - chronicle.findingsGraphs.exploreNode
     - chronicle.findingsGraphs.initializeGraph
     - chronicle.findingsRefinementDeployments.get
@@ -1565,8 +2409,8 @@ values:
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
     - chronicle.instances.verifyNonce
-    - chronicle.iocMatches.get
-    - chronicle.iocMatches.list
+    - chronicle.integrationActions.get
+    - chronicle.integrations.get
     - chronicle.iocState.get
     - chronicle.iocState.update
     - chronicle.iocs.batchGet
@@ -1608,9 +2452,15 @@ values:
     - chronicle.legacies.legacySearchUserEvents
     - chronicle.legacies.legacyStreamDetectionAlerts
     - chronicle.legacies.legacyTestRuleStreaming
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarUsers.get
     - chronicle.messages.get
     - chronicle.messages.list
     - chronicle.messages.update
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
     - chronicle.nativeDashboards.create
     - chronicle.nativeDashboards.delete
     - chronicle.nativeDashboards.duplicate
@@ -1644,15 +2494,24 @@ values:
     - chronicle.rules.get
     - chronicle.rules.list
     - chronicle.rules.listRevisions
+    - chronicle.rules.modifyRules
     - chronicle.rules.update
     - chronicle.rules.verifyRuleText
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
+    - chronicle.socRoles.get
+    - chronicle.tags.create
+    - chronicle.tags.delete
+    - chronicle.tags.get
+    - chronicle.tags.list
+    - chronicle.tags.update
     - chronicle.threatCollections.fetchIocMatchMetadata
-    - chronicle.threatCollections.fetchRuleMetadata
     - chronicle.threatCollections.get
     - chronicle.threatCollections.list
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
     - chronicle.watchlists.create
     - chronicle.watchlists.delete
     - chronicle.watchlists.get
@@ -1705,6 +2564,8 @@ values:
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
     - chronicle.entities.summarizeFromQuery
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
@@ -1744,6 +2605,8 @@ values:
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
     - chronicle.instances.verifyNonce
+    - chronicle.integrationActions.get
+    - chronicle.integrations.get
     - chronicle.legacies.legacyFetchUdmSearchCsv
     - chronicle.legacies.legacyFetchUdmSearchView
     - chronicle.legacies.legacyFindAssetEvents
@@ -1758,6 +2621,8 @@ values:
     - chronicle.legacies.legacySearchIoCInsights
     - chronicle.legacies.legacySearchRawLogs
     - chronicle.legacies.legacySearchUserEvents
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarUsers.get
     - chronicle.logTypeSchemas.list
     - chronicle.logTypeSettings.get
     - chronicle.logTypeSettings.list
@@ -1765,12 +2630,16 @@ values:
     - chronicle.logTypes.create
     - chronicle.logTypes.get
     - chronicle.logTypes.list
+    - chronicle.logTypes.search
     - chronicle.logTypes.update
     - chronicle.logs.get
     - chronicle.logs.list
     - chronicle.messages.get
     - chronicle.messages.list
     - chronicle.messages.update
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
     - chronicle.nativeDashboards.create
     - chronicle.nativeDashboards.delete
     - chronicle.nativeDashboards.duplicate
@@ -1808,6 +2677,9 @@ values:
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
+    - chronicle.socRoles.get
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
     - chronicle.validationErrors.list
     - chronicle.validationReports.get
     - chronicle.watchlists.get
@@ -1824,6 +2696,11 @@ values:
     - chronicle.ais.createFeedback
     - chronicle.ais.translateUdmQuery
     - chronicle.ais.translateYlRule
+    - chronicle.caseAlerts.get
+    - chronicle.caseDetections.get
+    - chronicle.caseEvents.get
+    - chronicle.caseEvidenceDatas.get
+    - chronicle.cases.get
     - chronicle.conversations.get
     - chronicle.conversations.list
     - chronicle.conversations.update
@@ -1865,6 +2742,8 @@ values:
     - chronicle.entities.searchEntities
     - chronicle.entities.summarize
     - chronicle.entities.summarizeFromQuery
+    - chronicle.environmentGroups.get
+    - chronicle.environments.get
     - chronicle.events.batchGet
     - chronicle.events.findUdmFieldValues
     - chronicle.events.get
@@ -1886,8 +2765,8 @@ values:
     - chronicle.instances.logTypeClassifier
     - chronicle.instances.report
     - chronicle.instances.verifyNonce
-    - chronicle.iocMatches.get
-    - chronicle.iocMatches.list
+    - chronicle.integrationActions.get
+    - chronicle.integrations.get
     - chronicle.iocState.get
     - chronicle.iocs.batchGet
     - chronicle.iocs.findFirstAndLastSeen
@@ -1926,9 +2805,15 @@ values:
     - chronicle.legacies.legacySearchRulesAlerts
     - chronicle.legacies.legacySearchUserEvents
     - chronicle.legacies.legacyStreamDetectionAlerts
+    - chronicle.legacyPlaybooks.get
+    - chronicle.legacySoarAdvancedReports.get
+    - chronicle.legacySoarUsers.get
     - chronicle.messages.get
     - chronicle.messages.list
     - chronicle.messages.update
+    - chronicle.moduleSettings.modifyCaseList
+    - chronicle.moduleSettings.rebranding
+    - chronicle.moduleSettingsProperties.get
     - chronicle.nativeDashboards.duplicate
     - chronicle.nativeDashboards.get
     - chronicle.nativeDashboards.list
@@ -1953,10 +2838,13 @@ values:
     - chronicle.searchQueries.get
     - chronicle.searchQueries.list
     - chronicle.searchQueries.update
+    - chronicle.socRoles.get
     - chronicle.threatCollections.fetchIocMatchMetadata
-    - chronicle.threatCollections.fetchRuleMetadata
     - chronicle.threatCollections.get
     - chronicle.threatCollections.list
+    - chronicle.userLocalizations.get
+    - chronicle.userNotifications.get
+    - chronicle.views.get
     - chronicle.watchlists.get
     - chronicle.watchlists.list
     - resourcemanager.projects.get
@@ -1974,6 +2862,11 @@ values:
     member: group:gcp-secops-editors@example.com
     project: test-project
     role: roles/chronicle.editor
+  module.project.google_project_iam_member.bindings["gcp-secops-soar-admins@example.com-soar-admins"]:
+    condition: []
+    member: group:gcp-secops-soar-admins@example.com
+    project: test-project
+    role: roles/chronicle.soarAdmin
   module.project.google_project_iam_member.bindings["gcp-secops-viewers@example.com-viewers"]:
     condition: []
     member: group:gcp-secops-viewers@example.com
@@ -1984,6 +2877,16 @@ values:
     member: group:secops-detection-engineers@example.com
     project: test-project
     role: projects/test-project/roles/SecOpsDetectionEngineer
+  ? module.project.google_project_iam_member.bindings["iam-bpa:group:secops-detection-engineers@example.com-projects/test-project/roles/SecOpsSOARViewer"]
+  : condition: []
+    member: group:secops-detection-engineers@example.com
+    project: test-project
+    role: projects/test-project/roles/SecOpsSOARViewer
+  ? module.project.google_project_iam_member.bindings["iam-bpa:user:analyst@example.com-projects/test-project/roles/SecOpsSOARAnalyst"]
+  : condition: []
+    member: user:analyst@example.com
+    project: test-project
+    role: projects/test-project/roles/SecOpsSOARAnalyst
   ? module.project.google_project_iam_member.bindings["iam-bpa:user:analyst@example.com-projects/test-project/roles/SecOpsScopedSOCAnalyst"]
   : condition: []
     member: user:analyst@example.com
@@ -3509,6 +4412,7 @@ values:
   restful_operation.webhook_feeds_secret["okta"]:
     body: null
     delete_body: null
+    delete_body_raw: null
     delete_header: null
     delete_method: null
     delete_path: null
@@ -3595,21 +4499,21 @@ counts:
   google_monitoring_notification_channel: 1
   google_project: 1
   google_project_iam_audit_config: 1
-  google_project_iam_custom_role: 7
-  google_project_iam_member: 10
+  google_project_iam_custom_role: 14
+  google_project_iam_member: 15
   google_project_service: 9
   google_project_service_identity: 3
   google_secret_manager_regional_secret: 4
   google_secret_manager_regional_secret_iam_member: 1
   google_secret_manager_regional_secret_version: 4
-  google_service_account: 4
-  google_service_account_iam_member: 2
+  google_service_account: 5
+  google_service_account_iam_member: 3
   google_service_account_key: 2
   google_storage_bucket: 1
   google_storage_bucket_iam_member: 2
   google_storage_project_service_account: 1
-  modules: 15
-  resources: 114
+  modules: 16
+  resources: 128
   restful_operation: 1
   restful_resource: 1
 
@@ -3617,13 +4521,21 @@ outputs:
   automation_service_accounts:
     detection_as_code: secops-dac@test-project.iam.gserviceaccount.com
     parsers_as_code: secops-pac@test-project.iam.gserviceaccount.com
+    response_as_code: secops-rac@test-project.iam.gserviceaccount.com
   bigquery_export_id: __missing__
   case_tags: __missing__
   custom_lists: __missing__
   custom_roles:
+    SecOpsDetectionAsCode: projects/test-project/roles/SecOpsDetectionAsCode
     SecOpsDetectionEngineer: projects/test-project/roles/SecOpsDetectionEngineer
     SecOpsIngestionAPI: projects/test-project/roles/SecOpsIngestionAPI
     SecOpsOnboardingEngineer: projects/test-project/roles/SecOpsOnboardingEngineer
+    SecOpsResponseAsCode: projects/test-project/roles/SecOpsResponseAsCode
+    SecOpsSOARAnalyst: projects/test-project/roles/SecOpsSOARAnalyst
+    SecOpsSOARDeveloper: projects/test-project/roles/SecOpsSOARDeveloper
+    SecOpsSOAREngineer: projects/test-project/roles/SecOpsSOAREngineer
+    SecOpsSOARManager: projects/test-project/roles/SecOpsSOARManager
+    SecOpsSOARViewer: projects/test-project/roles/SecOpsSOARViewer
     SecOpsSOCAnalyst: projects/test-project/roles/SecOpsSOCAnalyst
     SecOpsScopedDetectionEngineer: projects/test-project/roles/SecOpsScopedDetectionEngineer
     SecOpsScopedOnboardingEngineer: projects/test-project/roles/SecOpsScopedOnboardingEngineer
@@ -3641,4 +4553,3 @@ outputs:
   workload_identity_pool_id: __missing__
   workload_identity_provider_id: __missing__
   workspace_service_account_client_id: __missing__
-

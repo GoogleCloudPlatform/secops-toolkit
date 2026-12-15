@@ -17,6 +17,11 @@ includedPermissions:
   - chronicle.ais.createFeedback
   - chronicle.ais.translateUdmQuery
   - chronicle.ais.translateYlRule
+  - chronicle.caseAlerts.get
+  - chronicle.caseDetections.get
+  - chronicle.caseEvents.get
+  - chronicle.caseEvidenceDatas.get
+  - chronicle.cases.get
   - chronicle.conversations.get
   - chronicle.conversations.list
   - chronicle.conversations.update
@@ -50,10 +55,14 @@ includedPermissions:
   - chronicle.dataAccessScopes.list
   - chronicle.dataAccessScopes.permit
   - chronicle.dataTableOperationErrors.get
+  - chronicle.dataTableRows.asyncBulkAppend
   - chronicle.dataTableRows.asyncBulkCreate
+  - chronicle.dataTableRows.asyncBulkDelete
   - chronicle.dataTableRows.asyncBulkReplace
   - chronicle.dataTableRows.asyncBulkUpdate
   - chronicle.dataTableRows.bulkCreate
+  - chronicle.dataTableRows.bulkDelete
+  - chronicle.dataTableRows.bulkGet
   - chronicle.dataTableRows.bulkReplace
   - chronicle.dataTableRows.bulkUpdate
   - chronicle.dataTableRows.create
@@ -80,6 +89,8 @@ includedPermissions:
   - chronicle.entities.searchEntities
   - chronicle.entities.summarize
   - chronicle.entities.summarizeFromQuery
+  - chronicle.environmentGroups.get
+  - chronicle.environments.get
   - chronicle.events.batchGet
   - chronicle.events.findUdmFieldValues
   - chronicle.events.get
@@ -87,7 +98,13 @@ includedPermissions:
   - chronicle.events.searchRawLogs
   - chronicle.events.udmSearch
   - chronicle.events.validateQuery
+  - chronicle.featuredContentNativeDashboards.get
+  - chronicle.featuredContentNativeDashboards.install
+  - chronicle.featuredContentNativeDashboards.list
   - chronicle.featuredContentRules.list
+  - chronicle.featuredContentSearchQueries.get
+  - chronicle.featuredContentSearchQueries.install
+  - chronicle.featuredContentSearchQueries.list
   - chronicle.findingsGraphs.exploreNode
   - chronicle.findingsGraphs.initializeGraph
   - chronicle.findingsRefinementDeployments.get
@@ -106,8 +123,8 @@ includedPermissions:
   - chronicle.instances.logTypeClassifier
   - chronicle.instances.report
   - chronicle.instances.verifyNonce
-  - chronicle.iocMatches.get
-  - chronicle.iocMatches.list
+  - chronicle.integrationActions.get
+  - chronicle.integrations.get
   - chronicle.iocState.get
   - chronicle.iocState.update
   - chronicle.iocs.batchGet
@@ -149,9 +166,15 @@ includedPermissions:
   - chronicle.legacies.legacySearchUserEvents
   - chronicle.legacies.legacyStreamDetectionAlerts
   - chronicle.legacies.legacyTestRuleStreaming
+  - chronicle.legacyPlaybooks.get
+  - chronicle.legacySoarAdvancedReports.get
+  - chronicle.legacySoarUsers.get
   - chronicle.messages.get
   - chronicle.messages.list
   - chronicle.messages.update
+  - chronicle.moduleSettings.modifyCaseList
+  - chronicle.moduleSettings.rebranding
+  - chronicle.moduleSettingsProperties.get
   - chronicle.nativeDashboards.create
   - chronicle.nativeDashboards.delete
   - chronicle.nativeDashboards.duplicate
@@ -185,15 +208,24 @@ includedPermissions:
   - chronicle.rules.get
   - chronicle.rules.list
   - chronicle.rules.listRevisions
+  - chronicle.rules.modifyRules
   - chronicle.rules.update
   - chronicle.rules.verifyRuleText
   - chronicle.searchQueries.get
   - chronicle.searchQueries.list
   - chronicle.searchQueries.update
+  - chronicle.socRoles.get
+  - chronicle.tags.create
+  - chronicle.tags.delete
+  - chronicle.tags.get
+  - chronicle.tags.list
+  - chronicle.tags.update
   - chronicle.threatCollections.fetchIocMatchMetadata
-  - chronicle.threatCollections.fetchRuleMetadata
   - chronicle.threatCollections.get
   - chronicle.threatCollections.list
+  - chronicle.userLocalizations.get
+  - chronicle.userNotifications.get
+  - chronicle.views.get
   - chronicle.watchlists.create
   - chronicle.watchlists.delete
   - chronicle.watchlists.get

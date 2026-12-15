@@ -134,6 +134,13 @@ module "project" {
       }
     },
     {
+      for group in var.secops_group_principals.soar_admins :
+      "${group}-soar-admins" => {
+        member = "group:${group}"
+        role   = "roles/chronicle.soarAdmin"
+      }
+    },
+    {
       for k, v in local.secops_iam :
       "${k}-datarbac" => {
         member = k

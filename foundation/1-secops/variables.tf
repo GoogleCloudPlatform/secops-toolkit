@@ -53,7 +53,7 @@ variable "automation_config" {
         name         = "secops-dac"
         display_name = "SecOps Detection-as-Code"
         description  = "CI/CD service account for Detection-as-Code pipeline."
-        roles        = ["SecOpsDetectionEngineer"]
+        roles        = ["SecOpsDetectionAsCode", "roles/chronicle.globalDataAccess"]
       }
       parsers_as_code = {
         enabled      = true
@@ -67,7 +67,7 @@ variable "automation_config" {
         name         = "secops-rac"
         display_name = "SecOps Response-as-Code"
         description  = "CI/CD service account for Response-as-Code pipeline."
-        roles        = ["roles/chronicle.editor"]
+        roles        = ["SecOpsResponseAsCode"]
       }
       dashboards_as_code = {
         enabled      = true
@@ -167,7 +167,7 @@ variable "iam" {
         ])
       )
     ])
-    error_message = "Data RBAC scopes can only be paired with scoped roles (for example, SecOpsScopedSOCAnalyst, SecOpsScopedDetectionEngineer, SecOpsScopedOnboardingEngineer, or roles/chronicle.restrictedDataAccess), not unscoped global custom roles."
+    error_message = "Data RBAC scopes can only be paired with scoped or composable roles (for example, SecOpsScopedSOCAnalyst, SecOpsScopedDetectionEngineer, SecOpsScopedOnboardingEngineer, SecOpsSOAR*, SecOpsDetectionAsCode, or roles/chronicle.restrictedDataAccess), not unscoped global custom roles."
   }
 }
 
@@ -490,11 +490,12 @@ variable "secops_envs" {
 }
 
 variable "secops_group_principals" {
-  description = "Cloud Identity group emails assigned to predefined SecOps admin, editor, and viewer roles."
+  description = "Cloud Identity group emails assigned to predefined SecOps admin, editor, viewer, and SOAR admin roles."
   type = object({
-    admins  = optional(list(string), [])
-    editors = optional(list(string), [])
-    viewers = optional(list(string), [])
+    admins      = optional(list(string), [])
+    editors     = optional(list(string), [])
+    viewers     = optional(list(string), [])
+    soar_admins = optional(list(string), [])
   })
   nullable = false
   default  = {}

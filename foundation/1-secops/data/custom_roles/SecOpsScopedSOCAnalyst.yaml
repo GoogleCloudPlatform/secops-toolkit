@@ -17,6 +17,11 @@ includedPermissions:
   - chronicle.ais.createFeedback
   - chronicle.ais.translateUdmQuery
   - chronicle.ais.translateYlRule
+  - chronicle.caseAlerts.get
+  - chronicle.caseDetections.get
+  - chronicle.caseEvents.get
+  - chronicle.caseEvidenceDatas.get
+  - chronicle.cases.get
   - chronicle.conversations.get
   - chronicle.conversations.list
   - chronicle.conversations.update
@@ -58,6 +63,8 @@ includedPermissions:
   - chronicle.entities.searchEntities
   - chronicle.entities.summarize
   - chronicle.entities.summarizeFromQuery
+  - chronicle.environmentGroups.get
+  - chronicle.environments.get
   - chronicle.events.batchGet
   - chronicle.events.findUdmFieldValues
   - chronicle.events.get
@@ -79,8 +86,8 @@ includedPermissions:
   - chronicle.instances.logTypeClassifier
   - chronicle.instances.report
   - chronicle.instances.verifyNonce
-  - chronicle.iocMatches.get
-  - chronicle.iocMatches.list
+  - chronicle.integrationActions.get
+  - chronicle.integrations.get
   - chronicle.iocState.get
   - chronicle.iocs.batchGet
   - chronicle.iocs.findFirstAndLastSeen
@@ -119,9 +126,15 @@ includedPermissions:
   - chronicle.legacies.legacySearchRulesAlerts
   - chronicle.legacies.legacySearchUserEvents
   - chronicle.legacies.legacyStreamDetectionAlerts
+  - chronicle.legacyPlaybooks.get
+  - chronicle.legacySoarAdvancedReports.get
+  - chronicle.legacySoarUsers.get
   - chronicle.messages.get
   - chronicle.messages.list
   - chronicle.messages.update
+  - chronicle.moduleSettings.modifyCaseList
+  - chronicle.moduleSettings.rebranding
+  - chronicle.moduleSettingsProperties.get
   - chronicle.nativeDashboards.duplicate
   - chronicle.nativeDashboards.get
   - chronicle.nativeDashboards.list
@@ -146,10 +159,13 @@ includedPermissions:
   - chronicle.searchQueries.get
   - chronicle.searchQueries.list
   - chronicle.searchQueries.update
+  - chronicle.socRoles.get
   - chronicle.threatCollections.fetchIocMatchMetadata
-  - chronicle.threatCollections.fetchRuleMetadata
   - chronicle.threatCollections.get
   - chronicle.threatCollections.list
+  - chronicle.userLocalizations.get
+  - chronicle.userNotifications.get
+  - chronicle.views.get
   - chronicle.watchlists.get
   - chronicle.watchlists.list
   - resourcemanager.projects.get
