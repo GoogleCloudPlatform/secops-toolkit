@@ -1,7 +1,7 @@
-# Extensions
+# SecOps extensions
 
-This folder contains editor extensions and developer tooling designed to enhance the development and authoring experience for Google Cloud SecOps configurations.
+Editor extensions and developer tooling for authoring Google Security Operations (Google SecOps) configurations.
 
-## Available Extensions
-
-- [SecOps Grok Language](./secops-grok-language/): Visual Studio Code extension providing syntax highlighting and automated document formatting for the Google Security Operations flavor of the Logstash Grok parser configuration files.
+| Extension | Description |
+| --- | --- |
+| [`secops-grok-language`](./secops-grok-language/) | Visual Studio Code extension for Google SecOps Grok parser syntax highlighting and formatting |
