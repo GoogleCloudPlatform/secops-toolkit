@@ -4,12 +4,12 @@ Reusable Terraform modules that wrap low-level Chronicle provider resources and 
 
 ## Available modules
 
-| Module | Description |
-| --- | --- |
-| [`secops-data-rbac`](./secops-data-rbac/) | Manages Data RBAC access labels and scopes |
-| [`secops-data-tables`](./secops-data-tables/) | Manages custom Data Tables and CSV row factories |
-| [`secops-feeds`](./secops-feeds/) | Manages Chronicle ingestion feeds with Secret Manager integration |
-| [`secops-rules`](./secops-rules/) | Manages YARA-L rules, rule deployments, schedules, and reference lists |
+| Module | Description | Diagram |
+| --- | --- | :---: |
+| **[`secops-data-rbac`](./secops-data-rbac/)** | Manages Data RBAC access labels and scopes | [<img src="./secops-data-rbac/images/diagram.png" alt="SecOps Data RBAC module diagram" width="260">](./secops-data-rbac/) |
+| **[`secops-data-tables`](./secops-data-tables/)** | Manages custom Data Tables and CSV row factories | [<img src="./secops-data-tables/images/diagram.png" alt="SecOps Data Tables module diagram" width="260">](./secops-data-tables/) |
+| **[`secops-feeds`](./secops-feeds/)** | Manages Chronicle ingestion feeds with Secret Manager integration | [<img src="./secops-feeds/images/diagram.png" alt="SecOps Feeds module diagram" width="260">](./secops-feeds/) |
+| **[`secops-rules`](./secops-rules/)** | Manages YARA-L rules, rule deployments, schedules, and reference lists | [<img src="./secops-rules/images/diagram.png" alt="SecOps Rules module diagram" width="260">](./secops-rules/) |
 
 ## Usage guidelines
 
