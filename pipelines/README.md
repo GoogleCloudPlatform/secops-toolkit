@@ -1,33 +1,11 @@
-# SecOps Pipelines
+# SecOps pipelines
 
-This folder provides a collection of sample repositories for automating Google Cloud SecOps configuration through CICD pipelines.
+Sample GitOps repositories for managing Google Security Operations (Google SecOps) content through CI/CD pipelines.
 
-## Dashboards As Code
-
-<a href="./dashboards-as-code/" title="Dashboards As Code pipeline"><img src="./dashboards-as-code/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./dashboards-as-code/) provides a framework for managing SecOps Native Dashboards as Code.</p>
-
-<br clear="left">
-
-## Detection As Code
-
-<a href="./detection-as-code/" title="Detection As Code pipeline"><img src="./detection-as-code/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./detection-as-code/) contains ready to use code for automated deployment of Detection Rules and Data Tables in Google SecOps via CICD (we currently have sample pipeline for GitLab and GitHub) leveraging Terraform code.</p>
-
-<br clear="left">
-
-## Detection As Code (Multitenant)
-
-<a href="./detection-as-code-multitenant/" title="Detection As Code (Multitenant) pipeline"><img src="./detection-as-code-multitenant/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./detection-as-code-multitenant/) contains a framework for automated deployment of Detection Rules and Data Tables in a multitenant Google SecOps via CICD (we currently have a sample pipeline for GitLab), using Python scripts.</p>
-
-<br clear="left">
-
-## Parsers As Code
-
-<a href="./parsers-as-code/" title="Parsers As Code pipeline"><img src="./parsers-as-code/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./parsers-as-code/) provides a framework for managing SecOps parsers as code.</p>
-
-<br clear="left">
-
-## Response As Code
-
-<a href="./response-as-code/" title="Response As Code pipeline"><img src="./response-as-code/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./response-as-code/) provides a framework to manage and deploy SOAR playbooks using a "Response as Code" methodology.</p>
-
-<br clear="left">
+| Pipeline | Scope | Stack and CI/CD |
+| --- | --- | --- |
+| [`dashboards-as-code`](./dashboards-as-code/) | SecOps Native Dashboards | Python, GitHub Actions |
+| [`detection-as-code`](./detection-as-code/) | YARA-L rules, rule tags, reference lists, and data tables | Terraform and Python, GitHub Actions and GitLab CI |
+| [`detection-as-code-multitenant`](./detection-as-code-multitenant/) | Detection rules and data tables across multiple tenants | Python, GitLab CI |
+| [`parsers-as-code`](./parsers-as-code/) | CBN parsers and parser extensions with remote validation | Python, GitHub Actions |
+| [`response-as-code`](./response-as-code/) | SOAR playbooks through Chronicle REST APIs | Python, GitHub Actions |

@@ -8,128 +8,83 @@
 
 # SecOps Toolkit
 
-This repository provides a comprehensive collection of Terraform blueprints, modules, and CICD pipelines designed to automate the implementation of custom integrations, agents, and configurations for Google Cloud SecOps (formerly Chronicle). It aims to provide modular and scalable solutions for various SecOps automation needs.
+Automate the deployment, configuration, and day-2 operations of Google Security Operations (Google SecOps) on Google Cloud by using Terraform, CI/CD pipelines, SOAR integrations, and developer tooling.
 
-# Foundation
+## Repository overview
 
-<a href="./foundation/" title="SecOps Toolkit Foundation"><img src="./foundation/stages.png" align="left" width="300px"></a> <p style="margin-left: 340px">The [SecOps Toolkit Foundation](./foundation/) provides a comprehensive automated solution and reference implementation for setting up a production-ready Google SecOps tenant. Designed with a security-first approach, it seamlessly integrates with both new and existing GCP organizations, addressing common deployment challenges using best practices, Terraform, and YAML-based resource factories. It covers the end-to-end setup across multiple stages, from GCP project provisioning and VPC Service Controls to bootstrapping the SecOps instance with RBAC, rules, and configurations.</p>
+| Section | Directory | Purpose |
+| --- | --- | --- |
+| **Foundation** | [`foundation/`](./foundation/) | Production-ready Google SecOps landing zone across two Terraform stages |
+| **Blueprints** | [`blueprints/`](./blueprints/) | Standalone Terraform deployments for monitoring, log collection, tenant setup, and data pipelines |
+| **Modules** | [`modules/`](./modules/) | Composable Terraform modules for Chronicle resources |
+| **Pipelines** | [`pipelines/`](./pipelines/) | Sample GitOps CI/CD repositories for detections, parsers, dashboards, and SOAR playbooks |
+| **Integrations** | [`integrations/`](./integrations/) | Custom Google SecOps SOAR integration with administrative actions and jobs |
+| **Extensions** | [`extensions/`](./extensions/) | Editor extensions for authoring Google SecOps configurations |
 
-<br clear="left">
+## Foundation
 
-# Blueprints
+End-to-end reference implementation for deploying a production-ready Google SecOps environment in a new or existing Google Cloud organization. See [`foundation/`](./foundation/) for the full three-step lifecycle (Stage 0, manual tenant provisioning, and Stage 1).
 
-This folder contains Terraform blueprints for deploying and managing Google Cloud SecOps components and integrations.
+| Stage | Scope |
+| --- | --- |
+| [`0-project`](./foundation/0-project/) | Folder and project setup, Chronicle API, onboarding IAM, optional CMEK, and optional VPC Service Controls |
+| [`1-secops`](./foundation/1-secops/) | Custom roles, additive IAM, Data RBAC, SOAR taxonomy, feeds, Secret Manager storage, and Cloud Monitoring |
 
-## BindPlane OP Management container running on cos-based GCE instance
+## Blueprints
 
-<a href="./blueprints/bindplane-gce/" title="BindPlane OP Management console on GCE"><img src="./blueprints/bindplane-gce/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [blueprint](./blueprints/bindplane-gce/) is a simple script for running BindPlane OP Management Console container on Google Compute Engine instance with COS.</p>
+Standalone deployments and tools for operationalizing Google SecOps. See [`blueprints/`](./blueprints/).
 
-<br clear="left">
+| Blueprint | Category | Description |
+| --- | --- | --- |
+| [`secops-monitoring`](./blueprints/secops-monitoring/) | Observability | Cloud Monitoring dashboard and 10 alert policies for ingestion, forwarders, and Chronicle API health |
+| [`secops-tenant`](./blueprints/secops-tenant/) | Tenant setup | Single-tenant provisioning, folder-scoped GCP log ingestion, rules, reference lists, and Data RBAC |
+| [`secops-tenant-factory`](./blueprints/secops-tenant-factory/) | Tenant setup | YAML-driven multi-tenant factory built on the `secops-tenant` blueprint |
+| [`bindplane-gce`](./blueprints/bindplane-gce/) | Log collection | Containerized BindPlane OP configuration for Container-Optimized OS on Compute Engine |
+| [`bindplane-gke`](./blueprints/bindplane-gke/) | Log collection | Scalable BindPlane OP management console on GKE with Cloud SQL and Pub/Sub |
+| [`secops-gke-forwarder`](./blueprints/secops-gke-forwarder/) | Log collection | Multi-tenant Google SecOps forwarder deployment on GKE |
+| [`secops-archiver`](./blueprints/secops-archiver/) | Data pipelines | Automated raw log export from Google SecOps to Cloud Storage for long-term retention |
+| [`secops-anonymization-pipeline`](./blueprints/secops-anonymization-pipeline/) | Data pipelines | Raw log export, optional anonymization, and re-import into another Google SecOps tenant |
+| [`secops-ai-migration-helper`](./blueprints/secops-ai-migration-helper/) | Migration | Prototype GenAI workflow for migrating SIEM detection rules to YARA-L |
 
-## BindPlane OP Management on GKE
+## Modules
 
-<a href="./blueprints/bindplane-gke/" title="BindPlane OP Management console on GKE"><img src="./blueprints/bindplane-gke/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [blueprint](./blueprints/bindplane-gke/) is a modular and scalable solution for deployment of the BindPlane OP Management Console within a Google Kubernetes Engine (GKE) environment.</p>
+Reusable Terraform modules that wrap low-level Chronicle provider resources. See [`modules/`](./modules/).
 
-<br clear="left">
+| Module | Description |
+| --- | --- |
+| [`secops-data-rbac`](./modules/secops-data-rbac/) | Manages Data RBAC access labels and scopes |
+| [`secops-data-tables`](./modules/secops-data-tables/) | Manages custom Data Tables and CSV row factories |
+| [`secops-feeds`](./modules/secops-feeds/) | Manages Chronicle ingestion feeds with Secret Manager integration |
+| [`secops-rules`](./modules/secops-rules/) | Manages YARA-L rules, rule deployments, schedules, and reference lists |
 
-## SecOps Archiver
+## Pipelines
 
-<a href="./blueprints/secops-archiver/" title="SecOps Archiver"><img src="./blueprints/secops-archiver/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [blueprint](./blueprints/secops-archiver/) offers a comprehensive and adaptable solution for constructing an automation for exporting raw data from a SecOps tenant to Google Cloud Storage for longer retention. The pipeline is built on top of various Google Cloud products.</p>
+Sample GitOps repositories for managing Google SecOps content through CI/CD. See [`pipelines/`](./pipelines/).
 
-<br clear="left">
+| Pipeline | Scope | Stack and CI/CD |
+| --- | --- | --- |
+| [`dashboards-as-code`](./pipelines/dashboards-as-code/) | SecOps Native Dashboards | Python, GitHub Actions |
+| [`detection-as-code`](./pipelines/detection-as-code/) | YARA-L rules, rule tags, reference lists, and data tables | Terraform and Python, GitHub Actions and GitLab CI |
+| [`detection-as-code-multitenant`](./pipelines/detection-as-code-multitenant/) | Detection rules and data tables across multiple tenants | Python, GitLab CI |
+| [`parsers-as-code`](./pipelines/parsers-as-code/) | CBN parsers and parser extensions with remote validation | Python, GitHub Actions |
+| [`response-as-code`](./pipelines/response-as-code/) | SOAR playbooks through Chronicle REST APIs | Python, GitHub Actions |
 
-## SecOps Anonymization Pipeline
+## Integrations
 
-<a href="./blueprints/secops-anonymization-pipeline/" title="SecOps Anonymization Pipeline"><img src="./blueprints/secops-anonymization-pipeline/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [blueprint](./blueprints/secops-anonymization-pipeline/) is a comprehensive and adaptable solution for constructing a SecOps pipeline for exporting raw data from a SecOps tenant, optionally anonymize this data and then import data back in a different SecOps tenant.</p>
+Custom Google SecOps SOAR integrations and upload utilities. See [`integrations/`](./integrations/).
 
-<br clear="left">
+| Integration | Description |
+| --- | --- |
+| [`SecOpsToolkit`](./integrations/) | Custom SOAR integration providing the `Ping` action and the `ScheduledQueryJob`, `RulesMonitoring`, and `BindplaneAgentsExportSync` jobs |
 
-## SecOps GKE Forwarder
+## Extensions
 
-<a href="./blueprints/secops-gke-forwarder/" title="SecOps GKE Forwarder"><img src="./blueprints/secops-gke-forwarder/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [blueprint](./blueprints/secops-gke-forwarder/) is a modular and scalable solution for setting up a SecOps forwarder on Google Kubernetes Engine (GKE). This forwarder is designed to handle multi-tenant data ingestion, ensuring secure and efficient log forwarding to your SecOps SIEM instances.</p>
+Editor extensions for authoring Google SecOps configurations. See [`extensions/`](./extensions/).
 
-<br clear="left">
+| Extension | Description |
+| --- | --- |
+| [`secops-grok-language`](./extensions/secops-grok-language/) | Visual Studio Code extension for Google SecOps Grok parser syntax highlighting and formatting |
 
-## SecOps Tenant
+## Contributing and license
 
-<a href="./blueprints/secops-tenant/" title="SecOps Tenant"><img src="./blueprints/secops-tenant/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [blueprint](./blueprints/secops-tenant/) allows automated configuration of a SecOps instance at both infrastructure and application level with out-of-the-box Feeds integration, automated deployment of SecOps rules and reference lists, as well as Data RBAC scopes.</p>
-
-<br clear="left">
-
-## SecOps Tenant Factory
-
-<a href="./blueprints/secops-tenant-factory/" title="SecOps Tenant Factory"><img src="./blueprints/secops-tenant-factory/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [blueprint](./blueprints/secops-tenant-factory/) implements end-to-end configuration of new projects and SecOps SIEM tenants via YAML data configurations and [secops-tenant](./blueprints/secops-tenant) blueprint code. </p>
-
-<br clear="left">
-
-## SecOps AI Migration Helper 
-
-<a href="./blueprints/secops-ai-migration-helper/" title="SecOps AI Migraiton  Helper"><img src="./blueprints/secops-ai-migration-helper/misc/yaral/images/steps_overview.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [blueprint](./blueprints/secops-ai-migration-helper/) is a tool that helps you migrate rules from a SIEM to Google SecOps and reduce the migration time significantly. It uses GenAI to help you migrate the rules in multiple steps.  </p>
-
-<br clear="left">
-
-# Modules
-
-This folder contains a suite of Terraform modules for Google SecOps automation. These modules are designed to be composed together and can be forked and modified where the use of third-party code and sources is not allowed.
-
-Modules aim to stay close to the low-level provider resources they encapsulate and share a similar interface that combines management of one resource or set of resources, and their corresponding IAM bindings.
-
-## SecOps Data RBAC
-
-<a href="./modules/secops-data-rbac/" title="SecOps Data RBAC"><img src="./modules/secops-data-rbac/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px"> <p style="margin-left: 340px">This [module](./modules/secops-data-rbac) allows configuration of Data RBAC in Google SecOps.</p>
-
-<br clear="left">
-
-## SecOps Data Tables
-
-<a href="./modules/secops-data-tables/" title="SecOps Data Tables"><img src="./modules/secops-data-tables/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [module](./modules/secops-data-tables) allows creation and management of custom data tables in Google SecOps.</p>
-
-<br clear="left">
-
-## SecOps Rules and Reference lists
-
-<a href="./modules/secops-rules/" title="SecOps Rules"><img src="./modules/secops-rules/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [module](./modules/secops-rules) allows creation and management of custom rules as well as reference lists in Google SecOps.</p>
-
-<br clear="left">
-
-# Pipelines
-
-This folder provides a collection of sample repositories for automating Google Cloud SecOps configuration through CICD pipelines.
-
-## Dashboards As Code
-
-<a href="./pipelines/dashboards-as-code/" title="Dashboards As Code pipeline"><img src="./pipelines/dashboards-as-code/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./pipelines/dashboards-as-code/) provides a framework for managing SecOps Native Dashboards as Code.</p>
-
-<br clear="left">
-
-## Detection As Code
-
-<a href="./pipelines/detection-as-code/" title="Detection As Code pipeline"><img src="./pipelines/detection-as-code/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./pipelines/detection-as-code/) contains ready-to-use code for automated deployment of detection rules and reference lists in Google SecOps via CICD (currently with sample pipelines for GitLab and GitHub).</p>
-
-<br clear="left">
-
-## Detection As Code (Multitenant)
-
-<a href="./pipelines/detection-as-code-multitenant/" title="Detection As Code (Multitenant) pipeline"><img src="./pipelines/detection-as-code-multitenant/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./pipelines/detection-as-code-multitenant/) contains a framework for automated deployment of Detection Rules and Data Tables in a multitenant Google SecOps via CICD (we currently have a sample pipeline for GitLab), using Python scripts.</p>
-
-<br clear="left">
-
-## Parsers As Code
-
-<a href="./pipelines/parsers-as-code/" title="Parsers As Code pipeline"><img src="./pipelines/parsers-as-code/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./pipelines/parsers-as-code/) provides a framework for managing SecOps parsers as code.</p>
-
-<br clear="left">
-
-## Response As Code
-
-<a href="./pipelines/response-as-code/" title="Response As Code pipeline"><img src="./pipelines/response-as-code/images/diagram.png" align="left" width="300px"></a> <p style="margin-left: 340px">This [sample repository](./pipelines/response-as-code/) provides a framework to manage and deploy SOAR playbooks using a "Response as Code" methodology.</p>
-
-<br clear="left">
-
-# Extensions
-
-This folder contains editor extensions and developer tooling designed to enhance the authoring experience for Google Cloud SecOps configurations.
-
-## SecOps Grok Language
-
-[SecOps Grok Language](./extensions/secops-grok-language/): Visual Studio Code extension providing syntax highlighting and automated document formatting for the Google Security Operations flavor of the Logstash Grok parser configuration files.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for local validation and pull request guidelines. This repository is licensed under the [Apache License 2.0](./LICENSE).
