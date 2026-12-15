@@ -31,6 +31,7 @@ secops_group_principals = {
   admins  = ["secops-admins@example.com"]
   editors = ["secops-engineers@example.com"]
   viewers = ["secops-viewers@example.com"]
+  # soar_admins = ["secops-soar-admins@example.com"]
 }
 
 # Data RBAC labels and scopes
@@ -53,15 +54,19 @@ secops_data_rbac_config = {
   }
 }
 
-# Granular IAM bindings using least-privilege custom roles (with optional Data RBAC scopes)
+# Granular IAM bindings using least-privilege custom roles (with optional Data RBAC scopes).
+# Composable SOAR roles (SecOpsSOAR*) omit globalDataAccessScopes.permit and pair cleanly with scoped or global SIEM roles.
 iam = {
   "group:secops-detection-engineers@example.com" = {
-    roles = ["SecOpsDetectionEngineer"]
+    roles = ["SecOpsDetectionEngineer", "SecOpsSOARViewer"]
   }
   "group:secops-corp-analysts@example.com" = {
-    roles  = ["SecOpsScopedSOCAnalyst"]
+    roles  = ["SecOpsScopedSOCAnalyst", "SecOpsSOARAnalyst"]
     scopes = ["corp_scope"]
   }
+  # "group:secops-soar-engineers@example.com" = {
+  #   roles = ["SecOpsSOCAnalyst", "SecOpsSOAREngineer"]
+  # }
 }
 
 # Dedicated Ingestion API service account (enabled and keyless by default).
@@ -107,7 +112,7 @@ monitoring_config = {
 #     detection_as_code = {
 #       enabled          = true
 #       name             = "secops-dac"
-#       roles            = ["SecOpsDetectionEngineer"]
+#       roles            = ["SecOpsDetectionAsCode", "roles/chronicle.globalDataAccess"]
 #       wif_repositories = ["example-org/secops-detections"]
 #     }
 #     parsers_as_code = {
@@ -119,7 +124,7 @@ monitoring_config = {
 #     response_as_code = {
 #       enabled          = true
 #       name             = "secops-rac"
-#       roles            = ["roles/chronicle.editor"]
+#       roles            = ["SecOpsResponseAsCode"]
 #       wif_repositories = ["example-org/secops-response"]
 #     }
 #     dashboards_as_code = {

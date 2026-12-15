@@ -52,6 +52,8 @@ includedPermissions:
   - chronicle.entities.searchEntities
   - chronicle.entities.summarize
   - chronicle.entities.summarizeFromQuery
+  - chronicle.environmentGroups.get
+  - chronicle.environments.get
   - chronicle.events.batchGet
   - chronicle.events.findUdmFieldValues
   - chronicle.events.get
@@ -92,6 +94,8 @@ includedPermissions:
   - chronicle.instances.logTypeClassifier
   - chronicle.instances.report
   - chronicle.instances.verifyNonce
+  - chronicle.integrationActions.get
+  - chronicle.integrations.get
   - chronicle.legacies.legacyFetchUdmSearchCsv
   - chronicle.legacies.legacyFetchUdmSearchView
   - chronicle.legacies.legacyFindAssetEvents
@@ -106,6 +110,8 @@ includedPermissions:
   - chronicle.legacies.legacySearchIoCInsights
   - chronicle.legacies.legacySearchRawLogs
   - chronicle.legacies.legacySearchUserEvents
+  - chronicle.legacySoarAdvancedReports.get
+  - chronicle.legacySoarUsers.get
   - chronicle.logTypeSchemas.list
   - chronicle.logTypeSettings.get
   - chronicle.logTypeSettings.list
@@ -113,12 +119,16 @@ includedPermissions:
   - chronicle.logTypes.create
   - chronicle.logTypes.get
   - chronicle.logTypes.list
+  - chronicle.logTypes.search
   - chronicle.logTypes.update
   - chronicle.logs.get
   - chronicle.logs.list
   - chronicle.messages.get
   - chronicle.messages.list
   - chronicle.messages.update
+  - chronicle.moduleSettings.modifyCaseList
+  - chronicle.moduleSettings.rebranding
+  - chronicle.moduleSettingsProperties.get
   - chronicle.nativeDashboards.create
   - chronicle.nativeDashboards.delete
   - chronicle.nativeDashboards.duplicate
@@ -156,6 +166,9 @@ includedPermissions:
   - chronicle.searchQueries.get
   - chronicle.searchQueries.list
   - chronicle.searchQueries.update
+  - chronicle.socRoles.get
+  - chronicle.userLocalizations.get
+  - chronicle.userNotifications.get
   - chronicle.validationErrors.list
   - chronicle.validationReports.get
   - chronicle.watchlists.get

@@ -1,0 +1,150 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: SecOpsSOAREngineer
+includedPermissions:
+  - chronicle.agenticCaseReports.get
+  - chronicle.attachments.delete
+  - chronicle.attachments.get
+  - chronicle.attachments.update
+  - chronicle.caseAlerts.get
+  - chronicle.caseCloseDefinitions.get
+  - chronicle.caseDetections.get
+  - chronicle.caseEvents.get
+  - chronicle.caseEvidenceDatas.get
+  - chronicle.caseQueueFilters.delete
+  - chronicle.caseQueueFilters.get
+  - chronicle.caseQueueFilters.update
+  - chronicle.caseStageDefinitions.get
+  - chronicle.caseTagDefinitions.get
+  - chronicle.cases.countPriorities
+  - chronicle.cases.generateReport
+  - chronicle.cases.get
+  - chronicle.connectorEvents.get
+  - chronicle.connectorInstanceLogs.get
+  - chronicle.connectorInstances.delete
+  - chronicle.connectorInstances.get
+  - chronicle.connectorInstances.update
+  - chronicle.contentPacks.create
+  - chronicle.contentPacks.delete
+  - chronicle.contentPacks.export
+  - chronicle.contentPacks.get
+  - chronicle.contentPacks.install
+  - chronicle.contextProperties.get
+  - chronicle.customFieldValues.get
+  - chronicle.customFields.get
+  - chronicle.dataAccessScopes.list
+  - chronicle.emailTemplates.get
+  - chronicle.environmentGroups.get
+  - chronicle.environments.get
+  - chronicle.featuredContentPlaybooks.get
+  - chronicle.featuredContentPlaybooks.install
+  - chronicle.featuredContentPlaybooks.list
+  - chronicle.formDynamicParameters.get
+  - chronicle.instances.get
+  - chronicle.integrationActions.get
+  - chronicle.integrationInstances.delete
+  - chronicle.integrationInstances.get
+  - chronicle.integrationInstances.update
+  - chronicle.integrationLogicalOperatorRevisions.get
+  - chronicle.integrationLogicalOperators.get
+  - chronicle.integrations.get
+  - chronicle.involvedEntities.get
+  - chronicle.jobInstanceLogs.get
+  - chronicle.jobInstances.delete
+  - chronicle.jobInstances.get
+  - chronicle.jobInstances.run
+  - chronicle.jobInstances.update
+  - chronicle.jobs.get
+  - chronicle.legacies.legacyGetAlert
+  - chronicle.legacyCaseFederationPlatforms.get
+  - chronicle.legacyCases.createSimulated
+  - chronicle.legacyCases.deleteSimulated
+  - chronicle.legacyCases.exportJson
+  - chronicle.legacyCases.get
+  - chronicle.legacyCases.getSimulated
+  - chronicle.legacyCases.importJson
+  - chronicle.legacyCases.ingest
+  - chronicle.legacyCases.ingestAlertTestCase
+  - chronicle.legacyCases.runManualAction
+  - chronicle.legacyCases.simulate
+  - chronicle.legacyFederatedCases.fetchCasesToSync
+  - chronicle.legacyFederatedCases.get
+  - chronicle.legacyPlaybooks.delete
+  - chronicle.legacyPlaybooks.export
+  - chronicle.legacyPlaybooks.get
+  - chronicle.legacyPlaybooks.import
+  - chronicle.legacyPlaybooks.update
+  - chronicle.legacyPublisher.get
+  - chronicle.legacyPublisher.update
+  - chronicle.legacySearches.searchCases
+  - chronicle.legacySearches.searchEntities
+  - chronicle.legacySoarAdvancedReports.delete
+  - chronicle.legacySoarAdvancedReports.get
+  - chronicle.legacySoarAdvancedReports.share
+  - chronicle.legacySoarAdvancedReports.update
+  - chronicle.legacySoarDashboards.delete
+  - chronicle.legacySoarDashboards.get
+  - chronicle.legacySoarDashboards.update
+  - chronicle.legacySoarReports.delete
+  - chronicle.legacySoarReports.get
+  - chronicle.legacySoarReports.update
+  - chronicle.legacySoarSettings.get
+  - chronicle.legacySoarSettings.update
+  - chronicle.legacySoarUsers.get
+  - chronicle.legacySystemMetadata.placeholders
+  - chronicle.mappingRules.delete
+  - chronicle.mappingRules.get
+  - chronicle.mappingRules.update
+  - chronicle.marketplaceIntegrations.get
+  - chronicle.marketplaceIntegrations.install
+  - chronicle.marketplaceIntegrations.uninstall
+  - chronicle.moduleSettings.modifyCaseList
+  - chronicle.moduleSettings.rebranding
+  - chronicle.moduleSettingsProperties.get
+  - chronicle.ontologyRecords.get
+  - chronicle.ontologyRecords.update
+  - chronicle.preferenceSets.get
+  - chronicle.preferenceSets.update
+  - chronicle.propertySchemaDefinitions.get
+  - chronicle.remoteAgents.delete
+  - chronicle.remoteAgents.get
+  - chronicle.remoteAgents.update
+  - chronicle.requestTemplates.get
+  - chronicle.soarNetworks.get
+  - chronicle.socRoles.get
+  - chronicle.tasks.delete
+  - chronicle.tasks.get
+  - chronicle.tasks.update
+  - chronicle.uniqueEntities.get
+  - chronicle.userLocalizations.get
+  - chronicle.userNotifications.get
+  - chronicle.views.get
+  - chronicle.views.update
+  - chronicle.visualFamilies.delete
+  - chronicle.visualFamilies.get
+  - chronicle.visualFamilies.update
+  - chronicle.webhooks.delete
+  - chronicle.webhooks.get
+  - chronicle.webhooks.update
+  - chronicle.workdeskContacts.delete
+  - chronicle.workdeskContacts.get
+  - chronicle.workdeskContacts.update
+  - chronicle.workdeskLinks.delete
+  - chronicle.workdeskLinks.get
+  - chronicle.workdeskLinks.update
+  - chronicle.workdeskNotes.delete
+  - chronicle.workdeskNotes.get
+  - chronicle.workdeskNotes.update
+  - resourcemanager.projects.get
