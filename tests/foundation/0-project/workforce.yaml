@@ -1,0 +1,166 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+values:
+  google_iam_workforce_pool.secops[0]:
+    access_restrictions:
+    - allowed_services:
+      - domain: chronicle.googleapis.com
+      disable_programmatic_signin: false
+    description: Workforce Identity Federation pool for Google SecOps SSO.
+    disabled: false
+    display_name: Google SecOps Workforce Pool
+    location: global
+    parent: organizations/0231203213321
+    session_duration: 28800s
+    timeouts: null
+    workforce_pool_id: secops-workforce-pool
+  google_iam_workforce_pool_provider.providers["entra-id-oidc"]:
+    attribute_condition: null
+    attribute_mapping:
+      attribute.first_name: assertion.given_name
+      attribute.last_name: assertion.family_name
+      attribute.user_email: assertion.email
+      google.display_name: assertion.name
+      google.groups: assertion.groups
+      google.subject: assertion.sub
+    description: null
+    detailed_audit_logging: true
+    disabled: false
+    display_name: Entra ID OIDC
+    extended_attributes_oauth2_client: []
+    extra_attributes_oauth2_client:
+    - attributes_type: AZURE_AD_GROUPS_MAIL
+      client_id: example-extra-attrs-client-id
+      client_secret:
+      - value:
+        - plain_text: example-placeholder-extra-secret
+          plain_text_wo: null
+          plain_text_wo_version: null
+      issuer_uri: https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0
+      query_parameters:
+      - filter: securityEnabled eq true
+    location: global
+    oidc:
+    - client_id: example-client-id
+      client_secret:
+      - value:
+        - plain_text: example-placeholder-secret
+          plain_text_wo: null
+          plain_text_wo_version: null
+      issuer_uri: https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0
+      jwks_json: null
+      web_sso_config:
+      - additional_scopes:
+        - email
+        - profile
+        assertion_claims_behavior: MERGE_USER_INFO_OVER_ID_TOKEN_CLAIMS
+        response_type: CODE
+    provider_id: entra-id-oidc
+    saml: []
+    scim_usage: null
+    timeouts: null
+    workforce_pool_id: secops-workforce-pool
+  google_iam_workforce_pool_provider.providers["okta-saml"]:
+    attribute_condition: null
+    attribute_mapping:
+      attribute.first_name: assertion.attributes.first_name[0]
+      attribute.last_name: assertion.attributes.last_name[0]
+      attribute.user_email: assertion.attributes.emailaddress[0]
+      google.display_name: assertion.attributes.display_name[0]
+      google.groups: assertion.attributes.groups
+      google.subject: assertion.subject
+    description: null
+    detailed_audit_logging: true
+    disabled: false
+    display_name: Okta SAML
+    extended_attributes_oauth2_client: []
+    extra_attributes_oauth2_client: []
+    location: global
+    oidc: []
+    provider_id: okta-saml
+    saml:
+    - idp_metadata_xml: <EntityDescriptor entityID="https://example.okta.com/app/example"/>
+    scim_usage: null
+    timeouts: null
+    workforce_pool_id: secops-workforce-pool
+  module.project.google_project.project[0]:
+    auto_create_network: false
+    billing_account: xxxxxxxxxxxxxx
+    deletion_policy: DELETE
+    effective_labels:
+      goog-terraform-provisioned: 'true'
+    labels: null
+    name: xxx-prod-secops-2
+    project_id: xxx-prod-secops-2
+    tags: null
+    terraform_labels:
+      goog-terraform-provisioned: 'true'
+    timeouts: null
+  module.project.google_project_iam_member.service_agents["chronicle"]:
+    condition: []
+    project: xxx-prod-secops-2
+    role: roles/chronicle.serviceAgent
+  module.project.google_project_service.project_services["chronicle.googleapis.com"]:
+    deletion_policy: DELETE
+    disable_dependent_services: false
+    disable_on_destroy: false
+    project: xxx-prod-secops-2
+    service: chronicle.googleapis.com
+    timeouts: null
+  module.project.google_project_service.project_services["essentialcontacts.googleapis.com"]:
+    deletion_policy: DELETE
+    disable_dependent_services: false
+    disable_on_destroy: false
+    project: xxx-prod-secops-2
+    service: essentialcontacts.googleapis.com
+    timeouts: null
+  module.project.google_project_service_identity.default["chronicle.googleapis.com"]:
+    project: xxx-prod-secops-2
+    service: chronicle.googleapis.com
+    timeouts: null
+  module.secops_folder[0].google_folder.folder[0]:
+    deletion_policy: DELETE
+    deletion_protection: false
+    display_name: SecOps
+    parent: organizations/0231203213321
+    tags: null
+    timeouts: null
+
+counts:
+  google_folder: 1
+  google_iam_workforce_pool: 1
+  google_iam_workforce_pool_provider: 2
+  google_project: 1
+  google_project_iam_member: 1
+  google_project_service: 2
+  google_project_service_identity: 1
+  modules: 2
+  resources: 9
+
+outputs:
+  access_policy_id: null
+  chronicle_service_agent: __missing__
+  folder_id: __missing__
+  kms_key_id: null
+  project_id: xxx-prod-secops-2
+  project_number: __missing__
+  vpc_sc_perimeter: null
+  workforce_pool_id: secops-workforce-pool
+  workforce_pool_name: __missing__
+  workforce_principal_set_prefix: principalSet://iam.googleapis.com/locations/global/workforcePools/secops-workforce-pool
+  workforce_provider_ids:
+    entra-id-oidc: entra-id-oidc
+    okta-saml: okta-saml
+

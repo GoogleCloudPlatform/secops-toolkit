@@ -239,4 +239,8 @@ outputs:
   project_id: xxx-prod-secops-1
   project_number: __missing__
   vpc_sc_perimeter: __missing__
+  workforce_pool_id: null
+  workforce_pool_name: null
+  workforce_principal_set_prefix: null
+  workforce_provider_ids: {}
 

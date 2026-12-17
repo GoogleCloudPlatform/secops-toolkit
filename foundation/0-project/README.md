@@ -26,6 +26,9 @@ Stage 0 uses version-pinned [Cloud Foundation Fabric](https://github.com/GoogleC
   - [Dry-run to enforced workflow](#dry-run-to-enforced-workflow)
   - [Conditional ingress and egress policies](#conditional-ingress-and-egress-policies)
   - [Extending access levels and custom policies](#extending-access-levels-and-custom-policies)
+- [Workforce Identity Federation (optional)](#workforce-identity-federation-optional)
+  - [OIDC provider example (Microsoft Entra ID)](#oidc-provider-example-microsoft-entra-id)
+  - [SAML 2.0 provider example (Okta)](#saml-20-provider-example-okta)
 - [Step 2 handoff: manual SecOps onboarding](#step-2-handoff-manual-secops-onboarding)
 - [Files](#files)
 - [Variables](#variables)
@@ -54,6 +57,7 @@ Grant the automation service account or operator running Stage 0 only the roles 
 | SecOps project | `roles/cloudkms.admin` | Enabling CMEK (`cmek_config.enabled = true`) |
 | SecOps project or organization | `roles/orgpolicy.policyAdmin` | Enabling `allow_service_account_key_creation = true` |
 | Organization | `roles/accesscontextmanager.policyAdmin` | Enabling VPC Service Controls (`vpc_sc_config.enabled = true`) |
+| Organization | `roles/iam.workforcePoolAdmin` | Enabling Workforce Identity Federation (`workforce_identity_config.enabled = true`) |
 
 ## Quick start
 
@@ -82,19 +86,28 @@ Grant the automation service account or operator running Stage 0 only the roles 
      "group:secops-onboarding@example.com",
    ]
 
+   # Optional: enable Customer-Managed Encryption Keys (CMEK)
    cmek_config = {
-     enabled         = true
+     enabled         = false
      location        = "europe-west1"
      keyring_name    = "secops-keyring"
      key_name        = "secops-key"
      rotation_period = "7776000s"
    }
 
+   # Optional: enable VPC Service Controls (starts in dry-run mode)
    vpc_sc_config = {
-     enabled     = true
+     enabled     = false
      enforce     = false
      scc_enabled = false
    }
+
+   # Optional: enable organization-level Workforce Identity Federation
+   # workforce_identity_config = {
+   #   enabled = true
+   #   pool_id = "secops-workforce-pool"
+   #   providers = { ... }
+   # }
    ```
 
 3. Initialize, review the plan, and apply:
@@ -218,6 +231,90 @@ Every `.yaml` file placed in `vpcsc/access-levels/` is discovered automatically 
 
 Any additional `.yaml` files you add to `vpcsc/ingress-policies/` or `vpcsc/egress-policies/` (outside the built-in filenames) are also attached to the perimeter automatically.
 
+## Workforce Identity Federation (optional)
+
+Google SecOps supports signing users in through **Cloud Identity / Google Workspace** or through a third-party identity provider (such as Microsoft Entra ID, Okta, or AD FS) by using [Workforce Identity Federation](https://cloud.google.com/chronicle/docs/onboard/configure-authentication).
+
+`workforce_identity_config` is **optional and disabled by default** (`enabled = false`). Leave it disabled if your SOC uses Cloud Identity or reuses a Workforce Identity Pool already provisioned by your cloud platform team.
+
+> [!IMPORTANT]
+> Workforce Identity Pools are **organization-level** resources. The operator or automation service account running Stage 0 with `workforce_identity_config.enabled = true` must hold `roles/iam.workforcePoolAdmin` on `organizations/<organization_id>` (and `iam.googleapis.com` must be enabled on `billing_project`). To attach a provider to an existing pool without creating a new one, set `create_pool = false` and pass the existing `pool_id`.
+
+For unified Google SecOps (SIEM and SOAR), map `google.subject`, `google.groups`, `google.display_name`, `attribute.first_name`, `attribute.last_name`, and `attribute.user_email` as documented in [Configure a third-party identity provider](https://cloud.google.com/chronicle/docs/onboard/configure-authentication).
+
+### OIDC provider example (Microsoft Entra ID)
+
+```hcl
+workforce_identity_config = {
+  enabled          = true
+  pool_id          = "secops-workforce-pool"
+  display_name     = "Google SecOps Workforce Pool"
+  session_duration = "28800s" # 8 hours
+  providers = {
+    entra-id-oidc = {
+      display_name = "Entra ID OIDC"
+      attribute_mapping = {
+        "google.subject"       = "assertion.sub"
+        "google.groups"        = "assertion.groups"
+        "google.display_name"  = "assertion.name"
+        "attribute.first_name" = "assertion.given_name"
+        "attribute.last_name"  = "assertion.family_name"
+        "attribute.user_email" = "assertion.email"
+      }
+      oidc = {
+        issuer_uri = "https://login.microsoftonline.com/<TENANT_ID>/v2.0"
+        client_id  = "<APP_CLIENT_ID>"
+        web_sso_config = {
+          response_type             = "CODE"
+          assertion_claims_behavior = "MERGE_USER_INFO_OVER_ID_TOKEN_CLAIMS"
+          additional_scopes         = ["email", "profile"]
+        }
+      }
+      # Optional: retrieve additional Entra ID groups when users exceed token limits
+      # extra_attributes_oauth2_client = {
+      #   attributes_type = "AZURE_AD_GROUPS_MAIL"
+      #   issuer_uri      = "https://login.microsoftonline.com/<TENANT_ID>/v2.0"
+      #   client_id       = "<EXTRA_ATTRS_CLIENT_ID>"
+      #   filter          = "securityEnabled eq true"
+      # }
+    }
+  }
+}
+```
+
+Pass sensitive OIDC client secrets through `workforce_identity_secrets` via environment variables rather than committing them to `terraform.tfvars`:
+
+```shell
+export TF_VAR_workforce_identity_secrets='{"entra-id-oidc":{"oidc_client_secret":"<OIDC_CLIENT_SECRET>"}}'
+```
+
+### SAML 2.0 provider example (Okta)
+
+```hcl
+workforce_identity_config = {
+  enabled          = true
+  pool_id          = "secops-workforce-pool"
+  display_name     = "Google SecOps Workforce Pool"
+  session_duration = "28800s"
+  providers = {
+    okta-saml = {
+      display_name = "Okta SAML"
+      attribute_mapping = {
+        "google.subject"       = "assertion.subject"
+        "google.groups"        = "assertion.attributes.groups"
+        "google.display_name"  = "assertion.attributes.display_name[0]"
+        "attribute.first_name" = "assertion.attributes.first_name[0]"
+        "attribute.last_name"  = "assertion.attributes.last_name[0]"
+        "attribute.user_email" = "assertion.attributes.emailaddress[0]"
+      }
+      saml = {
+        idp_metadata_xml_path = "./okta-idp-metadata.xml"
+      }
+    }
+  }
+}
+```
+
 ## Step 2 handoff: manual SecOps onboarding
 
 After `terraform apply` succeeds, complete [Google SecOps onboarding](https://cloud.google.com/chronicle/docs/onboard/link-chronicle-cloud) using the outputs from Stage 0:
@@ -227,6 +324,8 @@ After `terraform apply` succeeds, complete [Google SecOps onboarding](https://cl
 | `project_id` | Select this project in the Google SecOps onboarding portal and pass it to Stage 1 (`project_id`) |
 | `kms_key_id` | Paste into the CMEK configuration step during initial tenant creation (if CMEK is enabled) |
 | `chronicle_service_agent` | Verify the service agent is listed with `roles/chronicle.serviceAgent` and `roles/cloudkms.cryptoKeyEncrypterDecrypter` |
+| `workforce_pool_id` | Select this Workforce Identity Pool during Step 2 identity provider configuration (if Workforce Identity Federation is enabled) |
+| `workforce_principal_set_prefix` | Use as the principal prefix when binding federated IdP groups in Stage 1 `var.iam` (`<prefix>/group/<group_id>`) |
 
 Once onboarding finishes, copy your new tenant's **`customer_id`** (UUID) and **`region`** (for example, `europe` or `us`) from the Google SecOps **Settings > Profile** page and proceed to [Stage 1 (`1-secops`)](../1-secops/).
 
@@ -234,22 +333,23 @@ Once onboarding finishes, copy your new tenant's **`customer_id`** (UUID) and **
 <!-- BEGIN TFDOC -->
 ## Files
 
-| name | description | modules |
-|---|---|---|
-| [kms.tf](./kms.tf) | Customer-Managed Encryption Key (CMEK) resources. | <code>kms</code> |
-| [main.tf](./main.tf) | Project, folder, APIs, and onboarding IAM. | <code>folder</code> · <code>project</code> |
-| [outputs.tf](./outputs.tf) | Module outputs. |  |
-| [providers.tf](./providers.tf) | Terraform providers. |  |
-| [variables.tf](./variables.tf) | Module variables. |  |
-| [versions.tf](./versions.tf) | Version pins. |  |
-| [vpcsc.tf](./vpcsc.tf) | VPC Service Controls configuration. |  |
+| name | description | modules | resources |
+|---|---|---|---|
+| [kms.tf](./kms.tf) | Customer-Managed Encryption Key (CMEK) resources. | <code>kms</code> |  |
+| [main.tf](./main.tf) | Project, folder, APIs, and onboarding IAM. | <code>folder</code> · <code>project</code> |  |
+| [outputs.tf](./outputs.tf) | Module outputs. |  |  |
+| [providers.tf](./providers.tf) | Terraform providers. |  |  |
+| [variables.tf](./variables.tf) | Module variables. |  |  |
+| [versions.tf](./versions.tf) | Version pins. |  |  |
+| [vpcsc.tf](./vpcsc.tf) | VPC Service Controls configuration. |  |  |
+| [workforce.tf](./workforce.tf) | Optional organization-level Workforce Identity Federation resources. |  | <code>google_iam_workforce_pool</code> · <code>google_iam_workforce_pool_provider</code> |
 
 ## Variables
 
 | name | description | type | required | default | producer |
 |---|---|:---:|:---:|:---:|:---:|
 | [billing_project](variables.tf#L31) | Billing and quota project ID used by the Terraform providers. | <code>string</code> | ✓ |  |  |
-| [organization_id](variables.tf#L89) | GCP Organization ID used for folder bootstrap and VPC-SC perimeters. | <code>string</code> | ✓ |  |  |
+| [organization_id](variables.tf#L89) | GCP Organization ID used for folder bootstrap, Workforce Identity Federation, and VPC-SC perimeters. | <code>string</code> | ✓ |  |  |
 | [project_id](variables.tf#L120) | GCP project ID to create (when project_create_config is set) or reuse. | <code>string</code> | ✓ |  |  |
 | [access_policy](variables.tf#L19) | Existing Access Context Manager policy ID (if null and VPC-SC is enabled, a scoped access policy is created). | <code>number</code> |  | <code>null</code> |  |
 | [allow_service_account_key_creation](variables.tf#L25) | Override iam.disableServiceAccountKeyCreation org policy to false on the SecOps project (opt-in only for legacy key-based feeds such as Google Workspace Domain-Wide Delegation). | <code>bool</code> |  | <code>false</code> |  |
@@ -259,6 +359,8 @@ Once onboarding finishes, copy your new tenant's **`customer_id`** (UUID) and **
 | [onboarding_principals](variables.tf#L83) | Optional list of IAM principals (for example, group:secops-onboarding@example.com) granted the least-privilege roles required to complete Step 2 SecOps onboarding on the project. | <code>list&#40;string&#41;</code> |  | <code>&#91;&#93;</code> |  |
 | [project_create_config](variables.tf#L94) | Create a new GCP project instead of reusing an existing one. | <code title="object&#40;&#123;&#10;  billing_account  &#61; string&#10;  parent           &#61; optional&#40;string&#41;&#10;  bootstrap_folder &#61; optional&#40;bool, false&#41;&#10;  folder_name      &#61; optional&#40;string, &#34;SecOps&#34;&#41;&#10;  folder_parent    &#61; optional&#40;string&#41;&#10;&#125;&#41;">object&#40;&#123;&#8230;&#125;&#41;</code> |  | <code>null</code> |  |
 | [vpc_sc_config](variables.tf#L125) | VPC Service Controls configuration for the Google SecOps project. | <code title="object&#40;&#123;&#10;  enabled               &#61; optional&#40;bool, false&#41;&#10;  enforce               &#61; optional&#40;bool, false&#41;&#10;  scc_enabled           &#61; optional&#40;bool, false&#41;&#10;  cmek_enabled          &#61; optional&#40;bool, false&#41;&#10;  cmek_project_number   &#61; optional&#40;string&#41;&#10;  soar_service_accounts &#61; optional&#40;list&#40;string&#41;, &#91;&#93;&#41;&#10;  access_policy_title   &#61; optional&#40;string, &#34;secops&#34;&#41;&#10;  perimeter_name        &#61; optional&#40;string, &#34;secops&#34;&#41;&#10;&#125;&#41;">object&#40;&#123;&#8230;&#125;&#41;</code> |  | <code>&#123;&#125;</code> |  |
+| [workforce_identity_config](variables.tf#L149) | Optional organization-level Workforce Identity Federation pool and SAML/OIDC providers for third-party SSO into Google SecOps. Requires roles/iam.workforcePoolAdmin at the organization level. Omit or leave disabled when using Cloud Identity. | <code title="object&#40;&#123;&#10;  enabled          &#61; optional&#40;bool, false&#41;&#10;  create_pool      &#61; optional&#40;bool, true&#41;&#10;  pool_id          &#61; optional&#40;string, &#34;secops-workforce-pool&#34;&#41;&#10;  display_name     &#61; optional&#40;string, &#34;Google SecOps Workforce Pool&#34;&#41;&#10;  description      &#61; optional&#40;string, &#34;Workforce Identity Federation pool for Google SecOps SSO.&#34;&#41;&#10;  disabled         &#61; optional&#40;bool, false&#41;&#10;  session_duration &#61; optional&#40;string, &#34;3600s&#34;&#41;&#10;  access_restrictions &#61; optional&#40;object&#40;&#123;&#10;    allowed_services            &#61; optional&#40;list&#40;string&#41;, &#91;&#93;&#41;&#10;    disable_programmatic_signin &#61; optional&#40;bool, false&#41;&#10;  &#125;&#41;&#41;&#10;  providers &#61; optional&#40;map&#40;object&#40;&#123;&#10;    display_name           &#61; optional&#40;string&#41;&#10;    description            &#61; optional&#40;string&#41;&#10;    disabled               &#61; optional&#40;bool, false&#41;&#10;    detailed_audit_logging &#61; optional&#40;bool, true&#41;&#10;    attribute_mapping      &#61; map&#40;string&#41;&#10;    attribute_condition    &#61; optional&#40;string&#41;&#10;    saml &#61; optional&#40;object&#40;&#123;&#10;      idp_metadata_xml      &#61; optional&#40;string&#41;&#10;      idp_metadata_xml_path &#61; optional&#40;string&#41;&#10;    &#125;&#41;&#41;&#10;    oidc &#61; optional&#40;object&#40;&#123;&#10;      issuer_uri &#61; string&#10;      client_id  &#61; string&#10;      jwks_json  &#61; optional&#40;string&#41;&#10;      web_sso_config &#61; optional&#40;object&#40;&#123;&#10;        response_type             &#61; optional&#40;string, &#34;CODE&#34;&#41;&#10;        assertion_claims_behavior &#61; optional&#40;string, &#34;MERGE_USER_INFO_OVER_ID_TOKEN_CLAIMS&#34;&#41;&#10;        additional_scopes         &#61; optional&#40;list&#40;string&#41;, &#91;&#93;&#41;&#10;      &#125;&#41;&#41;&#10;    &#125;&#41;&#41;&#10;    extra_attributes_oauth2_client &#61; optional&#40;object&#40;&#123;&#10;      attributes_type &#61; string&#10;      issuer_uri      &#61; string&#10;      client_id       &#61; string&#10;      filter          &#61; optional&#40;string&#41;&#10;    &#125;&#41;&#41;&#10;  &#125;&#41;&#41;, &#123;&#125;&#41;&#10;&#125;&#41;">object&#40;&#123;&#8230;&#125;&#41;</code> |  | <code>&#123;&#125;</code> |  |
+| [workforce_identity_secrets](variables.tf#L247) | Sensitive OIDC client secrets for Workforce Identity Federation providers, keyed by provider ID in workforce_identity_config.providers. Supply via environment variables (TF_VAR_workforce_identity_secrets) or a secret store rather than committing to source control. | <code title="map&#40;object&#40;&#123;&#10;  oidc_client_secret             &#61; optional&#40;string&#41;&#10;  extra_attributes_client_secret &#61; optional&#40;string&#41;&#10;&#125;&#41;&#41;">map&#40;object&#40;&#123;&#8230;&#125;&#41;&#41;</code> |  | <code>&#123;&#125;</code> |  |
 
 ## Outputs
 
@@ -271,4 +373,8 @@ Once onboarding finishes, copy your new tenant's **`customer_id`** (UUID) and **
 | [project_id](outputs.tf#L39) | Google SecOps GCP project ID (pass to Stage 1). |  |  |
 | [project_number](outputs.tf#L44) | Google SecOps GCP project number. |  |  |
 | [vpc_sc_perimeter](outputs.tf#L49) | VPC Service Controls perimeter resource for the SecOps project, if enabled. | ✓ |  |
+| [workforce_pool_id](outputs.tf#L55) | Workforce Identity Federation pool ID (select during Step 2 SecOps onboarding), if enabled. |  |  |
+| [workforce_pool_name](outputs.tf#L60) | Full Workforce Identity Federation pool resource name (locations/global/workforcePools/<pool_id>), if enabled. |  |  |
+| [workforce_principal_set_prefix](outputs.tf#L72) | IAM principalSet prefix for binding federated IdP groups in Stage 1 (append /group/<group_id>), if enabled. |  |  |
+| [workforce_provider_ids](outputs.tf#L81) | Map of configured Workforce Identity Federation provider IDs, if enabled. |  |  |
 <!-- END TFDOC -->
