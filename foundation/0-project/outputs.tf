@@ -51,3 +51,36 @@ output "vpc_sc_perimeter" {
   sensitive   = true
   value       = try(module.vpc-sc["secops"].perimeters[var.vpc_sc_config.perimeter_name], null)
 }
+
+output "workforce_pool_id" {
+  description = "Workforce Identity Federation pool ID (select during Step 2 SecOps onboarding), if enabled."
+  value       = local.workforce_pool_id
+}
+
+output "workforce_pool_name" {
+  description = "Full Workforce Identity Federation pool resource name (locations/global/workforcePools/<pool_id>), if enabled."
+  value = (
+    var.workforce_identity_config.enabled
+    ? try(
+      google_iam_workforce_pool.secops[0].name,
+      "locations/global/workforcePools/${var.workforce_identity_config.pool_id}"
+    )
+    : null
+  )
+}
+
+output "workforce_principal_set_prefix" {
+  description = "IAM principalSet prefix for binding federated IdP groups in Stage 1 (append /group/<group_id>), if enabled."
+  value = (
+    var.workforce_identity_config.enabled
+    ? "principalSet://iam.googleapis.com/locations/global/workforcePools/${local.workforce_pool_id}"
+    : null
+  )
+}
+
+output "workforce_provider_ids" {
+  description = "Map of configured Workforce Identity Federation provider IDs, if enabled."
+  value = {
+    for k, v in google_iam_workforce_pool_provider.providers : k => v.provider_id
+  }
+}

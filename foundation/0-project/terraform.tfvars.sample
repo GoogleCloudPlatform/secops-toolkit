@@ -44,10 +44,44 @@ cmek_config = {
 
 # Optional: VPC Service Controls (starts in dry-run mode until enforce = true)
 vpc_sc_config = {
-  enabled      = true
+  enabled      = false
   enforce      = false
   scc_enabled  = false
   cmek_enabled = false
   # Optional: explicit SOAR service accounts permitted to access Secret Manager
   # soar_service_accounts = ["serviceAccount:soar-sa@example-prod-secops-0.iam.gserviceaccount.com"]
 }
+
+# Optional: Organization-level Workforce Identity Federation for third-party SSO (Entra ID, Okta, AD FS).
+# Requires roles/iam.workforcePoolAdmin at the organization level.
+# Leave disabled when using Cloud Identity / Google Workspace or an existing org-level workforce pool.
+# workforce_identity_config = {
+#   enabled          = true
+#   pool_id          = "secops-workforce-pool"
+#   display_name     = "Google SecOps Workforce Pool"
+#   session_duration = "28800s" # 8 hours
+#   providers = {
+#     entra-id-oidc = {
+#       display_name = "Entra ID OIDC"
+#       attribute_mapping = {
+#         "google.subject"       = "assertion.sub"
+#         "google.groups"        = "assertion.groups"
+#         "google.display_name"  = "assertion.name"
+#         "attribute.first_name" = "assertion.given_name"
+#         "attribute.last_name"  = "assertion.family_name"
+#         "attribute.user_email" = "assertion.email"
+#       }
+#       oidc = {
+#         issuer_uri = "https://login.microsoftonline.com/<TENANT_ID>/v2.0"
+#         client_id  = "<APP_CLIENT_ID>"
+#         web_sso_config = {
+#           response_type             = "CODE"
+#           assertion_claims_behavior = "MERGE_USER_INFO_OVER_ID_TOKEN_CLAIMS"
+#           additional_scopes         = ["email", "profile"]
+#         }
+#       }
+#     }
+#   }
+# }
+# Pass OIDC client secrets securely via environment variable rather than committing them:
+# export TF_VAR_workforce_identity_secrets='{"entra-id-oidc":{"oidc_client_secret":"<SECRET>"}}'

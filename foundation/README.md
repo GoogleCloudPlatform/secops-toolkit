@@ -34,13 +34,13 @@ Both stages use the declarative resource factory pattern from Cloud Foundation F
 
 Provisioning a Google SecOps tenant follows a three-step workflow documented in [Link a Google SecOps instance to Google Cloud](https://cloud.google.com/chronicle/docs/onboard/link-chronicle-cloud):
 
-1. **Step 1 — Stage 0: Environment preparation (`0-project`, automated with Terraform)**: Create or reuse the Google Cloud project (and optional SecOps folder), enable `chronicle.googleapis.com`, configure Essential Contacts, grant onboarding IAM roles to your onboarding group, and optionally provision Customer-Managed Encryption Keys (CMEK) and VPC Service Controls.
+1. **Step 1 — Stage 0: Environment preparation (`0-project`, automated with Terraform)**: Create or reuse the Google Cloud project (and optional SecOps folder), enable `chronicle.googleapis.com`, configure Essential Contacts, grant onboarding IAM roles to your onboarding group, and optionally provision Customer-Managed Encryption Keys (CMEK), VPC Service Controls, and organization-level Workforce Identity Federation.
 2. **Step 2 — Tenant provisioning and onboarding (manual in the Google Cloud console)**: Provision the Google SecOps instance through the Google onboarding activation link sent to your onboarding SME (this provisioning step cannot be automated by using Terraform). Select the `project_id` and optional `kms_key_id` output by Stage 0, link your identity provider (Cloud Identity or Workforce Identity Federation), and record the resulting SecOps `customer_id` and `region`.
 3. **Step 3 — Stage 1: SecOps configuration (`1-secops`, automated with Terraform)**: Configure least-privilege custom roles, additive IAM and Data RBAC labels and scopes, native Terraform SOAR resources (environments, case stages, and case close definitions), custom log types, third-party and webhook feeds, Secret Manager storage, and Cloud Monitoring dashboards and alerts.
 
 | Lifecycle Step | Execution | Directory / Tool | Responsibility | Key Outputs for Next Step |
 |---|---|---|---|---|
-| **1. Stage 0** | Automated (Terraform) | [0-project](./0-project/) | Folder and project setup, Chronicle API, onboarding IAM, CMEK, VPC-SC | `project_id`, `project_number`, `kms_key_id`, `chronicle_service_agent` |
+| **1. Stage 0** | Automated (Terraform) | [0-project](./0-project/) | Folder and project setup, Chronicle API, onboarding IAM, optional CMEK, VPC-SC, and Workforce Identity Federation | `project_id`, `project_number`, `kms_key_id`, `chronicle_service_agent`, `workforce_pool_id` |
 | **2. Tenant Provisioning** | **Manual** | Google Cloud console / Onboarding link | Provision the Google SecOps instance and bind it to the GCP project, CMEK key, and IdP | `customer_id`, `region` |
 | **3. Stage 1** | Automated (Terraform) | [1-secops](./1-secops/) | Custom roles, IAM and Data RBAC, SOAR setup, feeds, Secret Manager, Cloud Monitoring | `custom_roles`, `environments`, `monitoring_dashboard_id`, `webhook_feeds` |
 
