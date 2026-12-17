@@ -214,6 +214,7 @@ resource "helm_release" "bindplane" {
   name             = "bindplane"
   repository       = "https://observiq.github.io/bindplane-op-helm"
   chart            = "bindplane"
+  version          = var.bindplane_config.chart_version
   namespace        = "bindplane"
   create_namespace = false
   values = [templatefile("${path.module}/config/values.yaml.tpl", {

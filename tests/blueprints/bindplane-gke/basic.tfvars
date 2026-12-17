@@ -13,6 +13,9 @@
 # limitations under the License.
 
 project_id = "test"
+bindplane_config = {
+  chart_version = "1.36.4"
+}
 project_create = {
   billing_account_id = "12345-ABCDEF-12345"
   parent             = "folders/2345678901"
