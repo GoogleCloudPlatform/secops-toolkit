@@ -97,7 +97,7 @@ Standalone deployments and tools for operationalizing Google SecOps. See [`bluep
       <br>
       <sub>Observability</sub>
       <br>
-      Cloud Monitoring dashboard and 10 alert policies for ingestion, forwarders, and Chronicle API health.
+      Two Cloud Monitoring dashboards plus Tier 1 and Tier 2 alert policies for ingestion, feeds, parsers, agents, CMEK, Chronicle APIs, detection rule guardrails, and audit governance.
     </td>
     <td width="33%" valign="top">
       <strong><a href="./blueprints/secops-tenant/"><code>secops-tenant</code></a></strong>

@@ -16,3 +16,4 @@ module: blueprints/secops-monitoring
 
 tests:
   basic:
+  full:

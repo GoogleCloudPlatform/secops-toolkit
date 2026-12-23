@@ -63,8 +63,18 @@ output "ingestion_api_service_accounts" {
 }
 
 output "monitoring_dashboard_id" {
-  description = "Cloud Monitoring SecOps dashboard resource ID, if monitoring is enabled."
+  description = "Cloud Monitoring SecOps ingestion dashboard resource ID, if monitoring is enabled."
   value       = try(module.secops_monitoring[0].dashboard_id, null)
+}
+
+output "monitoring_dashboard_ids" {
+  description = "Map of deployed Cloud Monitoring SecOps dashboard resource IDs, if monitoring is enabled."
+  value       = try(module.secops_monitoring[0].dashboard_ids, {})
+}
+
+output "monitoring_platform_dashboard_id" {
+  description = "Cloud Monitoring SecOps API, rules, and platform dashboard resource ID, if monitoring is enabled."
+  value       = try(module.secops_monitoring[0].platform_dashboard_id, null)
 }
 
 output "project_id" {

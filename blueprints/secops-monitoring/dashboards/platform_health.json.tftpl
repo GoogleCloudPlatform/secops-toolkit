@@ -1,0 +1,560 @@
+{
+  "displayName": "SecOps API, Rules, and Platform Health",
+  "dashboardFilters": [
+    {
+      "labelKey": "method",
+      "filterType": "RESOURCE_LABEL",
+      "stringValue": "",
+      "valueType": "STRING"
+    },
+    {
+      "labelKey": "response_code",
+      "filterType": "METRIC_LABEL",
+      "stringValue": "",
+      "valueType": "STRING"
+    }
+  ],
+  "mosaicLayout": {
+    "columns": 48,
+    "tiles": [
+      {
+        "width": 48,
+        "height": 4,
+        "widget": {
+          "title": "Active API and Audit Incidents",
+          "sectionHeader": {
+            "subtitle": "For detection latency and playbook queues, open Rule Observability and Response Health Hub inside Google SecOps.",
+            "dividerBelow": true
+          }
+        }
+      },
+      {
+        "yPos": 4,
+        "width": 48,
+        "height": 12,
+        "widget": {
+          "title": "Active SecOps API and Platform Incidents",
+          "incidentList": {
+            "monitoredResources": [
+              {
+                "type": "consumed_api",
+                "labels": {
+                  "service": "chronicle.googleapis.com"
+                }
+              },
+              {
+                "type": "consumer_quota",
+                "labels": {
+                  "service": "chronicle.googleapis.com"
+                }
+              },
+              {
+                "type": "audited_resource"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "yPos": 16,
+        "width": 48,
+        "height": 4,
+        "widget": {
+          "title": "Chronicle API Health and Quotas",
+          "sectionHeader": {
+            "dividerBelow": true
+          }
+        }
+      },
+      {
+        "yPos": 20,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "API Request Rate by Method",
+          "xyChart": {
+            "chartOptions": {
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "resource.label.\"method\""
+                      ],
+                      "perSeriesAligner": "ALIGN_RATE"
+                    },
+                    "filter": "resource.type=\"consumed_api\" AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_count\""
+                  }
+                }
+              }
+            ],
+            "yAxis": {
+              "label": "Requests / sec",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "xPos": 24,
+        "yPos": 20,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "API Error Rate (4xx, 5xx, and 429)",
+          "xyChart": {
+            "chartOptions": {
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "legendTemplate": "class: $${metric.label.response_code_class}",
+                "minAlignmentPeriod": "60s",
+                "plotType": "STACKED_BAR",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "metric.label.\"response_code_class\""
+                      ],
+                      "perSeriesAligner": "ALIGN_RATE"
+                    },
+                    "filter": "resource.type=\"consumed_api\" AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_count\" AND metric.label.\"response_code_class\"=one_of(\"4xx\",\"5xx\")"
+                  }
+                }
+              },
+              {
+                "legendTemplate": "HTTP 429",
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "perSeriesAligner": "ALIGN_RATE"
+                    },
+                    "filter": "resource.type=\"consumed_api\" AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_count\" AND metric.label.\"response_code\"=\"429\""
+                  }
+                }
+              }
+            ],
+            "yAxis": {
+              "label": "Errors / sec",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 36,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "API Latency p95 and p99 by Method (s)",
+          "xyChart": {
+            "chartOptions": {
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "legendTemplate": "p95: $${resource.label.method}",
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_PERCENTILE_95",
+                      "groupByFields": [
+                        "resource.label.\"method\""
+                      ],
+                      "perSeriesAligner": "ALIGN_DELTA"
+                    },
+                    "filter": "resource.type=\"consumed_api\" AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_latencies\""
+                  }
+                }
+              },
+              {
+                "legendTemplate": "p99: $${resource.label.method}",
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_PERCENTILE_99",
+                      "groupByFields": [
+                        "resource.label.\"method\""
+                      ],
+                      "perSeriesAligner": "ALIGN_DELTA"
+                    },
+                    "filter": "resource.type=\"consumed_api\" AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_latencies\""
+                  }
+                }
+              }
+            ],
+            "yAxis": {
+              "label": "Latency (s)",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "xPos": 24,
+        "yPos": 36,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "Authentication Failures (401/403) by Method and Code",
+          "xyChart": {
+            "chartOptions": {
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "LINE",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "resource.label.\"method\"",
+                        "metric.label.\"response_code\""
+                      ],
+                      "perSeriesAligner": "ALIGN_RATE"
+                    },
+                    "filter": "resource.type=\"consumed_api\" AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_count\" AND metric.label.\"response_code\"=one_of(\"401\",\"403\")"
+                  }
+                }
+              }
+            ],
+            "yAxis": {
+              "label": "Failures / sec",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 52,
+        "width": 48,
+        "height": 14,
+        "widget": {
+          "title": "API Consumer Quota Exceeded Events",
+          "xyChart": {
+            "chartOptions": {
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "60s",
+                "plotType": "STACKED_BAR",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "60s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "metric.label.\"quota_metric\"",
+                        "metric.label.\"limit_name\""
+                      ],
+                      "perSeriesAligner": "ALIGN_COUNT_TRUE"
+                    },
+                    "filter": "resource.type=\"consumer_quota\" AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/quota/exceeded\""
+                  }
+                }
+              }
+            ],
+            "yAxis": {
+              "label": "Events",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "yPos": 66,
+        "width": 48,
+        "height": 4,
+        "widget": {
+          "title": "Detection Rule Guardrails and Governance",
+          "sectionHeader": {
+            "subtitle": "System Event transitions are retained in the _Required audit bucket for 400 days. Set rule_execution_state.mode to metric or both to add the trend chart.",
+            "dividerBelow": true
+          }
+        }
+      },
+%{ if rule_state_metric_enabled ~}
+      {
+        "yPos": 70,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "Rule Execution State Transitions",
+          "xyChart": {
+            "chartOptions": {
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "300s",
+                "plotType": "STACKED_BAR",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "300s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "metric.label.\"execution_state\""
+                      ],
+                      "perSeriesAligner": "ALIGN_SUM"
+                    },
+                    "filter": "resource.type=\"audited_resource\" AND metric.type=\"logging.googleapis.com/user/secops/rule_execution_state_transitions\""
+                  }
+                }
+              }
+            ],
+            "yAxis": {
+              "label": "Transitions",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "xPos": 24,
+        "yPos": 70,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "Rule Guardrail Transition Logs",
+          "logsPanel": {
+            "filter": "log_id(\"cloudaudit.googleapis.com/system_event\") AND protoPayload.serviceName=\"chronicle.googleapis.com\" AND protoPayload.methodName=\"google.cloud.chronicle.v1.RuleService.UpdateRuleExecutionState\"",
+            "resourceNames": [
+              "projects/${project_id}"
+            ]
+          }
+        }
+      },
+%{ else ~}
+      {
+        "yPos": 70,
+        "width": 48,
+        "height": 16,
+        "widget": {
+          "title": "Rule Guardrail Transition Logs (DEFAULT, LIMITED, PAUSED)",
+          "logsPanel": {
+            "filter": "log_id(\"cloudaudit.googleapis.com/system_event\") AND protoPayload.serviceName=\"chronicle.googleapis.com\" AND protoPayload.methodName=\"google.cloud.chronicle.v1.RuleService.UpdateRuleExecutionState\"",
+            "resourceNames": [
+              "projects/${project_id}"
+            ]
+          }
+        }
+      },
+%{ endif ~}
+      {
+        "yPos": 86,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "SecOps Admin Changes (Rules, Feeds, Parsers, Data RBAC)",
+          "logsPanel": {
+            "filter": "log_id(\"cloudaudit.googleapis.com/activity\") AND protoPayload.serviceName=\"chronicle.googleapis.com\" AND protoPayload.methodName=~\"\\\\.(DeleteRule|UpdateRuleDeployment|DeleteFeed|DisableFeed|DeleteParser|DeactivateParser|DeleteParserExtension|(Create|Update|Delete)DataAccess(Scope|Label))$\"",
+            "resourceNames": [
+              "projects/${project_id}"
+            ]
+          }
+        }
+      },
+      {
+        "xPos": 24,
+        "yPos": 86,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "Project IAM, KMS, and VPC-SC Audit Events",
+          "logsPanel": {
+            "filter": "log_id(\"cloudaudit.googleapis.com/policy\") OR (log_id(\"cloudaudit.googleapis.com/activity\") AND ((resource.type=\"project\" AND protoPayload.serviceName=\"cloudresourcemanager.googleapis.com\" AND protoPayload.methodName=\"SetIamPolicy\") OR (protoPayload.serviceName=\"cloudkms.googleapis.com\" AND (protoPayload.methodName=\"DestroyCryptoKeyVersion\" OR protoPayload.methodName=\"UpdateCryptoKeyVersion\"))))",
+            "resourceNames": [
+              "projects/${project_id}"
+            ]
+          }
+        }
+      },
+      {
+        "yPos": 102,
+        "width": 48,
+        "height": 4,
+        "widget": {
+          "title": "SOAR and Feed Activity Operational Logs (Preview)",
+          "sectionHeader": {
+            "subtitle": "Populated when SOAR operational logs (chronicle-soar) or feed activity logs (ingestion_activity) are active and not excluded by Log Router filters.",
+            "dividerBelow": true
+          }
+        }
+      },
+%{ if soar_metric_enabled ~}
+      {
+        "yPos": 106,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "SOAR Error Logs by Container",
+          "xyChart": {
+            "chartOptions": {
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "300s",
+                "plotType": "STACKED_BAR",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "300s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "metric.label.\"container_name\""
+                      ],
+                      "perSeriesAligner": "ALIGN_SUM"
+                    },
+                    "filter": "resource.type=\"k8s_container\" AND metric.type=\"logging.googleapis.com/user/secops/soar_errors\""
+                  }
+                }
+              }
+            ],
+            "yAxis": {
+              "label": "Errors",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "xPos": 24,
+        "yPos": 106,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "SOAR Operational Error Logs",
+          "logsPanel": {
+            "filter": "resource.labels.namespace_name=\"chronicle-soar\" AND severity>=ERROR",
+            "resourceNames": [
+              "projects/${project_id}"
+            ]
+          }
+        }
+      },
+%{ else ~}
+      {
+        "yPos": 106,
+        "width": ${feed_activity_metric_active ? 48 : 24},
+        "height": 16,
+        "widget": {
+          "title": "SOAR Operational Error Logs",
+          "logsPanel": {
+            "filter": "resource.labels.namespace_name=\"chronicle-soar\" AND severity>=ERROR",
+            "resourceNames": [
+              "projects/${project_id}"
+            ]
+          }
+        }
+      },
+%{ endif ~}
+%{ if feed_activity_metric_active ~}
+      {
+        "yPos": 122,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "Feed Activity Errors by Error Type",
+          "xyChart": {
+            "chartOptions": {
+              "mode": "COLOR"
+            },
+            "dataSets": [
+              {
+                "minAlignmentPeriod": "300s",
+                "plotType": "STACKED_BAR",
+                "targetAxis": "Y1",
+                "timeSeriesQuery": {
+                  "timeSeriesFilter": {
+                    "aggregation": {
+                      "alignmentPeriod": "300s",
+                      "crossSeriesReducer": "REDUCE_SUM",
+                      "groupByFields": [
+                        "metric.label.\"error_type\""
+                      ],
+                      "perSeriesAligner": "ALIGN_SUM"
+                    },
+                    "filter": "resource.type=\"logging_bucket\" AND metric.type=\"logging.googleapis.com/user/secops/feed_activity_errors\""
+                  }
+                }
+              }
+            ],
+            "yAxis": {
+              "label": "Errors",
+              "scale": "LINEAR"
+            }
+          }
+        }
+      },
+      {
+        "xPos": 24,
+        "yPos": 122,
+        "width": 24,
+        "height": 16,
+        "widget": {
+          "title": "Feed Activity and STS Error Logs",
+          "logsPanel": {
+            "filter": "(log_id(\"chronicle.googleapis.com/ingestion_activity\") AND (jsonPayload.httpStatusCode>=400 OR jsonPayload.errorDetails.errorType:*)) OR (resource.type=\"storage_transfer_job\" AND log_id(\"storagetransfer.googleapis.com/transfer_activity\") AND severity>=ERROR)",
+            "resourceNames": [
+              "projects/${project_id}"
+            ]
+          }
+        }
+      }
+%{ else ~}
+      {
+%{ if !soar_metric_enabled ~}
+        "xPos": 24,
+%{ endif ~}
+        "yPos": ${soar_metric_enabled ? 122 : 106},
+        "width": ${soar_metric_enabled ? 48 : 24},
+        "height": 16,
+        "widget": {
+          "title": "Feed Activity and STS Error Logs",
+          "logsPanel": {
+            "filter": "(log_id(\"chronicle.googleapis.com/ingestion_activity\") AND (jsonPayload.httpStatusCode>=400 OR jsonPayload.errorDetails.errorType:*)) OR (resource.type=\"storage_transfer_job\" AND log_id(\"storagetransfer.googleapis.com/transfer_activity\") AND severity>=ERROR)",
+            "resourceNames": [
+              "projects/${project_id}"
+            ]
+          }
+        }
+      }
+%{ endif ~}
+    ]
+  }
+}
