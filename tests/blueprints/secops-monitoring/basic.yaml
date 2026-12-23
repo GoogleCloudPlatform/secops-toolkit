@@ -12,12 +12,59 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+
 values:
-  google_monitoring_alert_policy.auth_failure_alert[0]:
+  google_monitoring_alert_policy.agent_exporter_queue_high[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 900s
+        evaluation_interval: 60s
+        labels: null
+        query: 100 * sum by (collector_id, input_type) (avg_over_time(chronicle_googleapis_com:agent_exporter_queue_size{monitored_resource="chronicle.googleapis.com/Collector"}[5m]))
+          / (sum by (collector_id, input_type) (avg_over_time(chronicle_googleapis_com:agent_exporter_queue_capacity{monitored_resource="chronicle.googleapis.com/Collector"}[5m]))
+          > 0) > 80
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Collection agent exporter queue utilization > 80% for 900s
+    deletion_policy: DELETE
+    display_name: SecOps Collection Agent Exporter Queue High
+    documentation:
+    - content: 'Collection agent `${metric.label.collector_id}` (exporter: `${metric.label.input_type}`)
+        exporter queue exceeded 80% capacity for 900s. Inspect agent throughput, persistent
+        buffer size, and upstream HTTP 429/5xx responses.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: agents
+      priority: low
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.agent_exporter_refused[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -30,40 +77,406 @@ values:
       - aggregations:
         - alignment_period: 60s
           cross_series_reducer: REDUCE_SUM
-          group_by_fields: null
-          per_series_aligner: ALIGN_RATE
+          group_by_fields:
+          - resource.label.collector_id
+          - metric.label.input_type
+          per_series_aligner: ALIGN_SUM
         comparison: COMPARISON_GT
         denominator_aggregations: []
         denominator_filter: null
-        duration: 60s
+        duration: 300s
         evaluation_missing_data: null
-        filter: metric.type="serviceruntime.googleapis.com/api/request_count" resource.type="consumed_api"
-          resource.label.service="chronicle.googleapis.com" (metric.label.response_code="401"
-          OR metric.label.response_code="403")
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/agent/exporter_refused_spans_count"
         forecast_options: []
-        threshold_value: 5
+        threshold_value: 0
         trigger: []
-      display_name: Chronicle API 401/403 rate exceeds 5 req/s
+      display_name: Collection agent exporter refused spans > 0 for 300s
     deletion_policy: DELETE
-    display_name: Chronicle API - High Auth Failures
+    display_name: SecOps Collection Agent Exporter Refused Spans
     documentation:
-    - content: Authentication/authorization failures (HTTP 401/403) on `chronicle.googleapis.com`
-        exceeded 5 req/s. Investigate misconfigured collectors, expired credentials,
-        VPC-SC denials, or unauthorized API access attempts.
+    - content: 'Collection agent `${resource.label.collector_id}` (exporter: `${metric.label.input_type}`)
+        refused spans for 300s. Check queue saturation, SecOps burst-limit rejections,
+        credentials, and network connectivity.'
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: agents
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.agent_silence[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.collector_id
+          per_series_aligner: ALIGN_SUM
+        duration: 3600s
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/agent/exporter_accepted_spans_count"
+        trigger:
+        - count: 1
+          percent: null
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: No accepted spans from a collection agent for 3600s
+    deletion_policy: DELETE
+    display_name: Detect Silent SecOps Collection Agents
+    documentation:
+    - content: Collection agent `${resource.label.collector_id}` has reported no exporter-accepted
+        spans for 3600s (plus 300s alignment window). Verify the Bindplane/collection
+        agent host, service status, and egress connectivity.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: agents
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.api_429_rate[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.method
+          per_series_aligner: ALIGN_RATE
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 300s
+        evaluation_missing_data: null
+        filter: resource.type = "consumed_api" AND resource.label.service = "chronicle.googleapis.com"
+          AND metric.type = "serviceruntime.googleapis.com/api/request_count" AND
+          metric.label.response_code = "429"
+        forecast_options: []
+        threshold_value: 1
+        trigger: []
+      display_name: Chronicle API HTTP 429 rate > 1 req/s for 300s
+    deletion_policy: DELETE
+    display_name: Chronicle API - High 429 Rate-Limit Errors
+    documentation:
+    - content: 'HTTP 429 (`RESOURCE_EXHAUSTED`) responses on `chronicle.googleapis.com`
+        (method: `${resource.label.method}`) exceeded 1 req/s for 300s. Check client
+        retry backoff, burst ingestion limits, and API quota utilization.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: api
+      priority: low
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.api_quota_exceeded[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - metric.label.quota_metric
+          - metric.label.limit_name
+          per_series_aligner: ALIGN_COUNT_TRUE
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 60s
+        evaluation_missing_data: null
+        filter: resource.type = "consumer_quota" AND resource.label.service = "chronicle.googleapis.com"
+          AND metric.type = "serviceruntime.googleapis.com/quota/exceeded"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: Chronicle API consumer quota exceeded
+    deletion_policy: DELETE
+    display_name: Chronicle API - Consumer Quota Exceeded
+    documentation:
+    - content: 'A `chronicle.googleapis.com` API quota was exceeded (`quota_metric`:
+        `${metric.label.quota_metric}`, `limit_name`: `${metric.label.limit_name}`).
+        This tracks API rate/allocation quotas rather than ingestion byte burst limits.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: ERROR
+    timeouts: null
+    user_labels:
+      domain: api
+      priority: high
+      service: secops
+      severity: error
+  google_monitoring_alert_policy.auth_failure_alert[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.method
+          - metric.label.response_code
+          per_series_aligner: ALIGN_RATE
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 300s
+        evaluation_missing_data: null
+        filter: resource.type="consumed_api" AND resource.label.service="chronicle.googleapis.com"
+          AND metric.type="serviceruntime.googleapis.com/api/request_count" AND metric.label.response_code=one_of("401",
+          "403")
+        forecast_options: []
+        threshold_value: 0.1
+        trigger: []
+      display_name: Chronicle API 401/403 rate exceeds 0.1 req/s
+    deletion_policy: DELETE
+    display_name: Chronicle API - High Auth Failures
+    documentation:
+    - content: 'HTTP `${metric.label.response_code}` authentication/authorization
+        failures on `chronicle.googleapis.com` (method: `${resource.label.method}`)
+        exceeded 0.1 req/s for 300s. Investigate misconfigured collectors, expired
+        credentials, VPC Service Controls denials, or unauthorized API access.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: api
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.azure_event_hub_unhealthy[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_MAX
+          group_by_fields:
+          - resource.label.collector_id
+          - resource.label.log_type
+          - metric.label.feed_name
+          - metric.label.state
+          per_series_aligner: ALIGN_MAX
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 1800s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/azure_event_hub/is_unhealthy"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: Azure Event Hub feed reported unhealthy for 1800s
+    deletion_policy: DELETE
+    display_name: SecOps Azure Event Hub Feed Unhealthy
+    documentation:
+    - content: 'Azure Event Hub feed `${metric.label.feed_name}` (`log_type`: `${resource.label.log_type}`)
+        reported unhealthy (`state`: `${metric.label.state}`) for 1800s. Verify Azure
+        Event Hub credentials, consumer group, and network access in Google SecOps
+        Health Hub.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: feeds
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.cmek_instance_unhealthy[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 60s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.instance_id
+          - metric.label.key_id
+          - metric.label.key_disabled_reason
+          per_series_aligner: ALIGN_COUNT_FALSE
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 300s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/Compliance" AND metric.type
+          = "chronicle.googleapis.com/compliance/cmek/instance_healthy"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: Chronicle CMEK health status is false
+    deletion_policy: DELETE
+    display_name: SecOps CMEK Instance Unhealthy
+    documentation:
+    - content: 'The Customer-Managed Encryption Key (CMEK) for Google SecOps instance
+        `${resource.label.instance_id}` (`key_id`: `${metric.label.key_id}`) is unhealthy
+        or inaccessible (`reason`: `${metric.label.key_disabled_reason}`). Restore
+        Cloud KMS/EKM key access immediately; Google SecOps deletes inaccessible data
+        after 30 days.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: CRITICAL
+    timeouts: null
+    user_labels:
+      domain: compliance
+      priority: high
+      service: secops
+      severity: critical
+  google_monitoring_alert_policy.event_validation_failure_rate[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 1800s
+        evaluation_interval: 300s
+        labels: null
+        query: (100 * sum by (log_type) (increase(chronicle_googleapis_com:normalizer_event_record_count{monitored_resource="chronicle.googleapis.com/Collector",state=~"failed_validation|failed_enrichment"}[1h]))
+          / sum by (log_type) (increase(chronicle_googleapis_com:normalizer_event_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          > 5) and (sum by (log_type) (increase(chronicle_googleapis_com:normalizer_event_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          > 100)
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Event validation/enrichment failure rate > 5% for 1800s
+    deletion_policy: DELETE
+    display_name: SecOps Event Validation Failure Rate High
+    documentation:
+    - content: More than 5% of generated UDM events for `log_type` `${metric.label.log_type}`
+        failed validation or enrichment over 1 hour (`normalizer/event/record_count`).
+        Inspect parser output and recent parser or extension changes in Health Hub.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: normalization
+      priority: medium
+      service: secops
       severity: warning
   google_monitoring_alert_policy.forwarder_buffer_usage[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -95,24 +508,31 @@ values:
     deletion_policy: DELETE
     display_name: Forwarder Buffer Usage High
     documentation:
-    - content: 'Google SecOps forwarder (collector_id: ${resource.label.collector_id},
-        input_type: ${metric.label.input_type}, buffer_type: ${metric.label.buffer_type})
+    - content: 'Legacy Google SecOps forwarder (`collector_id`: `${resource.label.collector_id}`,
+        `input_type`: `${metric.label.input_type}`, `buffer_type`: `${metric.label.buffer_type}`)
         exceeded 80% mean buffer usage over 1 hour. Check forwarder connectivity,
-        throughput, and host resources.'
+        throughput, and host resources. Note: the legacy forwarder reaches EOL on
+        January 1, 2027 (ingestion stops April 1, 2027); use `agent_exporter_queue_high`
+        for Bindplane collection agents.'
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: forwarders
+      priority: low
+      service: secops
       severity: warning
   google_monitoring_alert_policy.forwarder_log_type_silence[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -125,8 +545,15 @@ values:
           - resource.label.log_type
           per_series_aligner: ALIGN_SUM
         duration: 3600s
-        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
-          = "chronicle.googleapis.com/ingestion/log/record_count"
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND resource.label.collector_id
+          != one_of("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "aaaa1111-aaaa-1111-aaaa-1111aaaa1111",
+          "aaaa1111-aaaa-1111-aaaa-1111aaaa1112", "aaaa1111-aaaa-1111-aaaa-1111aaaa1113",
+          "aaaa1111-aaaa-1111-aaaa-1111aaaa1114", "aaaa1111-aaaa-1111-aaaa-1111aaaa1115",
+          "aaaa2222-aaaa-2222-aaaa-2222aaaa2222", "aaaa3333-aaaa-3333-aaaa-3333aaaa3333",
+          "aaaa4444-aaaa-4444-aaaa-4444aaaa4444", "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+          "cccccccc-cccc-cccc-cccc-cccccccccccc", "dddddddd-dddd-dddd-dddd-dddddddddddd",
+          "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee", "ffffffff-ffff-ffff-ffff-ffffffffffff")
+          AND metric.type = "chronicle.googleapis.com/ingestion/log/record_count"
         trigger:
         - count: 1
           percent: null
@@ -139,23 +566,29 @@ values:
     deletion_policy: DELETE
     display_name: Silent Chronicle Forwarder and LogType
     documentation:
-    - content: No logs have been received for collector_id ${resource.label.collector_id}
-        and log_type ${resource.label.log_type} for 3600s. Check the upstream log
-        source and collector pipeline.
+    - content: No logs have been received for `collector_id` `${resource.label.collector_id}`
+        and `log_type` `${resource.label.log_type}` for 3600s (plus 300s alignment
+        window). Check the upstream log source and collector pipeline, or exclude
+        low-frequency log types via `excluded_log_types`.
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: forwarders
+      priority: low
+      service: secops
       severity: warning
   google_monitoring_alert_policy.high_error_rate_alert[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -168,15 +601,16 @@ values:
       - aggregations:
         - alignment_period: 60s
           cross_series_reducer: REDUCE_SUM
-          group_by_fields: null
+          group_by_fields:
+          - resource.label.method
           per_series_aligner: ALIGN_RATE
         comparison: COMPARISON_GT
         denominator_aggregations: []
         denominator_filter: null
         duration: 300s
         evaluation_missing_data: null
-        filter: metric.type="serviceruntime.googleapis.com/api/request_count" resource.type="consumed_api"
-          resource.label.service="chronicle.googleapis.com" metric.label.response_code_class="5xx"
+        filter: resource.type="consumed_api" AND resource.label.service="chronicle.googleapis.com"
+          AND metric.type="serviceruntime.googleapis.com/api/request_count" AND metric.label.response_code_class="5xx"
         forecast_options: []
         threshold_value: 0.1
         trigger: []
@@ -184,23 +618,28 @@ values:
     deletion_policy: DELETE
     display_name: Chronicle API - High 5xx Error Rate
     documentation:
-    - content: Server-side 5xx errors on `chronicle.googleapis.com` exceeded 0.1 req/s
-        for 5 minutes. Check Cloud Logging for failing API methods and Google Cloud
-        Service Health.
+    - content: 'Server-side 5xx errors on `chronicle.googleapis.com` (method: `${resource.label.method}`)
+        exceeded 0.1 req/s for 300s. Check Cloud Logging for failing requests and
+        Google Cloud Service Health.'
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: api
+      priority: medium
+      service: secops
       severity: warning
   google_monitoring_alert_policy.high_latency_alert[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -212,16 +651,17 @@ values:
       condition_threshold:
       - aggregations:
         - alignment_period: 60s
-          cross_series_reducer: REDUCE_MEAN
-          group_by_fields: null
-          per_series_aligner: ALIGN_PERCENTILE_95
+          cross_series_reducer: REDUCE_PERCENTILE_95
+          group_by_fields:
+          - resource.label.method
+          per_series_aligner: ALIGN_DELTA
         comparison: COMPARISON_GT
         denominator_aggregations: []
         denominator_filter: null
         duration: 300s
         evaluation_missing_data: null
-        filter: metric.type="serviceruntime.googleapis.com/api/request_latencies"
-          resource.type="consumed_api" resource.label.service="chronicle.googleapis.com"
+        filter: resource.type = "consumed_api" AND resource.label.service = "chronicle.googleapis.com"
+          AND metric.type = "serviceruntime.googleapis.com/api/request_latencies"
         forecast_options: []
         threshold_value: 2
         trigger: []
@@ -229,23 +669,83 @@ values:
     deletion_policy: DELETE
     display_name: Chronicle API - High p95 Latency (>2s)
     documentation:
-    - content: The 95th-percentile request latency for `chronicle.googleapis.com`
-        exceeded 2s for 5 minutes. Check SecOps API health, query complexity, and
-        Google Cloud Service Health.
+    - content: 'The 95th-percentile request latency for `chronicle.googleapis.com`
+        (method: `${resource.label.method}`) exceeded 2s for 300s. Check SecOps API
+        health, query complexity, or exclude expected long-running methods via `excluded_methods`.'
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: api
+      priority: low
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.https_push_feed_unhealthy[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_MAX
+          group_by_fields:
+          - resource.label.collector_id
+          - resource.label.log_type
+          - metric.label.feed_name
+          - metric.label.state
+          per_series_aligner: ALIGN_MAX
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 1800s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/https_push/is_unhealthy"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: HTTPS push feed reported unhealthy for 1800s
+    deletion_policy: DELETE
+    display_name: SecOps HTTPS Push Feed Unhealthy
+    documentation:
+    - content: 'HTTPS push feed `${metric.label.feed_name}` (`log_type`: `${resource.label.log_type}`,
+        webhook/Firehose/Pub/Sub) reported unhealthy (`state`: `${metric.label.state}`)
+        for 1800s. Inspect the feed in Google SecOps Health Hub and verify webhook
+        secret/API key health.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: feeds
+      priority: medium
+      service: secops
       severity: warning
   google_monitoring_alert_policy.ingestion_quota_rejection[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -258,32 +758,572 @@ values:
         duration: 300s
         evaluation_interval: 60s
         labels: null
-        query: sum(rate(chronicle_googleapis_com:ingestion_log_quota_rejected_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[5m]))
+        query: sum by (collector_id, log_type, quota_type) (rate(chronicle_googleapis_com:ingestion_log_quota_rejected_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[5m]))
           > 0
         rule_group: null
       condition_sql: []
       condition_threshold: []
-      display_name: Ingestion Quota Rejection
+      display_name: Ingestion Quota Rejection by collector, log type, and quota type
     deletion_policy: DELETE
     display_name: Ingestion Quota Rejection Alert Policy
     documentation:
-    - content: Google SecOps is actively rejecting incoming log bytes because the
-        ingestion quota limit has been exceeded. Inspect top-volume log types and
-        collectors immediately to prevent data loss.
+    - content: Google SecOps rejected incoming log bytes for collector `${metric.label.collector_id}`,
+        log type `${metric.label.log_type}`, quota type `${metric.label.quota_type}`.
+        Short-term burst rejections (`SHORT_TERM_DATA_RATE`, HTTP 429) are not data
+        loss if push senders buffer and retry; pull-based feeds buffer automatically
+        (up to 90 days). `LONG_TERM_DAILY_LIMIT` or full sender buffers require immediate
+        action.
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: CRITICAL
     timeouts: null
     user_labels:
+      domain: ingestion
+      priority: high
+      service: secops
+      severity: critical
+  google_monitoring_alert_policy.native_gcp_ingestion_unhealthy[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_MAX
+          group_by_fields:
+          - resource.label.log_type
+          - metric.label.state
+          per_series_aligner: ALIGN_MAX
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 1800s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/gcp/is_unhealthy"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: Native GCP ingestion reported unhealthy for 1800s
+    deletion_policy: DELETE
+    display_name: SecOps Native GCP Ingestion Unhealthy
+    documentation:
+    - content: 'Native Google Cloud direct ingestion for `log_type` `${resource.label.log_type}`
+        reported unhealthy (`state`: `${metric.label.state}`) for 1800s. Check Google
+        Cloud log ingestion settings, org/folder associations, and Health Hub.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: feeds
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.native_workspace_unhealthy[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_MAX
+          group_by_fields:
+          - resource.label.log_type
+          - metric.label.state
+          per_series_aligner: ALIGN_MAX
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 1800s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/workspace/is_unhealthy"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: Native Google Workspace ingestion reported unhealthy for 1800s
+    deletion_policy: DELETE
+    display_name: SecOps Native Workspace Ingestion Unhealthy
+    documentation:
+    - content: 'Native Google Workspace ingestion for `log_type` `${resource.label.log_type}`
+        reported unhealthy (`state`: `${metric.label.state}`) for 1800s. Inspect Google
+        Workspace feed/integration configuration in Health Hub.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: feeds
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.normalizer_unhealthy[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_MAX
+          group_by_fields:
+          - resource.label.log_type
+          - metric.label.state
+          per_series_aligner: ALIGN_MAX
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 1800s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND metric.type
+          = "chronicle.googleapis.com/normalizer/is_unhealthy"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: Normalizer reported unhealthy for 1800s
+    deletion_policy: DELETE
+    display_name: SecOps Parser Normalization Unhealthy
+    documentation:
+    - content: 'Parser health for `log_type` `${resource.label.log_type}` reported
+        unhealthy (`state`: `${metric.label.state}`) for 1800s based on Health Hub''s
+        15-day seasonal normalization-ratio baseline. Inspect parser errors in Health
+        Hub (Data Health Deep Dive).'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: normalization
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.outofband_backlog_growing[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_SUM
+          group_by_fields:
+          - resource.label.log_type
+          - metric.label.feed_name
+          - metric.label.state
+          per_series_aligner: ALIGN_MIN
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 3600s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/LogType" AND metric.type
+          = "chronicle.googleapis.com/outofband/log/backlog_file_count"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: Out-of-band feed backlog file count > 0 for 3600s
+    deletion_policy: DELETE
+    display_name: SecOps Out-of-Band Feed Backlog Growing
+    documentation:
+    - content: 'Out-of-band feed `${metric.label.feed_name}` (`log_type`: `${resource.label.log_type}`,
+        `state`: `${metric.label.state}`) has more than 0 files parked in backlog
+        for 3600s due to burst or per-log-type quota exhaustion. Pull-based buffer
+        storage retains parked data for up to 90 days before dropping it. (BETA metric.)'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: feeds
+      priority: low
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.outofband_feed_unhealthy[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold:
+      - aggregations:
+        - alignment_period: 300s
+          cross_series_reducer: REDUCE_MAX
+          group_by_fields:
+          - resource.label.log_type
+          - metric.label.feed_name
+          - metric.label.state
+          per_series_aligner: ALIGN_MAX
+        comparison: COMPARISON_GT
+        denominator_aggregations: []
+        denominator_filter: null
+        duration: 1800s
+        evaluation_missing_data: null
+        filter: resource.type = "chronicle.googleapis.com/LogType" AND metric.type
+          = "chronicle.googleapis.com/outofband/log/is_unhealthy"
+        forecast_options: []
+        threshold_value: 0
+        trigger: []
+      display_name: Out-of-band feed reported unhealthy for 1800s
+    deletion_policy: DELETE
+    display_name: SecOps Out-of-Band Feed Unhealthy
+    documentation:
+    - content: 'Out-of-band feed `${metric.label.feed_name}` (`log_type`: `${resource.label.log_type}`)
+        reported unhealthy (`state`: `${metric.label.state}`) for 1800s. Inspect the
+        feed in Google SecOps Health Hub (Data Health Deep Dive) and check feed credentials
+        or `chronicle.googleapis.com/ingestion_activity` logs.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: feeds
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.parser_failure_rate[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      - CLOSED
+      notification_rate_limit: []
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log: []
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language:
+      - alert_rule: null
+        disable_metric_validation: null
+        duration: 1800s
+        evaluation_interval: 300s
+        labels: null
+        query: (100 * sum by (log_type) (increase(chronicle_googleapis_com:normalizer_log_record_count{monitored_resource="chronicle.googleapis.com/Collector",state=~"failed_parsing|failed_indexing"}[1h]))
+          / sum by (log_type) (increase(chronicle_googleapis_com:normalizer_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          > 5) and (sum by (log_type) (increase(chronicle_googleapis_com:normalizer_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          > 100)
+        rule_group: null
+      condition_sql: []
+      condition_threshold: []
+      display_name: Parser failure rate > 5% for 1800s
+    deletion_policy: DELETE
+    display_name: SecOps Parser Failure Rate High
+    documentation:
+    - content: More than 5% of logs for `log_type` `${metric.label.log_type}` failed
+        parsing or indexing over 1 hour (intentional parser drops are recorded separately
+        under `state = "dropped"`). Check `normalizer/log/record_count` in the ingestion
+        dashboard or Health Hub.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: normalization
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.project_iam_policy_changed[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      notification_rate_limit:
+      - period: 300s
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log:
+      - filter: 'log_id("cloudaudit.googleapis.com/activity")
+
+          resource.type="project"
+
+          protoPayload.serviceName="cloudresourcemanager.googleapis.com"
+
+          protoPayload.methodName="SetIamPolicy"'
+        label_extractors:
+          principal: EXTRACT(protoPayload.authenticationInfo.principalEmail)
+          resource_name: EXTRACT(protoPayload.resourceName)
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: SetIamPolicy executed on the SecOps project
+    deletion_policy: DELETE
+    display_name: SecOps Project IAM Policy Changed
+    documentation:
+    - content: The IAM policy on the Google SecOps project (`${log.extracted_label.resource_name}`)
+        was updated by `${log.extracted_label.principal}`. Inspect `protoPayload.serviceData.policyDelta`
+        in Logs Explorer. Exempt your IaC deployment service account via `project_iam_policy_changed.exempted_principals`
+        if desired.
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: governance
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.rule_deleted_or_disabled[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      notification_rate_limit:
+      - period: 300s
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log:
+      - filter: 'log_id("cloudaudit.googleapis.com/activity")
+
+          protoPayload.serviceName="chronicle.googleapis.com"
+
+          (protoPayload.methodName=~"\\.RuleService\\.DeleteRule$" OR (protoPayload.methodName=~"\\.RuleService\\.UpdateRuleDeployment$"
+          AND protoPayload.response:* AND ((protoPayload.request.updateMask=~"enabled"
+          AND NOT protoPayload.response.enabled=true) OR (protoPayload.request.updateMask=~"alerting"
+          AND NOT protoPayload.response.alerting=true) OR (protoPayload.request.updateMask=~"archived"
+          AND protoPayload.response.archived=true))))'
+        label_extractors:
+          method_name: EXTRACT(protoPayload.methodName)
+          principal: EXTRACT(protoPayload.authenticationInfo.principalEmail)
+          resource_name: EXTRACT(protoPayload.resourceName)
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: Rule deleted, archived, or live/alerting flag disabled
+    deletion_policy: DELETE
+    display_name: SecOps Detection Rule Deleted, Disabled, or Archived
+    documentation:
+    - content: 'A Google SecOps detection rule was deleted, disabled, silenced, or
+        archived.
+
+
+        - **Method**: `${log.extracted_label.method_name}`
+
+        - **Principal**: `${log.extracted_label.principal}`
+
+        - **Resource**: `${log.extracted_label.resource_name}`
+
+
+        Add expected Detection-as-Code automation service accounts to `rule_deleted_or_disabled.exempted_principals`
+        to suppress planned CI/CD changes.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: governance
+      priority: medium
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.rule_execution_limited[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      notification_rate_limit:
+      - period: 300s
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log:
+      - filter: 'log_id("cloudaudit.googleapis.com/system_event")
+
+          protoPayload.serviceName="chronicle.googleapis.com"
+
+          protoPayload.methodName="google.cloud.chronicle.v1.RuleService.UpdateRuleExecutionState"
+
+          protoPayload.metadata.executionState="LIMITED"'
+        label_extractors:
+          execution_state: EXTRACT(protoPayload.metadata.executionState)
+          previous_execution_state: EXTRACT(protoPayload.metadata.previousExecutionState)
+          rule_display_name: EXTRACT(protoPayload.metadata.displayName)
+          rule_resource: EXTRACT(protoPayload.resourceName)
+          transition_reason: EXTRACT(protoPayload.metadata.transitionReason)
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: Custom multi-event rule entered LIMITED state
+    deletion_policy: DELETE
+    display_name: SecOps Detection Rule Transitioned to LIMITED
+    documentation:
+    - content: 'Rule **`${log.extracted_label.rule_display_name}`** transitioned from
+        `${log.extracted_label.previous_execution_state}` to **`LIMITED`**.
+
+
+        - **Resource**: `${log.extracted_label.rule_resource}`
+
+        - **Reason**: ${log.extracted_label.transition_reason}
+
+
+        Limited rules run at lower priority and are not guaranteed to succeed. If
+        performance does not improve within 3 days, the rule is automatically paused.
+        Note: direct log-based alert policies are capped at 20 new alerts/day and
+        2/min; set `rule_execution_state.mode = "metric"` (or `"both"`) for high-volume
+        or multi-project setups.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: WARNING
+    timeouts: null
+    user_labels:
+      domain: rules
+      priority: high
+      service: secops
+      severity: warning
+  google_monitoring_alert_policy.rule_execution_paused[0]:
+    alert_strategy:
+    - auto_close: 604800s
+      notification_channel_strategy: []
+      notification_prompts:
+      - OPENED
+      notification_rate_limit:
+      - period: 300s
+    combiner: OR
+    conditions:
+    - condition_absent: []
+      condition_matched_log:
+      - filter: 'log_id("cloudaudit.googleapis.com/system_event")
+
+          protoPayload.serviceName="chronicle.googleapis.com"
+
+          protoPayload.methodName="google.cloud.chronicle.v1.RuleService.UpdateRuleExecutionState"
+
+          protoPayload.metadata.executionState="PAUSED"'
+        label_extractors:
+          execution_state: EXTRACT(protoPayload.metadata.executionState)
+          previous_execution_state: EXTRACT(protoPayload.metadata.previousExecutionState)
+          rule_display_name: EXTRACT(protoPayload.metadata.displayName)
+          rule_resource: EXTRACT(protoPayload.resourceName)
+          transition_reason: EXTRACT(protoPayload.metadata.transitionReason)
+      condition_monitoring_query_language: []
+      condition_prometheus_query_language: []
+      condition_sql: []
+      condition_threshold: []
+      display_name: Custom multi-event rule entered PAUSED state
+    deletion_policy: DELETE
+    display_name: SecOps Detection Rule Transitioned to PAUSED
+    documentation:
+    - content: 'Rule **`${log.extracted_label.rule_display_name}`** transitioned from
+        `${log.extracted_label.previous_execution_state}` to **`PAUSED`**.
+
+
+        - **Resource**: `${log.extracted_label.rule_resource}`
+
+        - **Reason**: ${log.extracted_label.transition_reason}
+
+
+        Live scheduled execution is halted even though the deployment''s `enabled`
+        flag remains `true`. Optimize the rule and save a new revision to reset it
+        to `DEFAULT` (changing `runFrequency` alone does not reset `PAUSED`), then
+        run a non-alerting retrohunt to backfill the gap.'
+      links: []
+      mime_type: text/markdown
+      subject: null
+    enabled: false
+    project: gcp-project-id
+    severity: CRITICAL
+    timeouts: null
+    user_labels:
+      domain: rules
+      priority: high
+      service: secops
       severity: critical
   google_monitoring_alert_policy.secops_forwarder_silence[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -295,8 +1335,15 @@ values:
           - resource.label.collector_id
           per_series_aligner: ALIGN_SUM
         duration: 3600s
-        filter: metric.type="chronicle.googleapis.com/ingestion/log/record_count"
-          resource.type="chronicle.googleapis.com/Collector"
+        filter: resource.type = "chronicle.googleapis.com/Collector" AND resource.label.collector_id
+          != one_of("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "aaaa1111-aaaa-1111-aaaa-1111aaaa1111",
+          "aaaa1111-aaaa-1111-aaaa-1111aaaa1112", "aaaa1111-aaaa-1111-aaaa-1111aaaa1113",
+          "aaaa1111-aaaa-1111-aaaa-1111aaaa1114", "aaaa1111-aaaa-1111-aaaa-1111aaaa1115",
+          "aaaa2222-aaaa-2222-aaaa-2222aaaa2222", "aaaa3333-aaaa-3333-aaaa-3333aaaa3333",
+          "aaaa4444-aaaa-4444-aaaa-4444aaaa4444", "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+          "cccccccc-cccc-cccc-cccc-cccccccccccc", "dddddddd-dddd-dddd-dddd-dddddddddddd",
+          "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee", "ffffffff-ffff-ffff-ffff-ffffffffffff")
+          AND metric.type = "chronicle.googleapis.com/ingestion/log/record_count"
         trigger:
         - count: 1
           percent: null
@@ -309,23 +1356,29 @@ values:
     deletion_policy: DELETE
     display_name: Detect Silent Google SecOps Forwarders
     documentation:
-    - content: 'Google SecOps collector (collector_id: ${resource.label.collector_id})
-        has not sent any logs for 3600s. Verify collector health, credentials, and
-        network reachability.'
+    - content: 'Google SecOps forwarder (`collector_id`: `${resource.label.collector_id}`)
+        has not sent logs for 3600s (plus 300s alignment window). Verify collector
+        health, credentials, and network reachability. For Bindplane collection agents,
+        use `agent_silence`.'
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: forwarders
+      priority: medium
+      service: secops
       severity: warning
   google_monitoring_alert_policy.secops_ingestion_alert[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -339,7 +1392,7 @@ values:
         evaluation_interval: 60s
         labels: null
         query: 100 * sum(rate(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource="chronicle.googleapis.com/Collector"}[10m]))
-          / min(min_over_time(chronicle_googleapis_com:ingestion_quota_limit{monitored_resource="chronicle.googleapis.com/Collector"}[10m]))
+          / min(min_over_time(chronicle_googleapis_com:ingestion_quota_limit{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
           > 80
         rule_group: null
       condition_sql: []
@@ -348,23 +1401,29 @@ values:
     deletion_policy: DELETE
     display_name: SecOps Ingestion Rate close to ingestion limit.
     documentation:
-    - content: The SecOps data ingestion rate has exceeded 80% of the provisioned
-        burst quota for 10 minutes. Investigate noisy log sources or request a quota
-        increase to prevent ingestion throttling.
+    - content: 'The SecOps data ingestion rate has exceeded 80% of the provisioned
+        burst quota for 600s. Investigate noisy log sources or request a quota increase
+        to prevent ingestion throttling. Note: `chronicle.googleapis.com/Collector`
+        metrics have up to 12 minutes of visibility delay after sampling.'
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: ingestion
+      priority: high
+      service: secops
       severity: warning
   google_monitoring_alert_policy.secops_ingestion_quota_alert[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -382,27 +1441,32 @@ values:
         rule_group: null
       condition_sql: []
       condition_threshold: []
-      display_name: Daily Ingestion > Calculated Daily Quota
+      display_name: Daily Ingestion > Calculated Daily Quota (2.81 GiB)
     deletion_policy: DELETE
     display_name: SecOps Daily Ingestion Quota Exceeded
     documentation:
     - content: The rolling 24-hour ingestion volume has exceeded the calculated daily
         budget of 2.81 GiB (1 TiB / 365 days). Review top log types in the SecOps
-        API & Ingestion Health dashboard.
+        Ingestion, Feeds, and Health dashboard.
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: ingestion
+      priority: high
+      service: secops
       severity: warning
   google_monitoring_alert_policy.secops_normalized_events_drop[0]:
     alert_strategy:
     - auto_close: 604800s
       notification_channel_strategy: []
-      notification_prompts: null
+      notification_prompts:
+      - OPENED
+      - CLOSED
       notification_rate_limit: []
     combiner: OR
     conditions:
@@ -413,75 +1477,199 @@ values:
       - alert_rule: null
         disable_metric_validation: null
         duration: 3600s
-        evaluation_interval: 3600s
+        evaluation_interval: 900s
         labels: null
         query: (100 * (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
-          - sum by (log_type) (increase(chronicle_googleapis_com:normalizer_event_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h])))
-          / sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          - (sum by (log_type) (increase(chronicle_googleapis_com:normalizer_event_record_count{monitored_resource="chronicle.googleapis.com/Collector",state="validated"}[1h]))
+          or (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
+          * 0))) / sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
           > 50) and (sum by (log_type) (increase(chronicle_googleapis_com:ingestion_log_record_count{monitored_resource="chronicle.googleapis.com/Collector"}[1h]))
           > 100)
         rule_group: null
       condition_sql: []
       condition_threshold: []
-      display_name: Decrease in ratio between ingested raw logs and normalized events
-        per log type for 3600s
+      display_name: Decrease in ratio between ingested raw logs and validated UDM
+        events per log type for 3600s
     deletion_policy: DELETE
     display_name: Detect drop in normalized events per raw logs ingested in Google
       SecOps
     documentation:
-    - content: Normalized UDM events dropped by more than 50% relative to ingested
-        raw logs for log_type ${metric.label.log_type} over 3600s. Inspect parser
-        errors and recent parser/source schema changes.
+    - content: Validated UDM events dropped by more than 50% relative to ingested
+        raw logs for `log_type` `${metric.label.log_type}` over 3600s. Inspect parser
+        errors in Health Hub, `normalizer/log/record_count` and `normalizer/event/record_count`
+        states, and recent parser or schema changes.
       links: []
       mime_type: text/markdown
       subject: null
     enabled: false
     project: gcp-project-id
-    severity: null
+    severity: WARNING
     timeouts: null
     user_labels:
+      domain: normalization
+      priority: medium
+      service: secops
       severity: warning
   google_monitoring_dashboard.secops_dashboard[0]:
-    dashboard_json: '{"dashboardFilters":[],"description":"","displayName":"SecOps
-      API \u0026 Ingestion Health","labels":{},"mosaicLayout":{"columns":48,"tiles":[{"height":6,"widget":{"id":"","text":{"content":"","format":"MARKDOWN","style":{"backgroundColor":"#FFFFFF","fontSize":"FS_LARGE","horizontalAlignment":"H_CENTER","padding":"P_EXTRA_SMALL","pointerLocation":"POINTER_LOCATION_UNSPECIFIED","textColor":"#212121","verticalAlignment":"V_TOP"}},"title":"Data
-      Ingestion Health "},"width":48},{"height":16,"widget":{"id":"","title":"Daily
-      Total Ingested Log Count","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"plotType":"STACKED_BAR","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"prometheusQuery":"sum
-      by (\"log_type\")(increase({\"__name__\"=\"chronicle.googleapis.com/ingestion/log/record_count\",\"monitored_resource\"=\"chronicle.googleapis.com/Collector\"}[1d]))","unitOverride":""}}],"thresholds":[],"yAxis":{"label":"","scale":"LINEAR"}}},"width":24,"yPos":6},{"height":16,"widget":{"id":"","pieChart":{"chartType":"DONUT","dataSets":[{"breakdowns":[],"dimensions":[],"measures":[],"sliceNameTemplate":"","timeSeriesQuery":{"outputFullDuration":true,"prometheusQuery":"sum
-      by (\"log_type\")(increase({\"__name__\"=\"chronicle.googleapis.com/ingestion/log/record_count\",\"monitored_resource\"=\"chronicle.googleapis.com/Collector\"}[${__interval}]))","unitOverride":""}}],"showLabels":false,"showTotal":false,"sliceAggregatedThreshold":0},"title":"Total
-      Ingested Logs over selected period "},"width":12,"xPos":24,"yPos":6},{"height":16,"widget":{"id":"","timeSeriesTable":{"columnSettings":[],"dataSets":[{"minAlignmentPeriod":"60s","tableTemplate":"","timeSeriesQuery":{"outputFullDuration":true,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"collector_id\""],"perSeriesAligner":"ALIGN_MEAN"},"filter":"metric.type=\"chronicle.googleapis.com/forwarder/last_heartbeat\"
-      resource.type=\"chronicle.googleapis.com/Collector\""},"unitOverride":""}}],"displayColumnType":false,"metricVisualization":"NUMBER"},"title":"SecOps
-      Forwarders"},"width":12,"xPos":36,"yPos":6},{"height":16,"widget":{"id":"","title":"Events
-      per Second by Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Events
-      / sec","scale":"LINEAR"}}},"width":24,"yPos":22},{"height":16,"widget":{"id":"","title":"Log
-      Count by Forwarder ID","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"forwarder_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
-      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":22},{"height":16,"widget":{"id":"","title":"Log
-      Count by GC Region","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"location\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
-      / sec","scale":"LINEAR"}}},"width":24,"yPos":38},{"height":16,"widget":{"id":"","title":"Log
-      Count by Project ID","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"project_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
-      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":38},{"height":16,"widget":{"id":"","title":"Log
-      Count by Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
-      / sec","scale":"LINEAR"}}},"width":24,"yPos":54},{"height":16,"widget":{"id":"","title":"Forwarder
-      by Namespace, Collector ID, and Log Type","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"STACKED_AREA","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"namespace\"","resource.label.\"collector_id\"","resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Logs
-      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":54},{"height":13,"widget":{"id":"","incidentList":{"groupBy":"ALERT","monitoredResources":[],"policyNames":[],"userLabels":{}},"title":"SecOps
-      Alerts"},"width":48,"yPos":70},{"height":20,"widget":{"title":"SecOps Ingestion
-      License consumption in GB","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"86400s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"prometheusQuery":"sum(increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1d]))
-      / 1073741824"}}],"thresholds":[],"yAxis":{"scale":"LINEAR"}}},"width":48,"yPos":83},{"height":6,"widget":{"id":"","text":{"content":"","format":"MARKDOWN","style":{"backgroundColor":"#FFFFFF","fontSize":"FS_LARGE","horizontalAlignment":"H_CENTER","padding":"P_EXTRA_SMALL","pointerLocation":"POINTER_LOCATION_UNSPECIFIED","textColor":"#212121","verticalAlignment":"V_TOP"}},"title":"SecOps
-      API"},"width":48,"yPos":103},{"height":16,"widget":{"id":"","title":"API Request
-      Rate (RPS)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":[],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
-      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}}],"thresholds":[],"timeshiftDuration":"0s","yAxis":{"label":"y1Axis","scale":"LINEAR"}}},"width":24,"yPos":109},{"height":16,"widget":{"id":"","title":"API
-      Error Rate (4xx vs 5xx)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"STACKED_BAR","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"response_code_class\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
-      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\"
-      metric.label.\"response_code_class\"=one_of(\"4xx\",\"5xx\")"},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Errors
-      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":109},{"height":16,"widget":{"id":"","title":"API
-      Latency (p95 vs p99)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"p95
-      Latency","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":[],"perSeriesAligner":"ALIGN_PERCENTILE_95"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_latencies\"
-      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}},{"breakdowns":[],"dimensions":[],"legendTemplate":"p99
-      Latency","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":[],"perSeriesAligner":"ALIGN_PERCENTILE_99"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_latencies\"
-      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\""},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"Latency
-      (s)","scale":"LINEAR"}}},"width":24,"yPos":125},{"height":16,"widget":{"id":"","title":"Authentication
-      Failures (401/403)","xyChart":{"chartOptions":{"displayHorizontal":false,"mode":"COLOR","showLegend":false},"dataSets":[{"breakdowns":[],"dimensions":[],"legendTemplate":"","measures":[],"minAlignmentPeriod":"60s","plotType":"LINE","sort":[],"targetAxis":"Y1","timeSeriesQuery":{"outputFullDuration":false,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"response_code\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"metric.type=\"serviceruntime.googleapis.com/api/request_count\"
-      resource.type=\"consumed_api\" resource.label.\"service\"=\"chronicle.googleapis.com\"
-      metric.label.\"response_code\"=one_of(\"401\",\"403\")"},"unitOverride":""}}],"thresholds":[],"yAxis":{"label":"","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":125}]}}'
+    dashboard_json: '{"dashboardFilters":[{"filterType":"RESOURCE_LABEL","labelKey":"log_type","stringValue":"","valueType":"STRING"},{"filterType":"RESOURCE_LABEL","labelKey":"collector_id","stringValue":"","valueType":"STRING"},{"filterType":"METRIC_LABEL","labelKey":"feed_name","stringValue":"","valueType":"STRING"},{"filterType":"METRIC_LABEL","labelKey":"namespace","stringValue":"","valueType":"STRING"}],"displayName":"SecOps
+      Ingestion, Feeds, and Health","mosaicLayout":{"columns":48,"tiles":[{"height":4,"widget":{"sectionHeader":{"dividerBelow":true,"subtitle":"Chronicle
+      Collector metrics have up to 12 min visibility delay (11 min for out-of-band
+      LogType metrics). For deep-dive feed runs and z-score bounds, open Health Hub
+      in Google SecOps."},"title":"Overview and Active Incidents"},"width":48},{"height":8,"widget":{"scorecard":{"blankView":{},"thresholds":[{"color":"YELLOW","direction":"ABOVE","label":"Unhealthy"}],"timeSeriesQuery":{"prometheusQuery":"(count(last_over_time(chronicle_googleapis_com:outofband_log_is_unhealthy{monitored_resource=\"chronicle.googleapis.com/LogType\"}[20m])
+      \u003e 0) or vector(0)) + (count(last_over_time(chronicle_googleapis_com:https_push_is_unhealthy{monitored_resource=\"chronicle.googleapis.com/Collector\"}[20m])
+      \u003e 0) or vector(0)) + (count(last_over_time(chronicle_googleapis_com:azure_event_hub_is_unhealthy{monitored_resource=\"chronicle.googleapis.com/Collector\"}[20m])
+      \u003e 0) or vector(0)) + (count(last_over_time(chronicle_googleapis_com:gcp_is_unhealthy{monitored_resource=\"chronicle.googleapis.com/Collector\"}[20m])
+      \u003e 0) or vector(0)) + (count(last_over_time(chronicle_googleapis_com:workspace_is_unhealthy{monitored_resource=\"chronicle.googleapis.com/Collector\"}[20m])
+      \u003e 0) or vector(0)) + (count(last_over_time(chronicle_googleapis_com:normalizer_is_unhealthy{monitored_resource=\"chronicle.googleapis.com/Collector\"}[20m])
+      \u003e 0) or vector(0))"}},"title":"Unhealthy Sources and Parsers"},"width":12,"yPos":4},{"height":8,"widget":{"scorecard":{"blankView":{},"thresholds":[{"color":"YELLOW","direction":"ABOVE","label":"Daily
+      budget (2.81 GiB)","value":2.8054794520139694}],"timeSeriesQuery":{"prometheusQuery":"sum(increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[24h]))
+      / 1073741824"}},"title":"24h Ingestion Volume (GiB)"},"width":12,"xPos":12,"yPos":4},{"height":8,"widget":{"scorecard":{"gaugeView":{"upperBound":100},"thresholds":[{"color":"YELLOW","direction":"ABOVE","label":"Warning","value":80},{"color":"RED","direction":"ABOVE","label":"Critical","value":95}],"timeSeriesQuery":{"prometheusQuery":"100
+      * sum(rate(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[20m]))
+      / min(min_over_time(chronicle_googleapis_com:ingestion_quota_limit{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1h]))"}},"title":"Burst
+      Quota Utilization (%)"},"width":12,"xPos":24,"yPos":4},{"height":8,"widget":{"scorecard":{"blankView":{},"thresholds":[{"color":"RED","direction":"BELOW","label":"Unhealthy","value":1}],"timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_MIN","perSeriesAligner":"ALIGN_FRACTION_TRUE"},"filter":"resource.type=\"chronicle.googleapis.com/Compliance\"
+      AND metric.type=\"chronicle.googleapis.com/compliance/cmek/instance_healthy\""}}},"title":"CMEK
+      Healthy (1 = OK, 0 = Alert)"},"width":12,"xPos":36,"yPos":4},{"height":12,"widget":{"incidentList":{"monitoredResources":[{"type":"chronicle.googleapis.com/Collector"},{"type":"chronicle.googleapis.com/LogType"},{"type":"chronicle.googleapis.com/Compliance"}]},"title":"Active
+      SecOps Ingestion and Compliance Incidents"},"width":48,"yPos":12},{"height":4,"widget":{"sectionHeader":{"dividerBelow":true},"title":"Ingestion
+      Volume and Quotas"},"width":48,"yPos":24},{"height":16,"widget":{"title":"Daily
+      Ingestion Volume by Log Type (GiB)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"86400s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"prometheusQuery":"sum
+      by (log_type) (increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1d]))
+      / 1073741824"}}],"thresholds":[{"label":"Daily budget (2.81 GiB)","targetAxis":"Y1","value":2.8054794520139694}],"yAxis":{"label":"GiB","scale":"LINEAR"}}},"width":24,"yPos":28},{"height":16,"widget":{"pieChart":{"chartType":"DONUT","dataSets":[{"timeSeriesQuery":{"outputFullDuration":true,"prometheusQuery":"sum
+      by (log_type) (increase(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[${__interval}]))"}}]},"title":"Ingested
+      Bytes Share by Log Type"},"width":24,"xPos":24,"yPos":28},{"height":16,"widget":{"title":"Log
+      Rate by Collector ID","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"collector_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""}}}],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":44},{"height":16,"widget":{"title":"Log
+      Rate by Namespace, Collector ID, and Log Type","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"STACKED_AREA","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"namespace\"","resource.label.\"collector_id\"","resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/ingestion/log/record_count\""}}}],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":44},{"height":16,"widget":{"title":"Ingestion
+      Rate vs Burst Quota Limit (bytes/s)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"legendTemplate":"Ingested
+      bytes/s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"prometheusQuery":"sum(rate(chronicle_googleapis_com:ingestion_log_bytes_count{monitored_resource=\"chronicle.googleapis.com/Collector\"}[5m]))"}},{"legendTemplate":"Quota
+      limit (min)","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"prometheusQuery":"min(min_over_time(chronicle_googleapis_com:ingestion_quota_limit{monitored_resource=\"chronicle.googleapis.com/Collector\"}[1h]))"}}],"yAxis":{"label":"Bytes
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":60},{"height":16,"widget":{"title":"Quota-Rejected
+      Bytes/s by Collector, Log Type, and Quota Type","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"collector_id\"","resource.label.\"log_type\"","metric.label.\"quota_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/ingestion/log/quota_rejected_bytes_count\""}}}],"yAxis":{"label":"Bytes
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":60},{"height":4,"widget":{"sectionHeader":{"dividerBelow":true},"title":"Feeds
+      and Backlog (Health Hub Metrics)"},"width":48,"yPos":76},{"height":16,"widget":{"timeSeriesTable":{"dataSets":[{"minAlignmentPeriod":"300s","timeSeriesQuery":{"outputFullDuration":true,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"300s","crossSeriesReducer":"REDUCE_MAX","groupByFields":["resource.label.\"log_type\"","metric.label.\"feed_name\"","metric.label.\"state\""],"perSeriesAligner":"ALIGN_MAX"},"filter":"resource.type=\"chronicle.googleapis.com/LogType\"
+      AND metric.type=\"chronicle.googleapis.com/outofband/log/is_unhealthy\""}}}],"metricVisualization":"NUMBER"},"title":"Out-of-Band
+      Feed Health Status (1 = Unhealthy)"},"width":24,"yPos":80},{"height":16,"widget":{"title":"Out-of-Band
+      Feed Backlog (Files)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"300s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"300s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\"","metric.label.\"feed_name\"","metric.label.\"state\""],"perSeriesAligner":"ALIGN_MEAN"},"filter":"resource.type=\"chronicle.googleapis.com/LogType\"
+      AND metric.type=\"chronicle.googleapis.com/outofband/log/backlog_file_count\""}}}],"yAxis":{"label":"Files","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":80},{"height":16,"widget":{"title":"Out-of-Band
+      Feed Throughput by Feed (bytes/s)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\"","metric.label.\"feed_name\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/LogType\"
+      AND metric.type=\"chronicle.googleapis.com/outofband/log/bytes_count\""}}}],"yAxis":{"label":"Bytes
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":96},{"height":16,"widget":{"title":"HTTPS
+      Push and Azure Event Hub Throughput (bytes/s)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"legendTemplate":"https_push:
+      ${metric.label.feed_name}","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"feed_name\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/https_push/bytes_count\""}}},{"legendTemplate":"event_hub:
+      ${metric.label.feed_name}","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"feed_name\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/azure_event_hub/bytes_count\""}}}],"yAxis":{"label":"Bytes
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":96},{"height":4,"widget":{"sectionHeader":{"dividerBelow":true},"title":"Parsing
+      and Normalization"},"width":48,"yPos":112},{"height":16,"widget":{"title":"Validated
+      UDM Events/s by Log Type","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/normalizer/event/record_count\" AND
+      metric.label.\"state\"=\"validated\""}}}],"yAxis":{"label":"Events / sec","scale":"LINEAR"}}},"width":24,"yPos":116},{"height":16,"widget":{"title":"Normalizer
+      Logs/s by State and Drop Reason","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"state\"","metric.label.\"drop_reason\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/normalizer/log/record_count\""}}}],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":116},{"height":14,"widget":{"timeSeriesTable":{"dataSets":[{"minAlignmentPeriod":"300s","timeSeriesQuery":{"outputFullDuration":true,"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"300s","crossSeriesReducer":"REDUCE_MAX","groupByFields":["resource.label.\"log_type\"","metric.label.\"state\""],"perSeriesAligner":"ALIGN_MAX"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/normalizer/is_unhealthy\""}}}],"metricVisualization":"NUMBER"},"title":"Parser
+      Health Status (1 = Unhealthy)"},"width":24,"yPos":132},{"height":14,"widget":{"title":"Failed
+      Normalization Logs and Events/s by Log Type","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"legendTemplate":"log:
+      ${resource.label.log_type} (${metric.label.state})","minAlignmentPeriod":"60s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\"","metric.label.\"state\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/normalizer/log/record_count\" AND
+      metric.label.\"state\"=one_of(\"failed_parsing\",\"failed_indexing\")"}}},{"legendTemplate":"event:
+      ${resource.label.log_type} (${metric.label.state})","minAlignmentPeriod":"60s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"log_type\"","metric.label.\"state\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/normalizer/event/record_count\" AND
+      metric.label.\"state\"=one_of(\"failed_validation\",\"failed_enrichment\")"}}}],"yAxis":{"label":"Records
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":132},{"height":4,"widget":{"sectionHeader":{"dividerBelow":true},"title":"Collection
+      Agents (Bindplane) and Data Processing Pipelines"},"width":48,"yPos":146},{"height":16,"widget":{"title":"Agent
+      Exporter Accepted vs Refused Spans/s","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"legendTemplate":"accepted:
+      ${resource.label.collector_id} (${metric.label.input_type})","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"collector_id\"","metric.label.\"input_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/agent/exporter_accepted_spans_count\""}}},{"legendTemplate":"refused:
+      ${resource.label.collector_id} (${metric.label.input_type})","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"collector_id\"","metric.label.\"input_type\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/agent/exporter_refused_spans_count\""}}}],"yAxis":{"label":"Spans
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":150},{"height":16,"widget":{"title":"Agent
+      Exporter Queue Utilization (%)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"prometheusQuery":"100
+      * sum by (collector_id, input_type) (avg_over_time(chronicle_googleapis_com:agent_exporter_queue_size{monitored_resource=\"chronicle.googleapis.com/Collector\"}[5m]))
+      / (sum by (collector_id, input_type) (avg_over_time(chronicle_googleapis_com:agent_exporter_queue_capacity{monitored_resource=\"chronicle.googleapis.com/Collector\"}[5m]))
+      \u003e 0)"}}],"yAxis":{"label":"%","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":150},{"height":16,"widget":{"title":"Pipeline
+      Ingested vs Emitted Logs/s","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"legendTemplate":"ingested:
+      ${metric.label.pipeline_id}","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"pipeline_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/log_processing_pipeline/ingested_log_count\""}}},{"legendTemplate":"emitted:
+      ${metric.label.pipeline_id}","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"pipeline_id\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/log_processing_pipeline/emitted_log_count\""}}}],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":166},{"height":16,"widget":{"title":"Pipeline
+      Processing Latency p95 (ms)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_PERCENTILE_95","groupByFields":["metric.label.\"pipeline_id\"","metric.label.\"processor_id\""],"perSeriesAligner":"ALIGN_DELTA"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/log_processing_pipeline/processing_latencies\""}}}],"yAxis":{"label":"Latency
+      (ms)","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":166},{"height":4,"widget":{"sectionHeader":{"dividerBelow":true,"subtitle":"The
+      legacy forwarder reaches EOL on January 1, 2027, and ingestion stops on April
+      1, 2027. Migrate to Bindplane collection agents."},"title":"Legacy Forwarders
+      (Deprecated)"},"width":48,"yPos":182},{"height":16,"widget":{"timeSeriesTable":{"dataSets":[{"timeSeriesQuery":{"outputFullDuration":true,"prometheusQuery":"time()
+      - max by (collector_id) (last_over_time(chronicle_googleapis_com:forwarder_last_heartbeat{monitored_resource=\"chronicle.googleapis.com/Collector\"}[20m]))"}}],"metricVisualization":"NUMBER"},"title":"Forwarder
+      Heartbeat Age (s)"},"width":16,"yPos":186},{"height":16,"widget":{"title":"Forwarder
+      Buffer Used (%)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"300s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"300s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":["resource.label.\"collector_id\"","metric.label.\"buffer_type\""],"perSeriesAligner":"ALIGN_MEAN"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/forwarder/buffer_used\""}}}],"yAxis":{"label":"%","scale":"LINEAR"}}},"width":16,"xPos":16,"yPos":186},{"height":16,"widget":{"title":"Forwarder
+      Dropped Logs/s by Reason","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"collector_id\"","metric.label.\"reason\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/forwarder/log/drop_count\""}}}],"yAxis":{"label":"Logs
+      / sec","scale":"LINEAR"}}},"width":16,"xPos":32,"yPos":186},{"height":16,"widget":{"title":"Forwarder
+      Container CPU, Memory, and Disk Used (%)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"legendTemplate":"cpu:
+      ${resource.label.collector_id}","minAlignmentPeriod":"300s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"300s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":["resource.label.\"collector_id\""],"perSeriesAligner":"ALIGN_MEAN"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/forwarder/container/cpu_used\""}}},{"legendTemplate":"memory:
+      ${resource.label.collector_id}","minAlignmentPeriod":"300s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"300s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":["resource.label.\"collector_id\""],"perSeriesAligner":"ALIGN_MEAN"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/forwarder/container/memory_used\""}}},{"legendTemplate":"disk:
+      ${resource.label.collector_id}","minAlignmentPeriod":"300s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"300s","crossSeriesReducer":"REDUCE_MEAN","groupByFields":["resource.label.\"collector_id\""],"perSeriesAligner":"ALIGN_MEAN"},"filter":"resource.type=\"chronicle.googleapis.com/Collector\"
+      AND metric.type=\"chronicle.googleapis.com/forwarder/container/disk_used\""}}}],"yAxis":{"label":"%","scale":"LINEAR"}}},"width":48,"yPos":202}]}}'
+    deletion_policy: DELETE
+    project: gcp-project-id
+    timeouts: null
+  google_monitoring_dashboard.secops_platform_dashboard[0]:
+    dashboard_json: '{"dashboardFilters":[{"filterType":"RESOURCE_LABEL","labelKey":"method","stringValue":"","valueType":"STRING"},{"filterType":"METRIC_LABEL","labelKey":"response_code","stringValue":"","valueType":"STRING"}],"displayName":"SecOps
+      API, Rules, and Platform Health","mosaicLayout":{"columns":48,"tiles":[{"height":4,"widget":{"sectionHeader":{"dividerBelow":true,"subtitle":"For
+      detection latency and playbook queues, open Rule Observability and Response
+      Health Hub inside Google SecOps."},"title":"Active API and Audit Incidents"},"width":48},{"height":12,"widget":{"incidentList":{"monitoredResources":[{"labels":{"service":"chronicle.googleapis.com"},"type":"consumed_api"},{"labels":{"service":"chronicle.googleapis.com"},"type":"consumer_quota"},{"type":"audited_resource"}]},"title":"Active
+      SecOps API and Platform Incidents"},"width":48,"yPos":4},{"height":4,"widget":{"sectionHeader":{"dividerBelow":true},"title":"Chronicle
+      API Health and Quotas"},"width":48,"yPos":16},{"height":16,"widget":{"title":"API
+      Request Rate by Method","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"method\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"consumed_api\"
+      AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_count\""}}}],"yAxis":{"label":"Requests
+      / sec","scale":"LINEAR"}}},"width":24,"yPos":20},{"height":16,"widget":{"title":"API
+      Error Rate (4xx, 5xx, and 429)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"legendTemplate":"class:
+      ${metric.label.response_code_class}","minAlignmentPeriod":"60s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"response_code_class\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"consumed_api\"
+      AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      AND metric.label.\"response_code_class\"=one_of(\"4xx\",\"5xx\")"}}},{"legendTemplate":"HTTP
+      429","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"consumed_api\"
+      AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      AND metric.label.\"response_code\"=\"429\""}}}],"yAxis":{"label":"Errors / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":20},{"height":16,"widget":{"title":"API
+      Latency p95 and p99 by Method (s)","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"legendTemplate":"p95:
+      ${resource.label.method}","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_PERCENTILE_95","groupByFields":["resource.label.\"method\""],"perSeriesAligner":"ALIGN_DELTA"},"filter":"resource.type=\"consumed_api\"
+      AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_latencies\""}}},{"legendTemplate":"p99:
+      ${resource.label.method}","minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_PERCENTILE_99","groupByFields":["resource.label.\"method\""],"perSeriesAligner":"ALIGN_DELTA"},"filter":"resource.type=\"consumed_api\"
+      AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_latencies\""}}}],"yAxis":{"label":"Latency
+      (s)","scale":"LINEAR"}}},"width":24,"yPos":36},{"height":16,"widget":{"title":"Authentication
+      Failures (401/403) by Method and Code","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"LINE","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["resource.label.\"method\"","metric.label.\"response_code\""],"perSeriesAligner":"ALIGN_RATE"},"filter":"resource.type=\"consumed_api\"
+      AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/api/request_count\"
+      AND metric.label.\"response_code\"=one_of(\"401\",\"403\")"}}}],"yAxis":{"label":"Failures
+      / sec","scale":"LINEAR"}}},"width":24,"xPos":24,"yPos":36},{"height":14,"widget":{"title":"API
+      Consumer Quota Exceeded Events","xyChart":{"chartOptions":{"mode":"COLOR"},"dataSets":[{"minAlignmentPeriod":"60s","plotType":"STACKED_BAR","targetAxis":"Y1","timeSeriesQuery":{"timeSeriesFilter":{"aggregation":{"alignmentPeriod":"60s","crossSeriesReducer":"REDUCE_SUM","groupByFields":["metric.label.\"quota_metric\"","metric.label.\"limit_name\""],"perSeriesAligner":"ALIGN_COUNT_TRUE"},"filter":"resource.type=\"consumer_quota\"
+      AND resource.label.\"service\"=\"chronicle.googleapis.com\" AND metric.type=\"serviceruntime.googleapis.com/quota/exceeded\""}}}],"yAxis":{"label":"Events","scale":"LINEAR"}}},"width":48,"yPos":52},{"height":4,"widget":{"sectionHeader":{"dividerBelow":true,"subtitle":"System
+      Event transitions are retained in the _Required audit bucket for 400 days. Set
+      rule_execution_state.mode to metric or both to add the trend chart."},"title":"Detection
+      Rule Guardrails and Governance"},"width":48,"yPos":66},{"height":16,"widget":{"logsPanel":{"filter":"log_id(\"cloudaudit.googleapis.com/system_event\")
+      AND protoPayload.serviceName=\"chronicle.googleapis.com\" AND protoPayload.methodName=\"google.cloud.chronicle.v1.RuleService.UpdateRuleExecutionState\"","resourceNames":["projects/gcp-project-id"]},"title":"Rule
+      Guardrail Transition Logs (DEFAULT, LIMITED, PAUSED)"},"width":48,"yPos":70},{"height":16,"widget":{"logsPanel":{"filter":"log_id(\"cloudaudit.googleapis.com/activity\")
+      AND protoPayload.serviceName=\"chronicle.googleapis.com\" AND protoPayload.methodName=~\"\\\\.(DeleteRule|UpdateRuleDeployment|DeleteFeed|DisableFeed|DeleteParser|DeactivateParser|DeleteParserExtension|(Create|Update|Delete)DataAccess(Scope|Label))$\"","resourceNames":["projects/gcp-project-id"]},"title":"SecOps
+      Admin Changes (Rules, Feeds, Parsers, Data RBAC)"},"width":24,"yPos":86},{"height":16,"widget":{"logsPanel":{"filter":"log_id(\"cloudaudit.googleapis.com/policy\")
+      OR (log_id(\"cloudaudit.googleapis.com/activity\") AND ((resource.type=\"project\"
+      AND protoPayload.serviceName=\"cloudresourcemanager.googleapis.com\" AND protoPayload.methodName=\"SetIamPolicy\")
+      OR (protoPayload.serviceName=\"cloudkms.googleapis.com\" AND (protoPayload.methodName=\"DestroyCryptoKeyVersion\"
+      OR protoPayload.methodName=\"UpdateCryptoKeyVersion\"))))","resourceNames":["projects/gcp-project-id"]},"title":"Project
+      IAM, KMS, and VPC-SC Audit Events"},"width":24,"xPos":24,"yPos":86},{"height":4,"widget":{"sectionHeader":{"dividerBelow":true,"subtitle":"Populated
+      when SOAR operational logs (chronicle-soar) or feed activity logs (ingestion_activity)
+      are active and not excluded by Log Router filters."},"title":"SOAR and Feed
+      Activity Operational Logs (Preview)"},"width":48,"yPos":102},{"height":16,"widget":{"logsPanel":{"filter":"resource.labels.namespace_name=\"chronicle-soar\"
+      AND severity\u003e=ERROR","resourceNames":["projects/gcp-project-id"]},"title":"SOAR
+      Operational Error Logs"},"width":24,"yPos":106},{"height":16,"widget":{"logsPanel":{"filter":"(log_id(\"chronicle.googleapis.com/ingestion_activity\")
+      AND (jsonPayload.httpStatusCode\u003e=400 OR jsonPayload.errorDetails.errorType:*))
+      OR (resource.type=\"storage_transfer_job\" AND log_id(\"storagetransfer.googleapis.com/transfer_activity\")
+      AND severity\u003e=ERROR)","resourceNames":["projects/gcp-project-id"]},"title":"Feed
+      Activity and STS Error Logs"},"width":24,"xPos":24,"yPos":106}]}}'
     deletion_policy: DELETE
     project: gcp-project-id
     timeouts: null
@@ -500,14 +1688,18 @@ values:
     user_labels: null
 
 counts:
-  google_monitoring_alert_policy: 10
-  google_monitoring_dashboard: 1
+  google_monitoring_alert_policy: 29
+  google_monitoring_dashboard: 2
   google_monitoring_notification_channel: 1
   modules: 0
-  resources: 12
+  resources: 32
 
 outputs:
   alert_policy_ids: __missing__
   dashboard_id: __missing__
+  dashboard_ids: __missing__
+  logging_metric_ids: {}
   notification_channel_names: __missing__
+  platform_dashboard_id: __missing__
+  uses_logging: true
 

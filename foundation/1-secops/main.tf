@@ -93,6 +93,7 @@ module "project" {
   project_reuse = var._tests ? null : {}
   services = concat(
     var.monitoring_config.enabled ? ["monitoring.googleapis.com"] : [],
+    local.monitoring_needs_logging ? ["logging.googleapis.com"] : [],
     length(var.webhook_feeds_config) > 0 ? ["apikeys.googleapis.com"] : [],
     local.needs_secret_manager ? ["secretmanager.googleapis.com"] : [],
     var.gcs_ingestion_bucket_config.enabled ? ["storage.googleapis.com"] : [],

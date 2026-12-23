@@ -16,6 +16,7 @@
 
 # tfdoc:file:description Cloud Monitoring notification channels.
 
+# Legacy index-keyed channels preserved for backwards compatibility with existing state.
 resource "google_monitoring_notification_channel" "channels" {
   for_each = {
     for idx, channel in var.monitoring_config.notification_channels : "${channel.type}_${idx}" => channel
@@ -26,4 +27,35 @@ resource "google_monitoring_notification_channel" "channels" {
   display_name = each.value.display_name
   type         = each.value.type
   labels       = each.value.labels
+
+  dynamic "sensitive_labels" {
+    for_each = each.value.sensitive_labels != null ? [each.value.sensitive_labels] : []
+    content {
+      auth_token  = sensitive_labels.value.auth_token
+      password    = sensitive_labels.value.password
+      service_key = sensitive_labels.value.service_key
+    }
+  }
+}
+
+# Stable map-keyed channels supporting severity, domain, and per-alert routing.
+resource "google_monitoring_notification_channel" "named_channels" {
+  for_each = {
+    for k, channel in var.monitoring_config.notification_channels_by_key : k => channel
+    if coalesce(channel.enabled, true)
+  }
+
+  project      = var.project_id
+  display_name = each.value.display_name
+  type         = each.value.type
+  labels       = each.value.labels
+
+  dynamic "sensitive_labels" {
+    for_each = each.value.sensitive_labels != null ? [each.value.sensitive_labels] : []
+    content {
+      auth_token  = sensitive_labels.value.auth_token
+      password    = sensitive_labels.value.password
+      service_key = sensitive_labels.value.service_key
+    }
+  }
 }

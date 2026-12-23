@@ -4,7 +4,7 @@ Standalone Terraform blueprints and tools for deploying and operating Google Sec
 
 | Blueprint | Category | Description |
 | --- | --- | --- |
-| [`secops-monitoring`](./secops-monitoring/) | Observability | Cloud Monitoring dashboard and 10 alert policies for ingestion, forwarders, and Chronicle API health |
+| [`secops-monitoring`](./secops-monitoring/) | Observability | Two Cloud Monitoring dashboards plus Tier 1 and Tier 2 alert policies for ingestion, feeds, parsers, agents, CMEK, Chronicle APIs, rule guardrails, and audit governance |
 | [`secops-tenant`](./secops-tenant/) | Tenant setup | Single-tenant provisioning, folder-scoped GCP log ingestion, rules, reference lists, and Data RBAC |
 | [`secops-tenant-factory`](./secops-tenant-factory/) | Tenant setup | YAML-driven multi-tenant factory built on the `secops-tenant` blueprint |
 | [`bindplane-gce`](./bindplane-gce/) | Log collection | Containerized BindPlane OP configuration for Container-Optimized OS on Compute Engine |

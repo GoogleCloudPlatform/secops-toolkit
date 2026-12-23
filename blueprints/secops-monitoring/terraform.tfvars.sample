@@ -14,13 +14,49 @@
  * limitations under the License.
  */
 
-project_id = "xxx-prod-secops-0"
+project_id = "example-prod-secops-0"
+
 monitoring_config = {
-  notification_channels = [
-    {
-      display_name = "SecOps Team"
+  deploy_dashboard          = true
+  deploy_platform_dashboard = true
+  notification_channels_by_key = {
+    soc_email = {
+      display_name = "SOC Operations Email"
       type         = "email"
-      labels       = { "email_address" = "secops-team@example.com" }
+      labels       = { email_address = "soc-ops@example.com" }
     }
-  ]
+    oncall_pager = {
+      display_name = "SOC On-Call PagerDuty"
+      type         = "pagerduty"
+      labels       = {}
+      sensitive_labels = {
+        service_key = "example-pagerduty-service-key"
+      }
+    }
+  }
+  channel_routing = {
+    by_priority = {
+      high   = ["oncall_pager", "soc_email"]
+      medium = ["soc_email"]
+    }
+    by_severity = {
+      critical = ["oncall_pager", "soc_email"]
+    }
+    default = ["soc_email"]
+  }
+}
+
+alerting_config = {
+  secops_ingestion_quota = {
+    notifications_enabled = true
+    yearly_quota_tb       = 10
+    quota_unit            = "TB"
+  }
+  cmek_instance_unhealthy = {
+    notifications_enabled = true
+  }
+  rule_execution_state = {
+    notifications_enabled = true
+    mode                  = "log_alert"
+  }
 }

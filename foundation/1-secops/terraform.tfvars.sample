@@ -92,15 +92,17 @@ audit_logs_config = {
   data_write = true
 }
 
-# Cloud Monitoring dashboard and alerting (delegated to blueprints/secops-monitoring).
-# Enabled by default in silent mode (dashboard active, alerts disabled until channels are configured).
+# Cloud Monitoring dashboards and alerting (delegated to blueprints/secops-monitoring).
+# Enabled by default in silent mode (dashboards active, alerts disabled until channels are configured).
 monitoring_config = {
-  enabled             = true
-  deploy_dashboard    = true
-  notification_emails = ["soc-ops@example.com"]
+  enabled                   = true
+  deploy_dashboard          = true
+  deploy_platform_dashboard = true
+  notification_emails       = ["soc-ops@example.com"]
   alerting_config = {
     secops_ingestion_quota = {
       yearly_quota_tb = 10
+      quota_unit      = "TB"
     }
   }
 }
